@@ -61,3 +61,24 @@ fn an_unknown_command_is_an_error() {
     assert!(serde_json::from_str::<Command>(r#"{"type":"dance"}"#).is_err());
     assert!(serde_json::from_str::<Command>(r#"{"type":"pulse","value":"32"}"#).is_err());
 }
+
+#[test]
+fn kit_commands_read_from_the_ui_json() {
+    assert_eq!(
+        parse(r#"{"type":"saveKit","name":"Studio"}"#),
+        Command::SaveKit {
+            name: "Studio".into()
+        }
+    );
+    assert_eq!(
+        parse(r#"{"type":"clearSample","instrument":"hiHat","layer":"ghost"}"#),
+        Command::ClearSample {
+            instrument: InstrumentName::HiHat,
+            layer: Layer::Ghost
+        }
+    );
+    assert_eq!(
+        parse(r#"{"type":"soundKit","id":3}"#),
+        Command::SoundKit { id: 3 }
+    );
+}

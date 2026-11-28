@@ -107,9 +107,9 @@ Ordered. One step at a time, each a commit.
 2. The user's verdict on the presets and the six metronome sounds by
    ear (grooves in `samples/presets/`, made by the ignored test
    `render_presets`); tune the numbers in `presets.rs` / `clicks.rs`.
-3. **Step 6e** (your own samples): `tauri-plugin-dialog` and
-   `tauri-plugin-fs` are approved - pin versions at least two weeks old.
-   Then 6f on the phone.
+3. **Step 6e2** (pick and save in the app): `tauri-plugin-dialog`
+   2.8.4 and `tauri-plugin-fs` 2.7.1, pinned; the session side is done
+   (6e1). Then 6f on the phone.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -311,17 +311,21 @@ blocks.
 | 6b | **A preset per instrument** in `dpg-session`: hi-hat, snare and kick each choose one, the crash follows the hi-hat's; the session builds the kit and sends it, also while playing. The placeholder kit becomes the first preset. (Changed after 6d at the user's request: one choice for the whole kit.) |
 | 6c | **The five presets, synthesized** in `dpg-samples` at the output's rate - kick, snare, hi-hat, crash each: Electro (808-style) and Hip-hop (909-style) for good; Rock, Jazz and Metal as stand-ins until the author's recordings replace them. |
 | 6d | **Sound menu:** opens from Sound, like the others; a row per instrument with its five presets. |
-| 6e | **Your own kits:** pick a file (1 or 2: normal, ghost) for each instrument from the phone (dialog plugin: a `content://` link; fs plugin reads it in Rust, as the spike did), decoded on a worker with `Sound::load`; name the kit and save it - the files copied into the app's own storage - so it is listed with the presets in the Sound menu. The SSD5 test kit is the first. |
+| 6e1 | **Your own kits in `dpg-session`:** a `UserKit` (name, the preset filling the gaps, 1 or 2 files an instrument, their bytes kept for a new rate) and a `Library` folder of them (`<id>/kit.json` plus the copied files). Commands: new, edit, fill, clear a file, save, cancel, delete, choose; `Session::set_sample` takes a picked file's bytes. The kit being made is the kit playing; Cancel goes back. Errors in the snapshot as codes the UI words. |
+| 6e2 | **Pick and save in the app:** the dialog and fs plugins pick and read a file in Rust (as the spike did), the library in the app's data folder; the Sound menu lists saved kits after the presets, each with Edit and Delete, and New kit opens the editor - a row an instrument (Normal, Ghost, clear), the filling preset, a name, Save and Cancel. On the desktop first; the SSD5 test kit is the first. |
 | 6f | **On the phone:** switching while playing, your own samples from storage, the five clicks by ear; fix what's found. |
 
 Decided with the user (2026-11-28): Rock, Jazz and Metal start as
 synthesized stand-ins, so all five buttons work and nothing licensed
 ships; one choice switches the whole kit (the user, after 6d - it
 replaced "the crash follows the hi-hat"); 6e adds
-`tauri-plugin-dialog` and `tauri-plugin-fs`.
+`tauri-plugin-dialog` 2.8.4 and `tauri-plugin-fs` 2.7.1, pinned. Your
+own kits (the user, before 6e): an instrument without a file plays the
+preset the kit was started from; a picked file plays at once, before
+Save; a saved kit can be chosen, edited and deleted.
 
-Not in step 6: keeping choices and picked samples across launches (step
-8).
+Not in step 6: remembering which kit was chosen across launches (step
+8). Saved kits stay - they are files.
 
 Done: 6a (`dpg-engine::clicks`: six sounds made when the engine is
 built - sine click, three-partial wood tick, two band-limited squares
@@ -343,7 +347,15 @@ sound and a groove a style to WAV under `samples/` for listening), 6d
 instrument, the chosen one lit, a note that the crash follows the
 hi-hat). After trying it the user asked for one choice for the whole
 kit: the session keeps one `Preset`, the menu one row of five, and
-kits of the user's own will join that list (6e)).
+kits of the user's own will join that list (6e)), 6e1 (`kits`:
+`UserKit` and `Library` - a folder a kit, `kit.json` naming the copied
+files as `snare-ghost.wav`; a damaged kit is left out of the list, and
+a save replaces the old folder only once the new one is whole. The
+session keeps the choice - a preset or a saved kit, its files held for
+a new rate - and the editor, whose kit plays while open; a picked file
+is decoded on the command thread, so a slow one only holds the playhead
+for a moment, never the sound. `kitError` in the snapshot is a code the
+UI words; any command clears it. `Command` is no longer `Copy`).
 
 ### 7. Look
 

@@ -3,6 +3,7 @@
 
 use serde::Serialize;
 
+use crate::kits::{KitEntry, Samples};
 use crate::names::{
     ClickSoundName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName, PulseName,
     SubdivisionName,
@@ -24,8 +25,15 @@ pub struct Snapshot {
     pub subdivision: SubdivisionName,
     /// The metronome's sound.
     pub metronome_sound: ClickSoundName,
-    /// The kit's style, from the Sound menu.
-    pub kit: PresetName,
+    /// The kit chosen in the Sound menu; what Cancel goes back to while
+    /// the editor is open.
+    pub kit: KitView,
+    /// The user's saved kits, listed after the presets.
+    pub kits: Vec<KitEntry>,
+    /// The kit editor, while open; its kit is the one playing.
+    pub editor: Option<EditorView>,
+    /// Why the last kit command failed, until the next command.
+    pub kit_error: Option<KitError>,
     /// The pattern's length in bars.
     pub bars: u8,
     /// Stacked or scrolled bars.
@@ -170,4 +178,81 @@ pub struct HitView {
     pub instrument: InstrumentName,
     /// How hard.
     pub kind: KindName,
+}
+
+/// The kit chosen in the Sound menu: `{"preset": "rock"}` or
+/// `{"saved": 3}`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum KitView {
+    /// A preset.
+    Preset(PresetName),
+    /// A saved kit, by id.
+    Saved(u32),
+}
+
+/// The kit editor's state.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EditorView {
+    /// The saved kit being changed; `None` for a new kit.
+    pub editing: Option<u32>,
+    /// Its name so far: empty for a new kit.
+    pub name: String,
+    /// The preset playing where there's no file.
+    pub fill: PresetName,
+    /// The hi-hat's files.
+    pub hi_hat: SamplesView,
+    /// The snare's.
+    pub snare: SamplesView,
+    /// The kick's.
+    pub kick: SamplesView,
+    /// The crash's.
+    pub crash: SamplesView,
+}
+
+/// One instrument's files in the editor, by the names they were picked
+/// under.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SamplesView {
+    /// The normal sample's file.
+    pub normal: Option<String>,
+    /// The ghost sample's file.
+    pub ghost: Option<String>,
+}
+
+impl From<&Samples> for SamplesView {
+    fn from(samples: &Samples) -> Self {
+        Self {
+            normal: samples.normal.as_ref().map(|s| s.name.clone()),
+            ghost: samples.ghost.as_ref().map(|s| s.name.clone()),
+        }
+    }
+}
+
+/// Why a kit command failed; the UI words it. `detail` is the system's
+/// own message, in English.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum KitError {
+    /// An instrument's file couldn't be made into a sound.
+    Load {
+        /// Whose file.
+        instrument: InstrumentName,
+        /// Why.
+        detail: String,
+    },
+    /// A ghost sample was picked before a normal one.
+    NeedsNormal,
+    /// Save without a name.
+    NoName,
+    /// A kit couldn't be saved, read or deleted.
+    Storage {
+        /// Why.
+        detail: String,
+    },
 }

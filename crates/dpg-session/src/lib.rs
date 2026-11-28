@@ -4,6 +4,7 @@
 //! back.
 
 mod command;
+mod kits;
 mod names;
 mod notation;
 mod parts;
@@ -11,7 +12,11 @@ mod playhead;
 mod session;
 mod snapshot;
 
+#[cfg(test)]
+mod test_util;
+
 pub use command::{Command, Fader};
+pub use kits::{KitEntry, Layer, Library, NeedsNormal, Sample, Samples, UserKit};
 pub use names::{
     ClickSoundName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName, PulseName,
     SubdivisionName,
@@ -21,6 +26,6 @@ pub use parts::{Ladder, MAX_COUNT, Parts, RANDOM_COUNT, Set};
 pub use playhead::{Glide, MAX_GLIDE, Playhead, locate};
 pub use session::{Session, View};
 pub use snapshot::{
-    BarSkipView, ChannelView, HiHatView, HitView, KickView, LIMITS, Limits, MixerView, Snapshot,
-    SnareView,
+    BarSkipView, ChannelView, EditorView, HiHatView, HitView, KickView, KitError, KitView, LIMITS,
+    Limits, MixerView, SamplesView, Snapshot, SnareView,
 };

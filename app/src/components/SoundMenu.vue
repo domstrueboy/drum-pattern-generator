@@ -20,7 +20,7 @@ const presets: Preset[] = ["rock", "hipHop", "electro", "jazz", "metal"];
         <button
           v-for="p in presets"
           :key="p"
-          :class="{ selected: s.kit === p }"
+          :class="{ selected: 'preset' in s.kit && s.kit.preset === p }"
           @click="send({ type: 'soundPreset', preset: p })"
         >
           {{ t.presets[p] }}

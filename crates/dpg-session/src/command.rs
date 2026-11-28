@@ -3,6 +3,7 @@
 
 use serde::Deserialize;
 
+use crate::kits::Layer;
 use crate::names::{
     FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName, SubdivisionName,
 };
@@ -26,7 +27,7 @@ pub enum Fader {
 }
 
 /// What the user did.
-#[derive(Debug, Clone, Copy, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(
     tag = "type",
     rename_all = "camelCase",
@@ -57,9 +58,49 @@ pub enum Command {
     /// The metronome's next sound; after the last, the first.
     MetronomeSound,
     /// The kit's style, from the Sound menu: every instrument at once.
+    /// Closes the kit editor without saving.
     SoundPreset {
         /// The style.
         preset: PresetName,
+    },
+    /// Plays a saved kit of the user's own. Closes the kit editor without
+    /// saving.
+    SoundKit {
+        /// The kit.
+        id: u32,
+    },
+    /// Opens the kit editor on a new kit: no files, the preset playing now
+    /// throughout.
+    NewKit,
+    /// Opens the kit editor on a saved kit.
+    EditKit {
+        /// The kit.
+        id: u32,
+    },
+    /// In the kit editor: the preset playing where there's no file.
+    KitFill {
+        /// The preset.
+        preset: PresetName,
+    },
+    /// In the kit editor: takes a file away; the preset plays instead of a
+    /// normal sample, the normal sample instead of a ghost.
+    ClearSample {
+        /// Whose file.
+        instrument: InstrumentName,
+        /// Which of its two.
+        layer: Layer,
+    },
+    /// Saves the kit in the editor under `name`, and keeps playing it.
+    SaveKit {
+        /// What the Sound menu will list it as.
+        name: String,
+    },
+    /// Closes the kit editor without saving; the kit from before plays.
+    CancelKit,
+    /// Deletes a saved kit.
+    DeleteKit {
+        /// The kit.
+        id: u32,
     },
     /// The pattern's length.
     Bars {

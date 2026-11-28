@@ -107,8 +107,8 @@ export interface SessionState {
   metronome: boolean;
   subdivision: Subdivision;
   metronomeSound: ClickSound;
-  /** The kit's style, from the Sound menu. */
-  kit: Preset;
+  /** The kit chosen in the Sound menu: a preset, or a saved kit's id. */
+  kit: { preset: Preset } | { saved: number };
   bars: number;
   view: View;
   barSkip: { play: number; skip: number } | null;
