@@ -110,7 +110,9 @@ app, and so does one more wish; then step 7.
 
 Done: A1 (`CrashRule::Never`, packed as `0x200`; the session's
 `CrashName` reads `"never"`, `"once"` or `{"every": 4}` in commands and
-the snapshot; `dpg-play` takes `c never`).
+the snapshot; `dpg-play` takes `c never`), A2 (Crash is the kit
+panel's fourth row, under Kick, with its choice beside it in place of
+a fader; the Bars row ends with Bar skip).
 
 The presets and clicks are good enough for the MVP (the user,
 2026-11-30); tuning them is in *Later*. The stuck playhead didn't come

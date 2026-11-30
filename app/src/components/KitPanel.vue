@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // The kit: Hi-hat, Snare and Kick, each level with its drum, with a
-// fader, S and M; the photo beside them (step 7). A submenu opens beside
-// the instrument buttons, over the faders and the photo; the buttons
-// themselves never move.
+// fader, S and M, then Crash, which shows where it plays; the photo
+// beside them (step 7). A submenu opens beside the buttons, over the
+// faders and the photo; the buttons themselves never move.
 import { nextTick, ref, watch } from "vue";
-import { useLabels } from "../labels";
+import { crashLabel, useLabels } from "../labels";
 import type { DrumInstrument, SessionState } from "../session";
-import { useMenu } from "../useMenu";
+import { type Menu, useMenu } from "../useMenu";
 import { useSession } from "../useSession";
 import BarSkipMenu from "./BarSkipMenu.vue";
 import CrashMenu from "./CrashMenu.vue";
@@ -21,14 +21,17 @@ const { send } = useSession();
 const { menu, open } = useMenu();
 const t = useLabels();
 const instruments: DrumInstrument[] = ["hiHat", "snare", "kick"];
-const colors: Record<DrumInstrument, string> = {
+const colors: Record<DrumInstrument | "crash", string> = {
   hiHat: "var(--hi-hat)",
   snare: "var(--snare)",
   kick: "var(--kick)",
+  crash: "var(--crash)",
 };
+const buttons: (DrumInstrument | "crash")[] = [...instruments, "crash"];
 
-// Bar skip, the crash and Sound open their menus from above:
-// bring the menu into view, or the press seems to do nothing.
+// Bar skip and Sound open their menus from above, and a tall menu may
+// run below the screen: bring it into view, or the press seems to do
+// nothing.
 const panel = ref<HTMLElement | null>(null);
 watch(menu, async (which) => {
   if (!which) return;
@@ -36,22 +39,22 @@ watch(menu, async (which) => {
   panel.value?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 
-function toggle(i: DrumInstrument) {
-  open(menu.value === i ? null : i);
+function toggle(which: Menu) {
+  open(menu.value === which ? null : which);
 }
 </script>
 
 <template>
   <div class="kit">
     <button
-      v-for="(i, row) in instruments"
+      v-for="(i, row) in buttons"
       :key="i"
       class="name"
       :class="{ open: menu === i }"
       :style="{ color: colors[i], borderColor: colors[i], gridRow: row + 1 }"
       @click="toggle(i)"
     >
-      {{ t.instruments[i] }}
+      {{ i === "crash" ? t.crash : t.instruments[i] }}
     </button>
 
     <template v-if="!menu">
@@ -81,6 +84,7 @@ function toggle(i: DrumInstrument) {
           M
         </button>
       </div>
+      <span class="rule">{{ crashLabel(s.crash) }}</span>
       <div class="photo" :aria-label="t.kit"></div>
     </template>
 
@@ -97,14 +101,14 @@ function toggle(i: DrumInstrument) {
 
 <style scoped>
 /*
- * Three fixed rows, one an instrument, and a last one that takes what a
+ * Four fixed rows, one an instrument, and a last one that takes what a
  * tall menu needs - so the buttons stay where they are.
  */
 .kit {
   flex: 1;
   display: grid;
   grid-template-columns: 84px minmax(0, 1.4fr) minmax(0, 1fr);
-  grid-template-rows: repeat(3, 44px) auto;
+  grid-template-rows: repeat(4, 44px) auto;
   column-gap: 8px;
   align-items: center;
   padding: 6px 8px;
@@ -134,6 +138,16 @@ function toggle(i: DrumInstrument) {
   gap: 6px;
 }
 
+.rule {
+  grid-column: 2;
+  grid-row: 4;
+  font-size: 13px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .muted {
   background: var(--stop);
   color: white;
@@ -141,7 +155,7 @@ function toggle(i: DrumInstrument) {
 
 .photo {
   grid-column: 3;
-  grid-row: 1 / 5;
+  grid-row: 1 / 6;
   align-self: stretch;
   border-radius: 8px;
   background:
@@ -151,7 +165,7 @@ function toggle(i: DrumInstrument) {
 
 .menu {
   grid-column: 2 / 4;
-  grid-row: 1 / 5;
+  grid-row: 1 / 6;
   align-self: start;
   min-width: 0;
   border-radius: 8px;

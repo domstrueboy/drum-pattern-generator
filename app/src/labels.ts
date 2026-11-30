@@ -3,6 +3,7 @@
 
 import type {
   ClickSound,
+  Crash,
   DrumInstrument,
   Feel,
   HiHatAccents,
@@ -257,4 +258,11 @@ const labels: Labels = navigator.language.toLowerCase().startsWith("ru")
 /** The labels in the screen's language. */
 export function useLabels(): Labels {
   return labels;
+}
+
+/** Where the crash plays, as its menu names it. */
+export function crashLabel(rule: Crash): string {
+  if (rule === "never") return labels.crashNever;
+  if (rule === "once") return labels.crashOnce;
+  return labels.crashEvery(rule.every);
 }

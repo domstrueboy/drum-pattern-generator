@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Bars: the pattern's length, stacked or scrolled, Bar skip and the crash.
+// Bars: the pattern's length, stacked or scrolled, and Bar skip.
 // Bar skip is a toggle: off, it opens its menu; on, it turns off. On a
 // phone the arrow in the corner turns the screen a quarter each press.
 import { computed } from "vue";
@@ -26,10 +26,6 @@ const barSkip = computed(() =>
 function barSkipPressed() {
   if (props.s.barSkip) send({ type: "barSkipOff" });
   else open(menu.value === "barSkip" ? null : "barSkip");
-}
-
-function crashPressed() {
-  open(menu.value === "crash" ? null : "crash");
 }
 </script>
 
@@ -82,9 +78,6 @@ function crashPressed() {
       @click="barSkipPressed"
     >
       {{ barSkip }}
-    </button>
-    <button :class="{ selected: menu === 'crash' }" @click="crashPressed">
-      {{ t.crash }}
     </button>
   </div>
 </template>

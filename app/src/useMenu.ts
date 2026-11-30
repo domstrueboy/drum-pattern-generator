@@ -5,7 +5,7 @@ import type { DrumInstrument } from "./session";
 export type Menu = DrumInstrument | "barSkip" | "crash" | "sound";
 
 // One submenu open at a time, for the whole screen: the Bars row opens
-// two of them, the kit three and the transport one.
+// one of them, the kit four and the transport one.
 const menu = ref<Menu | null>(null);
 
 /** The open submenu, and a way to open one or close it (`null`). */

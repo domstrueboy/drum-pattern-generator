@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Where the crash plays, in bars of playback: never, once at the start,
 // or every квадрат (4 bars), 2 or 4 квадрата. A choice closes the menu.
-import { useLabels } from "../labels";
+import { crashLabel, useLabels } from "../labels";
 import type { Crash, SessionState } from "../session";
 import { useMenu } from "../useMenu";
 import { useSession } from "../useSession";
@@ -15,12 +15,6 @@ const choices: Crash[] = ["never", "once", { every: 4 }, { every: 8 }, { every: 
 
 function key(rule: Crash): string {
   return typeof rule === "string" ? rule : `every-${rule.every}`;
-}
-
-function label(rule: Crash): string {
-  if (rule === "never") return t.crashNever;
-  if (rule === "once") return t.crashOnce;
-  return t.crashEvery(rule.every);
 }
 
 function choose(rule: Crash) {
@@ -38,7 +32,7 @@ function choose(rule: Crash) {
         :class="{ selected: key(s.crash) === key(rule) }"
         @click="choose(rule)"
       >
-        {{ label(rule) }}
+        {{ crashLabel(rule) }}
       </button>
     </div>
   </MenuPanel>
