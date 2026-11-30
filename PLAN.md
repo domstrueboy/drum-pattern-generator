@@ -117,13 +117,14 @@ SVG kit from the drummer's seat, fixed at the four rows' 176 px and cut
 off on the right; hi-hat, snare and kick centred on their buttons'
 rows, the crash above, each in its button's colour; toms and a ride
 only on wider screens; each drum a `data-drum` group). After seeing it
-the user asked for the whole kit, on the left, its drums as the
-buttons: the instrument buttons are gone, the drawing scales to its
-column (never under 184 px, so each drum's tap zone is 40 px or more)
-and lights the drum whose menu is open; the faders sit beside it, named
-in colour, and a drum's menu opens in their place (the user's pick over
-putting the faders inside each menu). Bar skip's and Sound's menus
-cover the whole kit.
+the user asked for the whole kit on the left, with only the drums the
+app plays, and for the drums to open their menus too - backing up the
+buttons, not replacing them (a try without buttons didn't feel useful).
+Now: the drawing (hi-hat, snare, kick, crash), the four buttons, then
+the faders with S and M - the crash's row shows where it plays - and
+every menu under them, full width, so nothing moves. The drum whose
+menu is open is lit, the rest dim. Tap zones stay 40 px or more down
+to a 360 px phone (faders keep 136 px).
 
 The presets and clicks are good enough for the MVP (the user,
 2026-11-30); tuning them is in *Later*. The stuck playhead didn't come

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // A kit of our own, drawn from the drummer's seat: a stand-in for the
-// photo. The hi-hat, snare, kick and crash are the buttons for their
-// menus; the one open is lit, the others dim. Each drum is a group
-// named by `data-drum`, for step 7's highlights.
+// photo, with only the drums the app plays. Tapping one opens its menu,
+// as its button does; the one open is lit, the others dim. Each drum is
+// a group named by `data-drum`, for step 7's highlights.
 import { useLabels } from "../labels";
 import type { DrumInstrument } from "../session";
 
@@ -12,13 +12,13 @@ defineProps<{ selected: Drum | null }>();
 const emit = defineEmits<{ pick: [drum: Drum] }>();
 const t = useLabels();
 
-// Where a tap picks each drum: generous and not overlapping, so each is
-// at least 40 px across at the drawing's smallest (184 px wide).
+// Where a tap picks each drum: generous and not overlapping, each 56
+// units or more across - 40 px at the drawing's smallest (0.72 scale).
 const zones: { drum: Drum; points: string }[] = [
-  { drum: "hiHat", points: "0,0 64,0 64,56 40,56 40,176 0,176" },
-  { drum: "crash", points: "64,0 160,0 160,56 64,56" },
-  { drum: "snare", points: "40,56 108,56 108,108 64,108 64,176 40,176" },
-  { drum: "kick", points: "108,56 160,56 160,176 64,176 64,108 108,108" },
+  { drum: "hiHat", points: "0,0 60,0 60,60 0,60" },
+  { drum: "crash", points: "60,0 160,0 160,60 60,60" },
+  { drum: "snare", points: "0,60 84,60 84,116 0,116" },
+  { drum: "kick", points: "84,60 160,60 160,176 0,176 0,116 84,116" },
 ];
 
 function label(drum: Drum): string {
@@ -27,17 +27,12 @@ function label(drum: Drum): string {
 </script>
 
 <template>
-  <svg class="drawing" :class="{ picking: selected }" viewBox="0 0 240 176">
-    <!-- Stands behind the drums. -->
+  <svg class="drawing" :class="{ picking: selected }" viewBox="0 0 160 176">
+    <!-- The crash's stand, behind the drums. -->
     <g class="stand">
       <path d="M98 16 V100" />
-      <path d="M210 34 V88" />
     </g>
 
-    <g data-drum="ride" class="extra">
-      <ellipse class="cymbal" cx="210" cy="30" rx="26" ry="5" />
-      <ellipse class="bell" cx="210" cy="28.5" rx="6" ry="2.5" />
-    </g>
 
     <g data-drum="crash" :class="{ selected: selected === 'crash' }">
       <g transform="rotate(-6 98 12)">
@@ -61,22 +56,7 @@ function label(drum: Drum): string {
       <rect class="pedal" x="100" y="158" width="20" height="12" rx="2" />
     </g>
 
-    <g data-drum="tom" class="extra">
-      <g class="stand">
-        <path d="M164 68 L154 78" />
-      </g>
-      <path class="shell" d="M148 46 V62 A22 7 0 0 0 192 62 V46 Z" />
-      <ellipse class="head plain" cx="170" cy="46" rx="22" ry="7" />
-    </g>
 
-    <g data-drum="floorTom" class="extra">
-      <g class="stand">
-        <path d="M184 128 L178 170" />
-        <path d="M226 128 L232 170" />
-      </g>
-      <path class="shell" d="M179 96 V128 A26 8 0 0 0 231 128 V96 Z" />
-      <ellipse class="head plain" cx="205" cy="96" rx="26" ry="8" />
-    </g>
 
     <g data-drum="snare" :class="{ selected: selected === 'snare' }">
       <g class="stand">
@@ -113,11 +93,11 @@ function label(drum: Drum): string {
 </template>
 
 <style scoped>
-/* The whole kit, as wide as its place. */
+/* The whole kit, as large as its place allows, centred. */
 .drawing {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -185,10 +165,6 @@ function label(drum: Drum): string {
 .shell.kick {
   stroke: var(--kick);
   stroke-width: 3;
-}
-
-.extra {
-  opacity: 0.75;
 }
 
 g[data-drum] {
