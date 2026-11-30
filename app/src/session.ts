@@ -11,6 +11,7 @@ export type Instrument = "crash" | "hiHat" | "snare" | "kick";
 export type Kind = "accent" | "normal" | "ghost";
 export type View = "stacked" | "scrolled";
 export type Fader = "drums" | "metronome" | Instrument;
+export type Layer = "normal" | "ghost";
 
 export type Command =
   | { type: "startStop" }
@@ -21,6 +22,14 @@ export type Command =
   | { type: "subdivision"; value: Subdivision }
   | { type: "metronomeSound" }
   | { type: "soundPreset"; preset: Preset }
+  | { type: "soundKit"; id: number }
+  | { type: "newKit" }
+  | { type: "editKit"; id: number }
+  | { type: "kitFill"; preset: Preset }
+  | { type: "clearSample"; instrument: Instrument; layer: Layer }
+  | { type: "saveKit"; name: string }
+  | { type: "cancelKit" }
+  | { type: "deleteKit"; id: number }
   | { type: "bars"; count: number }
   | { type: "view"; view: View }
   | { type: "barSkip"; play: number; skip: number }
@@ -100,6 +109,32 @@ export interface OutputState {
   xruns: number;
 }
 
+/** One instrument's files in the kit editor, by the names they were picked under. */
+export interface SamplesState {
+  normal: string | null;
+  ghost: string | null;
+}
+
+/** The kit editor, while open; its kit is the one playing. */
+export interface EditorState {
+  /** The saved kit being changed; null for a new kit. */
+  editing: number | null;
+  name: string;
+  /** The preset playing where there's no file. */
+  fill: Preset;
+  hiHat: SamplesState;
+  snare: SamplesState;
+  kick: SamplesState;
+  crash: SamplesState;
+}
+
+/** Why the last kit command failed; `detail` is the system's own message. */
+export type KitError =
+  | { kind: "load"; instrument: Instrument; detail: string }
+  | { kind: "needsNormal" }
+  | { kind: "noName" }
+  | { kind: "storage"; detail: string };
+
 /** The session, reported once an output has opened. */
 export interface SessionState {
   playing: boolean;
@@ -109,6 +144,10 @@ export interface SessionState {
   metronomeSound: ClickSound;
   /** The kit chosen in the Sound menu: a preset, or a saved kit's id. */
   kit: { preset: Preset } | { saved: number };
+  /** The user's saved kits, listed after the presets. */
+  kits: { id: number; name: string }[];
+  editor: EditorState | null;
+  kitError: KitError | null;
   bars: number;
   view: View;
   barSkip: { play: number; skip: number } | null;

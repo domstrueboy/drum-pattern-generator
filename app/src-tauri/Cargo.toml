@@ -22,4 +22,7 @@ dpg-engine = { path = "../../crates/dpg-engine" }
 dpg-hal = { path = "../../crates/dpg-hal" }
 dpg-session = { path = "../../crates/dpg-session" }
 tauri = { version = "2", features = [] }
+# Pinned: picking a file and reading a content:// link in Rust (step 6e).
+tauri-plugin-dialog = "=2.8.4"
+tauri-plugin-fs = "=2.7.1"
 serde = { version = "1", features = ["derive"] }

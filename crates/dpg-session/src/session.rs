@@ -109,10 +109,9 @@ impl Session {
 
     /// Keeps the user's kits in `library`; without one they can be made
     /// and played but not saved.
-    pub fn with_library(mut self, library: Library) -> Self {
+    pub fn set_library(&mut self, library: Library) {
         self.kits = library.list();
         self.library = Some(library);
-        self
     }
 
     /// The kit the engine plays, as the Sound menu chose it.
@@ -350,6 +349,15 @@ impl Session {
     pub fn set_sample(&mut self, instrument: Instrument, layer: Layer, sample: Sample) {
         self.kit_error = None;
         self.change_sample(instrument, layer, Some(sample));
+    }
+
+    /// Reports a picked file that couldn't be read, as one that wouldn't
+    /// load.
+    pub fn sample_failed(&mut self, instrument: Instrument, detail: String) {
+        self.kit_error = Some(KitError::Load {
+            instrument: instrument.into(),
+            detail,
+        });
     }
 
     fn change_sample(&mut self, instrument: Instrument, layer: Layer, sample: Option<Sample>) {

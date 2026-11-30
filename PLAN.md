@@ -107,9 +107,8 @@ Ordered. One step at a time, each a commit.
 2. The user's verdict on the presets and the six metronome sounds by
    ear (grooves in `samples/presets/`, made by the ignored test
    `render_presets`); tune the numbers in `presets.rs` / `clicks.rs`.
-3. **Step 6e2** (pick and save in the app): `tauri-plugin-dialog`
-   2.8.4 and `tauri-plugin-fs` 2.7.1, pinned; the session side is done
-   (6e1). Then 6f on the phone.
+3. **Step 6f** on the phone - after the user has made the SSD5 kit
+   on the desktop (`pnpm tauri dev`, Sound, New kit).
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -313,7 +312,7 @@ blocks.
 | 6d | **Sound menu:** opens from Sound, like the others; a row per instrument with its five presets. |
 | 6e1 | **Your own kits in `dpg-session`:** a `UserKit` (name, the preset filling the gaps, 1 or 2 files an instrument, their bytes kept for a new rate) and a `Library` folder of them (`<id>/kit.json` plus the copied files). Commands: new, edit, fill, clear a file, save, cancel, delete, choose; `Session::set_sample` takes a picked file's bytes. The kit being made is the kit playing; Cancel goes back. Errors in the snapshot as codes the UI words. |
 | 6e2 | **Pick and save in the app:** the dialog and fs plugins pick and read a file in Rust (as the spike did), the library in the app's data folder; the Sound menu lists saved kits after the presets, each with Edit and Delete, and New kit opens the editor - a row an instrument (Normal, Ghost, clear), the filling preset, a name, Save and Cancel. On the desktop first; the SSD5 test kit is the first. |
-| 6f | **On the phone:** switching while playing, your own samples from storage, the five clicks by ear; fix what's found. |
+| 6f | **On the phone:** switching while playing, your own samples from storage, the five clicks by ear; fix what's found. Check the names picked files show: the plugins give only a `content://` link, and some links carry an id, not the name - then `MainActivity.kt` asks Android's `ContentResolver` for the display name. Check the picker's filter offers audio files. |
 
 Decided with the user (2026-11-28): Rock, Jazz and Metal start as
 synthesized stand-ins, so all five buttons work and nothing licensed
@@ -355,7 +354,15 @@ session keeps the choice - a preset or a saved kit, its files held for
 a new rate - and the editor, whose kit plays while open; a picked file
 is decoded on the command thread, so a slow one only holds the playhead
 for a moment, never the sound. `kitError` in the snapshot is a code the
-UI words; any command clears it. `Command` is no longer `Copy`).
+UI words; any command clears it. `Command` is no longer `Copy`), 6e2
+(the shell picks and reads a file in Rust - `pick_sample`, the picker
+waiting off the main thread and the session locked only to decode;
+kits in the app data folder's `kits/`, set in `setup` once the folder
+is known. The Sound menu lists My kits under the presets - choose,
+Edit, Delete pressed twice - and New kit; the editor takes its place:
+Name, a row an instrument with Normal and Ghost (Ghost only after
+Normal) and a remove button, the filling preset, Save and Cancel. Back
+leaves the editor open, so its kit keeps playing until Save or Cancel).
 
 ### 7. Look
 

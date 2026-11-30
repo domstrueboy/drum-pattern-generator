@@ -41,6 +41,27 @@ export interface Labels {
   back: string;
   presets: Record<Preset, string>;
   kits: string;
+  myKits: string;
+  newKit: string;
+  edit: string;
+  delete: string;
+  /** Delete's second press, to be sure. */
+  deleteSure: string;
+  kitName: string;
+  normalSample: string;
+  ghostSample: string;
+  pickFile: string;
+  removeFile: string;
+  /** The preset playing where the kit has no file. */
+  fill: string;
+  save: string;
+  cancel: string;
+  kitErrors: {
+    load: (instrument: string, detail: string) => string;
+    needsNormal: string;
+    noName: string;
+    storage: (detail: string) => string;
+  };
   rotate: string;
   fewer: string;
   plenty: string;
@@ -102,6 +123,25 @@ const en: Labels = {
   back: "Back",
   presets: { rock: "Rock", hipHop: "Hip-hop", electro: "Electro", jazz: "Jazz", metal: "Metal" },
   kits: "Kit",
+  myKits: "My kits",
+  newKit: "New kit",
+  edit: "Edit",
+  delete: "Delete",
+  deleteSure: "Delete?",
+  kitName: "Name",
+  normalSample: "Normal",
+  ghostSample: "Ghost",
+  pickFile: "Pick a file",
+  removeFile: "Remove the file",
+  fill: "Where there's no file",
+  save: "Save",
+  cancel: "Cancel",
+  kitErrors: {
+    load: (instrument, detail) => `${instrument}: the file didn't load - ${detail}`,
+    needsNormal: "Pick a normal sample first",
+    noName: "Give the kit a name",
+    storage: (detail) => `The kit couldn't be saved or read - ${detail}`,
+  },
   rotate: "Turn the screen",
   fewer: "Fewer",
   plenty: "More",
@@ -162,6 +202,25 @@ const ru: Labels = {
   back: "Назад",
   presets: { rock: "Рок", hipHop: "Хип-хоп", electro: "Электро", jazz: "Джаз", metal: "Метал" },
   kits: "Установка",
+  myKits: "Мои установки",
+  newKit: "Новая установка",
+  edit: "Изменить",
+  delete: "Удалить",
+  deleteSure: "Удалить?",
+  kitName: "Название",
+  normalSample: "Обычный",
+  ghostSample: "Гоуст",
+  pickFile: "Выбрать файл",
+  removeFile: "Убрать файл",
+  fill: "Где нет файла",
+  save: "Сохранить",
+  cancel: "Отмена",
+  kitErrors: {
+    load: (instrument, detail) => `${instrument}: файл не загрузился - ${detail}`,
+    needsNormal: "Сначала выберите обычный сэмпл",
+    noName: "Дайте установке название",
+    storage: (detail) => `Установку не удалось сохранить или прочитать - ${detail}`,
+  },
   rotate: "Повернуть экран",
   fewer: "Меньше",
   plenty: "Больше",

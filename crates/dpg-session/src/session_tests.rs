@@ -363,8 +363,9 @@ fn one_choice_changes_the_whole_kit() {
 
 /// A session keeping its kits in `dir`.
 fn session_in(dir: &TempDir) -> (Session, Engine) {
-    let (session, engine) = session();
-    (session.with_library(Library::new(dir.path())), engine)
+    let (mut session, engine) = session();
+    session.set_library(Library::new(dir.path()));
+    (session, engine)
 }
 
 fn wav_sample(name: &str, hz: f32) -> Sample {

@@ -12,9 +12,9 @@ groove: metronome, tap tempo, bar skip, crash, mixer) and the first
 real UI - `app/` shows the screen in portrait and landscape with the
 groove in notation (VexFlow) and a playhead, through `dpg-session`,
 which holds every command the screen sends. Now: sounds - six metronome
-sounds, five synthesized kit presets and the Sound menu are in; kits
-of your own are saved by the session, and picking their files in the
-app is next - see [PLAN.md](PLAN.md).
+sounds, five synthesized kit presets and kits of your own (Sound,
+New kit) are in; trying them on the phone is next - see
+[PLAN.md](PLAN.md).
 
 To run the app on a desktop: `pnpm install`, then `pnpm tauri dev`, in
 `app/` from a Windows terminal.
