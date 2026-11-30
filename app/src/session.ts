@@ -34,6 +34,7 @@ export type Command =
   | { type: "deleteKit"; id: number }
   | { type: "bars"; count: number }
   | { type: "view"; view: View }
+  | { type: "background"; position: number }
   | { type: "barSkip"; play: number; skip: number }
   | { type: "barSkipOff" }
   | { type: "crash"; rule: Crash }
@@ -158,6 +159,8 @@ export interface SessionState {
   kitError: KitError | null;
   bars: number;
   view: View;
+  /** The Color menu's background fader, 0 (white) to 1 (black). */
+  background: number;
   barSkip: { play: number; skip: number } | null;
   crash: Crash;
   hiHat: {

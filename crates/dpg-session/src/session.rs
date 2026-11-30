@@ -52,12 +52,18 @@ struct Editor {
     kit: UserKit,
 }
 
+/// The background fader at first launch: the black end, the screen's
+/// look before the Color menu.
+pub const BACKGROUND: f32 = 1.0;
+
 /// The screen's state, driving the engine.
 pub struct Session {
     remote: Remote,
     parts: Parts,
     laps: Vec<Pattern>,
     view: View,
+    /// The background fader, 0 (white) to 1 (black).
+    background: f32,
     rng: StdRng,
     glide: Glide,
     choice: Choice,
@@ -96,6 +102,7 @@ impl Session {
             parts,
             laps,
             view: View::default(),
+            background: BACKGROUND,
             rng,
             glide: Glide::default(),
             choice: Choice::Preset(Preset::default()),
@@ -186,6 +193,7 @@ impl Session {
             Command::DeleteKit { id } => self.delete_kit(id),
             Command::Subdivision { value } => remote.set_subdivision(value.into()),
             Command::View { view } => self.view = view,
+            Command::Background { position } => self.background = position.clamp(0.0, 1.0),
             Command::BarSkip { play, skip } => remote.set_bar_skip(BarSkip::new(play, skip)),
             Command::BarSkipOff => remote.set_bar_skip(None),
             Command::Crash { rule } => remote.set_crash(rule.into()),
@@ -275,6 +283,7 @@ impl Session {
             kit_error: self.kit_error.clone(),
             bars: parts.bars,
             view: self.view,
+            background: self.background,
             bar_skip: remote.bar_skip().map(|s| BarSkipView {
                 play: s.play(),
                 skip: s.skip(),

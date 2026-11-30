@@ -40,6 +40,10 @@ fn commands_read_from_the_ui_json() {
         }
     );
     assert_eq!(
+        parse(r#"{"type":"background","position":0.25}"#),
+        Command::Background { position: 0.25 }
+    );
+    assert_eq!(
         parse(r#"{"type":"hiHatRandomCount","count":8}"#),
         Command::HiHatRandomCount { count: 8 }
     );

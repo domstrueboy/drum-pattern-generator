@@ -66,6 +66,7 @@ export interface Labels {
   rotate: string;
   fewer: string;
   plenty: string;
+  background: string;
   crash: string;
   crashNever: string;
   crashOnce: string;
@@ -147,6 +148,7 @@ const en: Labels = {
   rotate: "Turn the screen",
   fewer: "Fewer",
   plenty: "More",
+  background: "Background",
   crash: "Crash",
   crashNever: "Never",
   crashOnce: "Once at the start",
@@ -227,6 +229,7 @@ const ru: Labels = {
   rotate: "Повернуть экран",
   fewer: "Меньше",
   plenty: "Больше",
+  background: "Фон",
   crash: "Крэш",
   crashNever: "Никогда",
   crashOnce: "Один раз в начале",

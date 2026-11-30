@@ -33,6 +33,7 @@ fn a_new_session_starts_as_the_spec_says() {
     assert_eq!(s.bars, 1);
     assert_eq!(s.bar_skip, None);
     assert_eq!(s.crash, CrashName::Once);
+    assert_eq!(s.background, BACKGROUND);
     assert_eq!(s.hi_hat.pulse, PulseName::Eighth);
     assert_eq!(s.hi_hat.accents, HiHatAccentsName::Beats);
     assert_eq!(s.snare.feel, FeelName::Basic);
@@ -632,4 +633,13 @@ fn without_a_library_a_kit_plays_but_isnt_saved() {
     let s = apply(&mut session, &[Command::SaveKit { name: "A".into() }]);
     assert!(matches!(s.kit_error, Some(KitError::Storage { .. })));
     assert!(s.editor.is_some());
+}
+
+#[test]
+fn the_background_fader_stays_between_its_ends() {
+    let (mut session, _engine) = session();
+    let s = apply(&mut session, &[Command::Background { position: 0.3 }]);
+    assert_eq!(s.background, 0.3);
+    let s = apply(&mut session, &[Command::Background { position: 1.7 }]);
+    assert_eq!(s.background, 1.0);
 }

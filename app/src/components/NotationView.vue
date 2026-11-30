@@ -6,6 +6,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { useLabels } from "../labels";
 import { drawBar, type BarLayout } from "../notation/drawBar";
+import { background } from "../look";
 import type { Playhead, SessionState } from "../session";
 
 const props = defineProps<{ s: SessionState; playhead: Playhead | null }>();
@@ -55,9 +56,10 @@ const staffHeight = computed(() =>
 );
 
 // A new snapshot every second carries the same notation; draw again only
-// when what's drawn would change.
+// when what's drawn would change - its ink follows the background.
+const light = computed(() => background(props.s.background).light);
 const drawn = computed(() =>
-  JSON.stringify([lap.value, barWidth.value, props.s.view, staffHeight.value]),
+  JSON.stringify([lap.value, barWidth.value, props.s.view, staffHeight.value, light.value]),
 );
 watch(
   drawn,
@@ -174,7 +176,7 @@ function value(label: string) {
 
 <style scoped>
 .notation {
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--sunk-deep);
   overflow-x: hidden;
 }
 
@@ -197,12 +199,12 @@ function value(label: string) {
   position: relative;
   flex: none;
   scroll-snap-align: start;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid var(--line-soft);
 }
 
 .scrolled .bar {
   border-bottom: none;
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid var(--line-soft);
 }
 
 .line {

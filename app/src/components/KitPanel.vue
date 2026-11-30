@@ -11,6 +11,7 @@ import type { DrumInstrument, Lit, SessionState } from "../session";
 import { type Menu, useMenu } from "../useMenu";
 import { useSession } from "../useSession";
 import BarSkipMenu from "./BarSkipMenu.vue";
+import ColorMenu from "./ColorMenu.vue";
 import CrashMenu from "./CrashMenu.vue";
 import HiHatMenu from "./HiHatMenu.vue";
 import KickMenu from "./KickMenu.vue";
@@ -104,6 +105,7 @@ function pick(which: Drum) {
       <KickMenu v-else-if="menu === 'kick'" :s="s" />
       <CrashMenu v-else-if="menu === 'crash'" :s="s" />
       <BarSkipMenu v-else-if="menu === 'barSkip'" :s="s" />
+      <ColorMenu v-else-if="menu === 'color'" :s="s" />
       <SoundMenu v-else :s="s" />
     </div>
   </div>
@@ -120,10 +122,11 @@ function pick(which: Drum) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 76px minmax(136px, 1.2fr);
   grid-template-rows: repeat(4, 44px) auto;
+  align-content: start;
   column-gap: 8px;
   align-items: center;
   padding: 6px 8px;
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--sunk);
 }
 
 .drawing {
@@ -131,6 +134,11 @@ function pick(which: Drum) {
   grid-row: 1 / 5;
   align-self: stretch;
   overflow: hidden;
+  /* A dark frame, like a photo's: the bright drum colours in any theme. */
+  --hi-hat: var(--kit-hi-hat);
+  --snare: var(--kit-snare);
+  --kick: var(--kit-kick);
+  --crash: var(--kit-crash);
   border-radius: 8px;
   background:
     radial-gradient(transparent 40%, rgba(0, 0, 0, 0.5) 100%),
@@ -149,7 +157,7 @@ function pick(which: Drum) {
 }
 
 .name.open {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--open);
   box-shadow: inset 4px 0 0 currentColor;
 }
 
@@ -186,6 +194,6 @@ function pick(which: Drum) {
   min-width: 0;
   margin-top: 8px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--raised);
 }
 </style>

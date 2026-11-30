@@ -186,6 +186,11 @@ pub enum Command {
     },
     /// Extra kicks' Generate.
     GenerateExtraKicks,
+    /// Moves the Color menu's background fader.
+    Background {
+        /// 0 (white) to 1 (black), through the pastels.
+        position: f32,
+    },
     /// Moves a fader.
     Fader {
         /// Which fader.

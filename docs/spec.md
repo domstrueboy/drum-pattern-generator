@@ -258,10 +258,13 @@ Next to Color and Sound.
 
 Two faders:
 - **Background colour:** from white through pastel shades and pleasant
-  combinations to black.
+  combinations to black - each position a soft blend of two neighbouring
+  colours. On a light background the screen turns to dark ink, on a dark
+  one to light; the kit keeps its dark frame. First launch: black.
 - **Texture:** natural surfaces - stone, wood and the like - looking
   photo-real and three-dimensional, but calm: the background never pulls
-  attention.
+  attention. The fader steps through them, none at the left end; they
+  are drawn by the app, not photos (the user, 2026-11-30).
 
 ## Kit photo
 

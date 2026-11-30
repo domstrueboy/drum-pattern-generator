@@ -2,12 +2,13 @@
 // The one screen. Portrait: top to bottom as the spec lists it.
 // Landscape: the notation and the kit on the left, the other controls on
 // the right.
-import { computed } from "vue";
+import { computed, watchEffect } from "vue";
 import BarsRow from "./components/BarsRow.vue";
 import KitPanel from "./components/KitPanel.vue";
 import MetronomeRow from "./components/MetronomeRow.vue";
 import NotationView from "./components/NotationView.vue";
 import TransportRow from "./components/TransportRow.vue";
+import { background } from "./look";
 import type { SessionState } from "./session";
 import { usePlayhead, useRefresh, useSession } from "./useSession";
 
@@ -18,6 +19,15 @@ useRefresh();
 const s = computed(() =>
   state.value?.bpm !== undefined ? (state.value as SessionState) : null,
 );
+
+// The Color menu's background: its colours, and dark ink on a light one.
+watchEffect(() => {
+  const look = background(s.value?.background ?? 1);
+  const root = document.documentElement;
+  root.style.setProperty("--bg", look.from);
+  root.style.setProperty("--bg-to", look.to);
+  root.dataset.theme = look.light ? "light" : "dark";
+});
 
 // One playhead for the notation's line, the kit's lights and Tap
 // tempo's blink.
@@ -44,28 +54,67 @@ const playhead = usePlayhead(() => s.value?.playing ?? false);
 </template>
 
 <style>
+/*
+ * Dark ink on light, or light on dark, as the background asks; --bg and
+ * --bg-to are the Color menu's, set from App's script. The drums' colours
+ * on the kit drawing's dark frame are the --kit-* ones, in either theme.
+ */
 :root {
+  --kit-hi-hat: rgb(34, 211, 238);
+  --kit-snare: rgb(226, 232, 240);
+  --kit-kick: rgb(251, 146, 60);
+  --kit-crash: rgb(250, 204, 21);
   --bg: rgb(4, 5, 11);
   --text: rgb(203, 213, 225);
-  --muted: rgb(100, 116, 139);
+  /* See-through, so it keeps its contrast on any background. */
+  --muted: rgba(203, 213, 225, 0.55);
   --button: rgba(30, 41, 59, 0.6);
   --selected: rgb(203, 213, 225);
+  --on-selected: rgb(4, 5, 11);
   --on: rgb(245, 158, 11);
+  --on-ink: rgb(4, 5, 11);
   --start: rgb(22, 163, 74);
   --stop: rgb(185, 28, 28);
   --drums: rgb(148, 163, 184);
-  --hi-hat: rgb(34, 211, 238);
-  --snare: rgb(226, 232, 240);
-  --kick: rgb(251, 146, 60);
-  --crash: rgb(250, 204, 21);
+  --hi-hat: var(--kit-hi-hat);
+  --snare: var(--kit-snare);
+  --kick: var(--kit-kick);
+  --crash: var(--kit-crash);
+  --row: rgba(255, 255, 255, 0.03);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-soft: rgba(255, 255, 255, 0.06);
+  --sunk: rgba(0, 0, 0, 0.3);
+  --sunk-deep: rgba(0, 0, 0, 0.35);
+  --raised: rgba(255, 255, 255, 0.04);
+  --open: rgba(255, 255, 255, 0.12);
   font-family: system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
 }
 
+:root[data-theme="light"] {
+  --text: rgb(30, 41, 59);
+  --muted: rgba(30, 41, 59, 0.65);
+  --button: rgba(255, 255, 255, 0.6);
+  --selected: rgb(30, 41, 59);
+  --on-selected: rgb(248, 250, 252);
+  --drums: rgb(100, 116, 139);
+  --hi-hat: rgb(8, 145, 178);
+  --snare: rgb(51, 65, 85);
+  --kick: rgb(234, 88, 12);
+  --crash: rgb(202, 138, 4);
+  --row: rgba(255, 255, 255, 0.25);
+  --line: rgba(0, 0, 0, 0.1);
+  --line-soft: rgba(0, 0, 0, 0.07);
+  --sunk: rgba(255, 255, 255, 0.3);
+  --sunk-deep: rgba(255, 255, 255, 0.4);
+  --raised: rgba(255, 255, 255, 0.4);
+  --open: rgba(0, 0, 0, 0.08);
+}
+
 body {
   margin: 0;
-  background: var(--bg);
+  background: linear-gradient(160deg, var(--bg), var(--bg-to, var(--bg))) fixed;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -93,12 +142,12 @@ button {
 
 button.selected {
   background: var(--selected);
-  color: var(--bg);
+  color: var(--on-selected);
 }
 
 button.on {
   background: var(--on);
-  color: var(--bg);
+  color: var(--on-ink);
 }
 
 .row {
@@ -107,8 +156,8 @@ button.on {
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  background: rgba(255, 255, 255, 0.03);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--row);
+  border-bottom: 1px solid var(--line);
 }
 
 .group {
@@ -178,7 +227,7 @@ button.on {
 
   .area-notation,
   .area-kit {
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: 1px solid var(--line);
   }
 
   .area-kit {

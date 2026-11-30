@@ -38,6 +38,8 @@ pub struct Snapshot {
     pub bars: u8,
     /// Stacked or scrolled bars.
     pub view: View,
+    /// The background fader, 0 (white) to 1 (black).
+    pub background: f32,
     /// Bar skip, when on.
     pub bar_skip: Option<BarSkipView>,
     /// Where the crash plays.
