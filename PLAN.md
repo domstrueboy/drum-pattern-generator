@@ -98,64 +98,21 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-The spec's eight open questions were answered by the user on
-2026-11-30 and are rules now (docs/spec.md). Three of them change the
-app, and so does one more wish; then step 7.
-
-| Step | What |
-|---|---|
-| A1 | **Defaults and Never:** the hi-hat's accents start on the beats; the crash menu gets **Never** first (`CrashRule::Never` in the engine, its name in the session, EN/RU labels). The ghost-note and extra-kick level reads **Difficulty 2/4** (it said Level). |
-| A2 | **Crash with the instruments:** the Crash button leaves the Bars row and sits last under Hi-hat, Snare and Kick, in portrait and landscape; its menu opens where theirs do. |
-| 7a | **A kit drawing of our own** as a stub for the photo: a vector kit (SVG) with the hi-hat, snare, kick and crash where the buttons are, ready for 7's highlights. |
-
-Done: A1 (`CrashRule::Never`, packed as `0x200`; the session's
-`CrashName` reads `"never"`, `"once"` or `{"every": 4}` in commands and
-the snapshot; `dpg-play` takes `c never`), A2 (Crash is the kit
-panel's fourth row, under Kick, with its choice beside it in place of
-a fader; the Bars row ends with Bar skip), 7a (`KitDrawing.vue`: an
-SVG kit from the drummer's seat, fixed at the four rows' 176 px and cut
-off on the right; hi-hat, snare and kick centred on their buttons'
-rows, the crash above, each in its button's colour; toms and a ride
-only on wider screens; each drum a `data-drum` group). After seeing it
-the user asked for the whole kit on the left, with only the drums the
-app plays, and for the drums to open their menus too - backing up the
-buttons, not replacing them (a try without buttons didn't feel useful).
-Now: the drawing (hi-hat, snare, kick, crash), the four buttons, then
-the faders with S and M - the crash's row shows where it plays - and
-every menu under them, full width, so nothing moves. The drum whose
-menu is open is lit, the rest dim. Tap zones stay 40 px or more down
-to a 360 px phone (faders keep 136 px). 7b (the kit lights up as it's
-heard: `dpg_engine::hits_at` is what plays at a tick - laps, bar skip,
-the crash rule - now shared by the engine's scheduler and the session's
-`lights`, so the two can't disagree. `Playhead` carries `lit`, each
-drum 0-1: by how hard the hit (accent 1, normal 0.75, ghost 0.4),
-fading over 0.15 s, dark where the mix silences it. One playhead poll
-in `App.vue` feeds the notation and the kit; the drawing flashes each
-head or cymbal in its colour with a halo), 7c (Tap tempo blinks while
-playing: `blink` in the playhead from the metronome's `click_at` - 1 on
-a beat, 0.4 on the chosen subdivision, heard or not - fading like the
-kit's lights; the button glows the metronome's amber).
-
-7d, the Color menu (2026-11-30): first two faders - a background
-colour white through pastels to black, and generated textures (stone,
-wood, sand, concrete, linen) - then, after the user tried them, eight
-themes instead: four dark (Black, Navy, Plum, Green), four light (White,
-Cream, Rose, Sky). Textures are out.
-
-Done: 7d (the session's `Theme`, Black first; `look.ts` holds each
-theme's two colours and whether it's light; the Color menu shows them
-as swatches in a Dark and a Light row. A light theme sets
-`data-theme="light"`, whose tokens darken the ink and the drum colours;
-the hard-coded translucent whites and blacks are tokens now; muted text
-is see-through so it reads on any theme; the kit drawing keeps the
-bright `--kit-*` colours on its dark frame; the notation redraws when
-the ink changes. The snare in the drawing is deeper, at the user's
-wish; then, at the user's wish, the themes moved into a Settings menu
-and the Color button went). Step 7 is done.
-
-The presets and clicks are good enough for the MVP (the user,
-2026-11-30); tuning them is in *Later*. The stuck playhead didn't come
-back - dropped.
+1. **The author's feedback on the 0.1.0 draft** - the user pastes it
+   at the start. Triage, as agreed (2026-11-30): clear fixes (a bug, a
+   wrong label, a mismatch with the spec) get fixed; behaviour changes
+   the user marked "agree" and that are small get done; anything bigger
+   or unmarked goes to the spec's *Open questions* with a
+   recommendation - no guessing in code. Points that clash with the
+   user's own recent calls (the kit drawing, Crash with the drums,
+   themes in Settings instead of colour and texture faders) are listed
+   apart for the user to settle.
+2. **8c and 8d in one go** (the user, 2026-11-30, so it can run while
+   they're away): saved grooves, then Settings (screen off, language).
+   Build and test each; leave a debug APK built for 8e. Report once,
+   with one suggested commit message per part.
+3. **8e on the phone**, with the user.
+4. Then step 9: a new build for the author.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -425,6 +382,68 @@ user). Step 6 is done.
 The kit photo with per-drum highlights (an image of our own, each
 drum's position known), the themes, tap tempo
 blinking in time.
+
+How step 7 went, with the answers to the spec's questions before it
+(A1, A2):
+
+The spec's eight open questions were answered by the user on
+2026-11-30 and are rules now (docs/spec.md). Three of them change the
+app, and so does one more wish; then step 7.
+
+| Step | What |
+|---|---|
+| A1 | **Defaults and Never:** the hi-hat's accents start on the beats; the crash menu gets **Never** first (`CrashRule::Never` in the engine, its name in the session, EN/RU labels). The ghost-note and extra-kick level reads **Difficulty 2/4** (it said Level). |
+| A2 | **Crash with the instruments:** the Crash button leaves the Bars row and sits last under Hi-hat, Snare and Kick, in portrait and landscape; its menu opens where theirs do. |
+| 7a | **A kit drawing of our own** as a stub for the photo: a vector kit (SVG) with the hi-hat, snare, kick and crash where the buttons are, ready for 7's highlights. |
+
+Done: A1 (`CrashRule::Never`, packed as `0x200`; the session's
+`CrashName` reads `"never"`, `"once"` or `{"every": 4}` in commands and
+the snapshot; `dpg-play` takes `c never`), A2 (Crash is the kit
+panel's fourth row, under Kick, with its choice beside it in place of
+a fader; the Bars row ends with Bar skip), 7a (`KitDrawing.vue`: an
+SVG kit from the drummer's seat, fixed at the four rows' 176 px and cut
+off on the right; hi-hat, snare and kick centred on their buttons'
+rows, the crash above, each in its button's colour; toms and a ride
+only on wider screens; each drum a `data-drum` group). After seeing it
+the user asked for the whole kit on the left, with only the drums the
+app plays, and for the drums to open their menus too - backing up the
+buttons, not replacing them (a try without buttons didn't feel useful).
+Now: the drawing (hi-hat, snare, kick, crash), the four buttons, then
+the faders with S and M - the crash's row shows where it plays - and
+every menu under them, full width, so nothing moves. The drum whose
+menu is open is lit, the rest dim. Tap zones stay 40 px or more down
+to a 360 px phone (faders keep 136 px). 7b (the kit lights up as it's
+heard: `dpg_engine::hits_at` is what plays at a tick - laps, bar skip,
+the crash rule - now shared by the engine's scheduler and the session's
+`lights`, so the two can't disagree. `Playhead` carries `lit`, each
+drum 0-1: by how hard the hit (accent 1, normal 0.75, ghost 0.4),
+fading over 0.15 s, dark where the mix silences it. One playhead poll
+in `App.vue` feeds the notation and the kit; the drawing flashes each
+head or cymbal in its colour with a halo), 7c (Tap tempo blinks while
+playing: `blink` in the playhead from the metronome's `click_at` - 1 on
+a beat, 0.4 on the chosen subdivision, heard or not - fading like the
+kit's lights; the button glows the metronome's amber).
+
+7d, the Color menu (2026-11-30): first two faders - a background
+colour white through pastels to black, and generated textures (stone,
+wood, sand, concrete, linen) - then, after the user tried them, eight
+themes instead: four dark (Black, Navy, Plum, Green), four light (White,
+Cream, Rose, Sky). Textures are out.
+
+Done: 7d (the session's `Theme`, Black first; `look.ts` holds each
+theme's two colours and whether it's light; the Color menu shows them
+as swatches in a Dark and a Light row. A light theme sets
+`data-theme="light"`, whose tokens darken the ink and the drum colours;
+the hard-coded translucent whites and blacks are tokens now; muted text
+is see-through so it reads on any theme; the kit drawing keeps the
+bright `--kit-*` colours on its dark frame; the notation redraws when
+the ink changes. The snare in the drawing is deeper, at the user's
+wish; then, at the user's wish, the themes moved into a Settings menu
+and the Color button went). Step 7 is done.
+
+The presets and clicks are good enough for the MVP (the user,
+2026-11-30); tuning them is in *Later*. The stuck playhead didn't come
+back - dropped.
 
 ### 8. Saved grooves and settings
 
