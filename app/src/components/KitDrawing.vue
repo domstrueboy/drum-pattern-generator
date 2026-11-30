@@ -75,10 +75,10 @@ function glow(drum: Drum): Record<string, string> {
 
     <g data-drum="snare" :class="{ selected: selected === 'snare' }" :style="glow('snare')">
       <g class="stand">
-        <path d="M72 80 V150 M72 150 L56 170 M72 150 L88 170" />
+        <path d="M72 86 V150 M72 150 L56 170 M72 150 L88 170" />
       </g>
-      <path class="shell" d="M42 58 V74 A30 9 0 0 0 102 74 V58 Z" />
-      <path class="lugs" d="M50 64 V72 M62 66 V75 M82 66 V75 M94 64 V72" />
+      <path class="shell" d="M42 58 V80 A30 9 0 0 0 102 80 V58 Z" />
+      <path class="lugs" d="M50 65 V78 M62 67 V81 M82 67 V81 M94 65 V78" />
       <ellipse class="head snare" cx="72" cy="58" rx="30" ry="9" />
       <ellipse class="flash" cx="72" cy="58" rx="30" ry="9" />
     </g>

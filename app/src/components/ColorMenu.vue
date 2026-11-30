@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// The Color menu: the background, white through pastels to black, on a
-// fader whose track shows the whole way. The screen follows as it moves;
-// Texture joins it in 7d2.
+// The Color menu: the screen's theme, four dark and four light, each a
+// swatch of its own colours. A choice shows at once; the menu stays open
+// to try another.
 import { useLabels } from "../labels";
-import { TRACK } from "../look";
+import { DARK, LIGHT, LOOKS, type Theme } from "../look";
 import type { SessionState } from "../session";
 import { useSession } from "../useSession";
 import MenuPanel from "./MenuPanel.vue";
@@ -12,76 +12,58 @@ defineProps<{ s: SessionState }>();
 const { send } = useSession();
 const t = useLabels();
 
-function input(event: Event) {
-  send({ type: "background", position: Number((event.target as HTMLInputElement).value) });
+const rows: { label: "dark" | "light"; themes: Theme[] }[] = [
+  { label: "dark", themes: DARK },
+  { label: "light", themes: LIGHT },
+];
+
+function swatch(theme: Theme): Record<string, string> {
+  const look = LOOKS[theme];
+  return {
+    background: `linear-gradient(160deg, ${look.from}, ${look.to})`,
+    color: look.light ? "rgb(30, 41, 59)" : "rgb(203, 213, 225)",
+  };
 }
 </script>
 
 <template>
   <MenuPanel :title="t.color">
-    <div class="field">
-      <span class="caption">{{ t.background }}</span>
-      <input
-        class="path"
-        type="range"
-        min="0"
-        max="1"
-        step="0.005"
-        :value="s.background"
-        :aria-label="t.background"
-        :style="{ '--track': TRACK }"
-        @input="input"
-      />
+    <div v-for="row in rows" :key="row.label" class="field">
+      <span class="caption">{{ t.themeRows[row.label] }}</span>
+      <div class="options">
+        <button
+          v-for="theme in row.themes"
+          :key="theme"
+          class="swatch"
+          :class="{ chosen: s.theme === theme }"
+          :style="swatch(theme)"
+          :aria-pressed="s.theme === theme"
+          @click="send({ type: 'theme', theme })"
+        >
+          {{ t.themes[theme] }}
+        </button>
+      </div>
     </div>
   </MenuPanel>
 </template>
 
 <style scoped>
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.field + .field {
+  margin-top: 8px;
 }
 
-/* The track is the path itself; the thumb a ring that shows any colour. */
-.path {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  height: 40px;
-  margin: 0;
-  background: transparent;
-}
-
-.path::-webkit-slider-runnable-track {
-  height: 16px;
-  border-radius: 8px;
-  background: var(--track);
+.swatch {
+  min-width: 76px;
+  height: 44px;
+  font-size: 13px;
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.path::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 28px;
-  height: 28px;
-  margin-top: -6px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 3px solid var(--text);
-  box-shadow: 0 0 0 2px var(--bg);
-}
-
-.path::-moz-range-track {
-  height: 16px;
-  border-radius: 8px;
-  background: var(--track);
-}
-
-.path::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--bg);
-  border: 3px solid var(--text);
+/* The chosen one ringed in the ink colour, readable on either theme. */
+.swatch.chosen {
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 0 0 2px var(--text);
+  font-weight: 600;
 }
 </style>

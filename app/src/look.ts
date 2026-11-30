@@ -1,61 +1,31 @@
-// The background the Color menu's fader picks: white, through pastels and
-// deeper tones, to black. Each position is a soft pairing of two
-// neighbouring colours. A light background turns the screen to dark ink.
+// The screen's themes, as the Color menu offers them: four dark, four
+// light. Each is a soft pairing of two close colours; a light one turns
+// the screen to dark ink.
 
-type Rgb = [number, number, number];
+/** A theme's name, as the session holds it. */
+export type Theme = "black" | "navy" | "plum" | "green" | "white" | "cream" | "rose" | "sky";
 
-/** The fader's path, left to right; the last is the screen's first look. */
-const STOPS: Rgb[] = [
-  [250, 250, 247], // white
-  [250, 241, 222], // cream
-  [251, 222, 205], // peach
-  [246, 210, 222], // rose
-  [224, 213, 241], // lavender
-  [205, 224, 243], // sky
-  [206, 236, 223], // mint
-  [70, 108, 112], // teal
-  [62, 44, 74], // plum
-  [24, 32, 58], // navy
-  [18, 20, 27], // charcoal
-  [4, 5, 11], // black
-];
-
-/** How far apart the pairing's two colours sit on the path. */
-const PAIR = 0.06;
-
-function at(position: number): Rgb {
-  const p = Math.min(Math.max(position, 0), 1) * (STOPS.length - 1);
-  const i = Math.min(Math.floor(p), STOPS.length - 2);
-  const f = p - i;
-  return STOPS[i].map((c, k) => Math.round(c + (STOPS[i + 1][k] - c) * f)) as Rgb;
-}
-
-const css = ([r, g, b]: Rgb) => `rgb(${r}, ${g}, ${b})`;
-
-/** Relative luminance, 0 (black) to 1 (white). */
-function luminance(rgb: Rgb): number {
-  const [r, g, b] = rgb.map((c) => {
-    const s = c / 255;
-    return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-export interface Background {
+export interface Look {
   /** The main colour. */
   from: string;
-  /** Its partner, a little further along the path. */
+  /** Its partner, a shade along. */
   to: string;
-  /** Light enough that the screen reads best in dark ink. */
+  /** Light: the screen reads best in dark ink. */
   light: boolean;
 }
 
-/** The background at the fader's `position`, 0 (white) to 1 (black). */
-export function background(position: number): Background {
-  const from = at(position);
-  const to = at(position + PAIR);
-  return { from: css(from), to: css(to), light: luminance(from) > 0.3 };
-}
+/** Every theme's colours. */
+export const LOOKS: Record<Theme, Look> = {
+  black: { from: "rgb(4, 5, 11)", to: "rgb(4, 5, 11)", light: false },
+  navy: { from: "rgb(13, 22, 44)", to: "rgb(24, 34, 64)", light: false },
+  plum: { from: "rgb(34, 20, 42)", to: "rgb(52, 31, 62)", light: false },
+  green: { from: "rgb(12, 31, 28)", to: "rgb(20, 46, 41)", light: false },
+  white: { from: "rgb(250, 250, 247)", to: "rgb(240, 240, 235)", light: true },
+  cream: { from: "rgb(250, 243, 226)", to: "rgb(244, 232, 206)", light: true },
+  rose: { from: "rgb(249, 228, 234)", to: "rgb(241, 214, 224)", light: true },
+  sky: { from: "rgb(224, 236, 248)", to: "rgb(208, 224, 242)", light: true },
+};
 
-/** The fader's track: the whole path as a CSS gradient. */
-export const TRACK = `linear-gradient(to right, ${STOPS.map(css).join(", ")})`;
+/** The Color menu's two rows. */
+export const DARK: Theme[] = ["black", "navy", "plum", "green"];
+export const LIGHT: Theme[] = ["white", "cream", "rose", "sky"];

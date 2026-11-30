@@ -11,10 +11,12 @@ files to kit sounds), `dpg-hal` (the output) and `dpg-engine` (playing a
 groove: metronome, tap tempo, bar skip, crash, mixer) and the first
 real UI - `app/` shows the screen in portrait and landscape with the
 groove in notation (VexFlow) and a playhead, through `dpg-session`,
-which holds every command the screen sends. Now: sounds - six metronome
+which holds every command the screen sends. Sounds are in - six metronome
 sounds, five synthesized kit presets and kits of your own (Sound,
-New kit) are in, on the phone too; the look (step 7) is next - see
-[PLAN.md](PLAN.md).
+New kit) - and the look: a kit drawing that lights up as it plays and
+opens each drum's menu, Tap tempo blinking in time, and the Color menu
+(four dark and four light themes). Saved grooves and settings (step 8)
+are next - see [PLAN.md](PLAN.md).
 
 To run the app on a desktop: `pnpm install`, then `pnpm tauri dev`, in
 `app/` from a Windows terminal.

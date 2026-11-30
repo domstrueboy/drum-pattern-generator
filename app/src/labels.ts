@@ -1,6 +1,7 @@
 // Every label on the screen, in each language. Until Settings has a
 // language choice (step 8), the phone's language picks.
 
+import type { Theme } from "./look";
 import type {
   ClickSound,
   Crash,
@@ -66,7 +67,8 @@ export interface Labels {
   rotate: string;
   fewer: string;
   plenty: string;
-  background: string;
+  themeRows: { dark: string; light: string };
+  themes: Record<Theme, string>;
   crash: string;
   crashNever: string;
   crashOnce: string;
@@ -148,7 +150,17 @@ const en: Labels = {
   rotate: "Turn the screen",
   fewer: "Fewer",
   plenty: "More",
-  background: "Background",
+  themeRows: { dark: "Dark", light: "Light" },
+  themes: {
+    black: "Black",
+    navy: "Navy",
+    plum: "Plum",
+    green: "Green",
+    white: "White",
+    cream: "Cream",
+    rose: "Rose",
+    sky: "Sky",
+  },
   crash: "Crash",
   crashNever: "Never",
   crashOnce: "Once at the start",
@@ -229,7 +241,17 @@ const ru: Labels = {
   rotate: "Повернуть экран",
   fewer: "Меньше",
   plenty: "Больше",
-  background: "Фон",
+  themeRows: { dark: "Тёмные", light: "Светлые" },
+  themes: {
+    black: "Чёрная",
+    navy: "Синяя",
+    plum: "Сливовая",
+    green: "Зелёная",
+    white: "Белая",
+    cream: "Кремовая",
+    rose: "Розовая",
+    sky: "Голубая",
+  },
   crash: "Крэш",
   crashNever: "Никогда",
   crashOnce: "Один раз в начале",

@@ -256,15 +256,15 @@ Next to Color and Sound.
 
 ## Color menu
 
-Two faders:
-- **Background colour:** from white through pastel shades and pleasant
-  combinations to black - each position a soft blend of two neighbouring
-  colours. On a light background the screen turns to dark ink, on a dark
-  one to light; the kit keeps its dark frame. First launch: black.
-- **Texture:** natural surfaces - stone, wood and the like - looking
-  photo-real and three-dimensional, but calm: the background never pulls
-  attention. The fader steps through them, none at the left end; they
-  are drawn by the app, not photos (the user, 2026-11-30).
+The screen's theme, eight to pick from: four dark - **Black**, **Navy**,
+**Plum**, **Green** - and four light - **White**, **Cream**, **Rose**,
+**Sky** - each a soft pairing of two close colours, shown as a swatch.
+On a light theme the screen turns to dark ink; the kit keeps its dark
+frame. First launch: Black.
+
+(The user, 2026-11-30, after trying them: the author's two faders - a
+background colour from white through pastels to black, and a texture
+of natural surfaces - gave way to these themes; textures are out.)
 
 ## Kit photo
 

@@ -7,7 +7,7 @@ use crate::kits::Layer;
 use crate::names::{
     CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName, SubdivisionName,
 };
-use crate::session::View;
+use crate::session::{Theme, View};
 
 #[cfg(test)]
 #[path = "command_tests.rs"]
@@ -186,10 +186,10 @@ pub enum Command {
     },
     /// Extra kicks' Generate.
     GenerateExtraKicks,
-    /// Moves the Color menu's background fader.
-    Background {
-        /// 0 (white) to 1 (black), through the pastels.
-        position: f32,
+    /// The Color menu's theme.
+    Theme {
+        /// The colours.
+        theme: Theme,
     },
     /// Moves a fader.
     Fader {

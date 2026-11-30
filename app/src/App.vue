@@ -8,7 +8,7 @@ import KitPanel from "./components/KitPanel.vue";
 import MetronomeRow from "./components/MetronomeRow.vue";
 import NotationView from "./components/NotationView.vue";
 import TransportRow from "./components/TransportRow.vue";
-import { background } from "./look";
+import { LOOKS } from "./look";
 import type { SessionState } from "./session";
 import { usePlayhead, useRefresh, useSession } from "./useSession";
 
@@ -20,9 +20,9 @@ const s = computed(() =>
   state.value?.bpm !== undefined ? (state.value as SessionState) : null,
 );
 
-// The Color menu's background: its colours, and dark ink on a light one.
+// The Color menu's theme: its colours, and dark ink on a light one.
 watchEffect(() => {
-  const look = background(s.value?.background ?? 1);
+  const look = LOOKS[s.value?.theme ?? "black"];
   const root = document.documentElement;
   root.style.setProperty("--bg", look.from);
   root.style.setProperty("--bg-to", look.to);
@@ -55,7 +55,7 @@ const playhead = usePlayhead(() => s.value?.playing ?? false);
 
 <style>
 /*
- * Dark ink on light, or light on dark, as the background asks; --bg and
+ * Dark ink on light, or light on dark, as the theme asks; --bg and
  * --bg-to are the Color menu's, set from App's script. The drums' colours
  * on the kit drawing's dark frame are the --kit-* ones, in either theme.
  */

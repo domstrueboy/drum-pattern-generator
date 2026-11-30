@@ -40,8 +40,8 @@ fn commands_read_from_the_ui_json() {
         }
     );
     assert_eq!(
-        parse(r#"{"type":"background","position":0.25}"#),
-        Command::Background { position: 0.25 }
+        parse(r#"{"type":"theme","theme":"rose"}"#),
+        Command::Theme { theme: Theme::Rose }
     );
     assert_eq!(
         parse(r#"{"type":"hiHatRandomCount","count":8}"#),

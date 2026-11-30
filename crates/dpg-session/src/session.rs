@@ -35,6 +35,30 @@ pub enum View {
     Scrolled,
 }
 
+/// The screen's colours, as the Color menu lists them: four dark, four
+/// light. A light one turns the screen to dark ink.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Theme {
+    /// Near black: the screen's first look.
+    #[default]
+    Black,
+    /// Deep blue.
+    Navy,
+    /// Deep purple.
+    Plum,
+    /// Deep green.
+    Green,
+    /// Warm white.
+    White,
+    /// Pale yellow.
+    Cream,
+    /// Pale pink.
+    Rose,
+    /// Pale blue.
+    Sky,
+}
+
 /// The kit chosen in the Sound menu.
 #[derive(Debug, Clone, PartialEq)]
 enum Choice {
@@ -52,18 +76,13 @@ struct Editor {
     kit: UserKit,
 }
 
-/// The background fader at first launch: the black end, the screen's
-/// look before the Color menu.
-pub const BACKGROUND: f32 = 1.0;
-
 /// The screen's state, driving the engine.
 pub struct Session {
     remote: Remote,
     parts: Parts,
     laps: Vec<Pattern>,
     view: View,
-    /// The background fader, 0 (white) to 1 (black).
-    background: f32,
+    theme: Theme,
     rng: StdRng,
     glide: Glide,
     choice: Choice,
@@ -102,7 +121,7 @@ impl Session {
             parts,
             laps,
             view: View::default(),
-            background: BACKGROUND,
+            theme: Theme::default(),
             rng,
             glide: Glide::default(),
             choice: Choice::Preset(Preset::default()),
@@ -193,7 +212,7 @@ impl Session {
             Command::DeleteKit { id } => self.delete_kit(id),
             Command::Subdivision { value } => remote.set_subdivision(value.into()),
             Command::View { view } => self.view = view,
-            Command::Background { position } => self.background = position.clamp(0.0, 1.0),
+            Command::Theme { theme } => self.theme = theme,
             Command::BarSkip { play, skip } => remote.set_bar_skip(BarSkip::new(play, skip)),
             Command::BarSkipOff => remote.set_bar_skip(None),
             Command::Crash { rule } => remote.set_crash(rule.into()),
@@ -283,7 +302,7 @@ impl Session {
             kit_error: self.kit_error.clone(),
             bars: parts.bars,
             view: self.view,
-            background: self.background,
+            theme: self.theme,
             bar_skip: remote.bar_skip().map(|s| BarSkipView {
                 play: s.play(),
                 skip: s.skip(),

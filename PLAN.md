@@ -136,23 +136,21 @@ playing: `blink` in the playhead from the metronome's `click_at` - 1 on
 a beat, 0.4 on the chosen subdivision, heard or not - fading like the
 kit's lights; the button glows the metronome's amber).
 
-7d, the Color menu, planned with the user (2026-11-30): textures made
-in the app (SVG noise), not photos; the Texture fader steps through
-them; a light background turns the whole screen to dark ink.
+7d, the Color menu (2026-11-30): first two faders - a background
+colour white through pastels to black, and generated textures (stone,
+wood, sand, concrete, linen) - then, after the user tried them, eight
+themes instead: four dark (Black, Navy, Plum, Green), four light (White,
+Cream, Rose, Sky). Textures are out.
 
-| Step | What |
-|---|---|
-| 7d1 | **Background colour:** the session holds the fader (0 white - 1 black, black first); Color opens its menu; a gradient fader along the path; dark ink on a light background. |
-| 7d2 | **Texture:** the second fader steps none, stone, wood, ... - SVG noise, calm, over the colour. |
-
-Done: 7d1 (`look.ts`: twelve stops - white, cream, peach, rose,
-lavender, sky, mint, teal, plum, navy, charcoal, black - each position
-a gradient to its neighbour 0.06 along; luminance over 0.3 sets
-`data-theme="light"`, whose tokens darken the ink and the drum
-colours. The hard-coded translucent whites and blacks are tokens now;
-muted text is see-through so it reads at mid-tones; the kit drawing
-keeps the bright `--kit-*` colours on its dark frame. The notation
-redraws when the ink changes).
+Done: 7d (the session's `Theme`, Black first; `look.ts` holds each
+theme's two colours and whether it's light; the Color menu shows them
+as swatches in a Dark and a Light row. A light theme sets
+`data-theme="light"`, whose tokens darken the ink and the drum colours;
+the hard-coded translucent whites and blacks are tokens now; muted text
+is see-through so it reads on any theme; the kit drawing keeps the
+bright `--kit-*` colours on its dark frame; the notation redraws when
+the ink changes. The snare in the drawing is deeper, at the user's
+wish). Step 7 is done.
 
 The presets and clicks are good enough for the MVP (the user,
 2026-11-30); tuning them is in *Later*. The stuck playhead didn't come
@@ -424,7 +422,7 @@ user). Step 6 is done.
 ### 7. Look
 
 The kit photo with per-drum highlights (an image of our own, each
-drum's position known), background colour and texture, tap tempo
+drum's position known), the Color menu's themes, tap tempo
 blinking in time.
 
 ### 8. Saved grooves and settings

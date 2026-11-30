@@ -9,7 +9,7 @@ use crate::names::{
     PulseName, SubdivisionName,
 };
 use crate::notation::Notation;
-use crate::session::View;
+use crate::session::{Theme, View};
 
 /// The whole screen's state.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -38,8 +38,8 @@ pub struct Snapshot {
     pub bars: u8,
     /// Stacked or scrolled bars.
     pub view: View,
-    /// The background fader, 0 (white) to 1 (black).
-    pub background: f32,
+    /// The Color menu's theme.
+    pub theme: Theme,
     /// Bar skip, when on.
     pub bar_skip: Option<BarSkipView>,
     /// Where the crash plays.

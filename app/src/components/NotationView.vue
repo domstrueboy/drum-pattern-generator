@@ -6,7 +6,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { useLabels } from "../labels";
 import { drawBar, type BarLayout } from "../notation/drawBar";
-import { background } from "../look";
+import { LOOKS } from "../look";
 import type { Playhead, SessionState } from "../session";
 
 const props = defineProps<{ s: SessionState; playhead: Playhead | null }>();
@@ -56,8 +56,8 @@ const staffHeight = computed(() =>
 );
 
 // A new snapshot every second carries the same notation; draw again only
-// when what's drawn would change - its ink follows the background.
-const light = computed(() => background(props.s.background).light);
+// when what's drawn would change - its ink follows the theme.
+const light = computed(() => LOOKS[props.s.theme].light);
 const drawn = computed(() =>
   JSON.stringify([lap.value, barWidth.value, props.s.view, staffHeight.value, light.value]),
 );

@@ -1,6 +1,8 @@
 // The commands and snapshot of `dpg-session`, as they cross to the UI.
 // Kept by hand in step with crates/dpg-session (command.rs, snapshot.rs).
 
+import type { Theme } from "./look";
+
 export type Pulse = "4" | "8" | "16" | "4t" | "8t" | "16t" | "4." | "8.";
 export type Subdivision = "4" | "8" | "8t" | "16";
 export type ClickSound = "click" | "ableton" | "cowbell" | "clave" | "bongo" | "electronic";
@@ -34,7 +36,7 @@ export type Command =
   | { type: "deleteKit"; id: number }
   | { type: "bars"; count: number }
   | { type: "view"; view: View }
-  | { type: "background"; position: number }
+  | { type: "theme"; theme: Theme }
   | { type: "barSkip"; play: number; skip: number }
   | { type: "barSkipOff" }
   | { type: "crash"; rule: Crash }
@@ -159,8 +161,8 @@ export interface SessionState {
   kitError: KitError | null;
   bars: number;
   view: View;
-  /** The Color menu's background fader, 0 (white) to 1 (black). */
-  background: number;
+  /** The Color menu's theme. */
+  theme: Theme;
   barSkip: { play: number; skip: number } | null;
   crash: Crash;
   hiHat: {
