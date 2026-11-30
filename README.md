@@ -68,3 +68,18 @@ Android project with a symlink, which needs Windows Developer Mode
 `target/aarch64-linux-android/debug/libdpg_app_lib.so` to
 `gen/android/app/src/main/jniLibs/arm64-v8a/` and run
 `gradlew assembleArm64Debug -x rustBuildArm64Debug` in `gen/android`.
+For a release, the same with `release` and `assembleArm64Release -x
+rustBuildArm64Release`.
+
+**Signing.** Debug and release builds are both signed with the upload
+key, so a phone moves between them without uninstalling. The key lives
+outside the repo; `gen/android/keystore.properties` (git-ignored) names
+it:
+
+```properties
+storeFile=C:\\path\\to\\upload.jks
+keyAlias=upload
+password=...
+```
+
+Without that file, builds sign with Android's debug key.

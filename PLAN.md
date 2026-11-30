@@ -395,6 +395,17 @@ may change its generator.
 
 Signing, an install the author can test, then a store listing.
 
+Done early, at the user's request (2026-11-30): 9a (a draft for the
+author - release APK 0.1.0, 8.6 MB, arm64, no audio inside, sent by the
+user with a note in Russian that carries the spec's open questions.
+The upload key is `C:\Users\pbobylyov\.android-keys\dpg-upload.jks`,
+its password in the git-ignored `keystore.properties` - back both up:
+a lost key means a new app for every installed copy. Debug builds sign
+with it too, so the test phone takes the release on top). A licensed
+kit can't be built in for testing (rule 5): the test phone keeps its
+saved SSD5 kit across installs, and a CC0 acoustic kit could replace
+the Rock stand-in later.
+
 ### 10. The looper uses `drum-patterns`
 
 In looper-pedal's step 14.
