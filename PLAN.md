@@ -70,12 +70,10 @@ Settled; worth not re-litigating without a new reason.
 
 ## Open decisions
 
-- **Licence.** Not chosen. The looper is MIT; this one is shared with
-  the author, so it's his call too. Needed before the repo goes public.
-- **The spec's open questions** (docs/spec.md) - needed by step 2's
-  rules, not before.
-- **Remote.** A GitHub repo on the personal account - private until the
-  licence is chosen, then public if the author agrees.
+- **Licence.** MIT for now, as the looper (the user, 2026-11-30); the
+  author has a say before the repo goes public.
+- **Remote.** A GitHub repo on the personal account, private for now
+  (the user, 2026-11-30); public only if the author agrees.
 
 ## Android notes
 
@@ -100,20 +98,19 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. The spec's *Open questions* 1-8 - for the author: the crash in a
-   silent bar, the crash menu's first choice, getting back to easy
-   ghost notes, hearing other accents, Random's starting count, the
-   note-value row, where the Crash button sits, no accents.
-2. The user's verdict on the presets and the six metronome sounds by
-   ear (grooves in `samples/presets/`, made by the ignored test
-   `render_presets`); tune the numbers in `presets.rs` / `clicks.rs`.
-3. **The playhead stops** about a second after each Start in the
-   user's desktop instance (2026-11-30); a fresh build of the same code
-   doesn't do it. Reproduce with the user's instance started with
-   `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9223`
-   and watch it over DevTools - or drop it if it doesn't come back.
-4. **Step 7** (look): plan its sub-steps with the user first - the kit
-   photo needs an image of our own.
+The spec's eight open questions were answered by the user on
+2026-11-30 and are rules now (docs/spec.md). Three of them change the
+app, and so does one more wish; then step 7.
+
+| Step | What |
+|---|---|
+| A1 | **Defaults and Never:** the hi-hat's accents start on the beats; the crash menu gets **Never** first (`CrashRule::Never` in the engine, its name in the session, EN/RU labels). The ghost-note and extra-kick level reads **Difficulty 2/4** (it said Level). |
+| A2 | **Crash with the instruments:** the Crash button leaves the Bars row and sits last under Hi-hat, Snare and Kick, in portrait and landscape; its menu opens where theirs do. |
+| 7a | **A kit drawing of our own** as a stub for the photo: a vector kit (SVG) with the hi-hat, snare, kick and crash where the buttons are, ready for 7's highlights. |
+
+The presets and clicks are good enough for the MVP (the user,
+2026-11-30); tuning them is in *Later*. The stuck playhead didn't come
+back - dropped.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -416,6 +413,8 @@ Needs a Mac and an Apple developer account.
 
 ## Later (unordered)
 
+- Tune the presets and the six clicks by ear - good enough for the MVP
+  (the user, 2026-11-30). `render_presets` writes them to `samples/`.
 - Recording samples inside the app (needs the mic and an input stream -
   the looper knows how).
 - Time signatures other than 4/4 - the model allows them from step 2;

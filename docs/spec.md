@@ -20,7 +20,7 @@ Every label starts with a capital letter.
 | Metronome | **Metronome** toggle, BPM -/+ by 1, subdivision 4 / 8 / 8т / 16, sound button. |
 | Transport | **Tap tempo** in the centre, **Start/Stop** under it. Left: **Color**, **Sound**, **Settings**. Right: **Drums** and **Metronome** faders, one above the other. |
 | Notation | Full width. |
-| Kit | Photo of a kit, half visible, bottom right. Left of it: **Hi-hat**, **Snare**, **Kick** buttons, each level with its drum, each with a volume fader and **S** (solo) / **M** (mute). |
+| Kit | Photo of a kit, half visible, bottom right. Left of it: **Hi-hat**, **Snare**, **Kick** buttons, each level with its drum, each with a volume fader and **S** (solo) / **M** (mute); then **Crash**, last. |
 
 The instrument buttons are pinned to their drums: they never move, even
 when a submenu opens. A submenu opens under the notation and the
@@ -52,8 +52,10 @@ kit's place.
 - One voice, every stem up, as the prototype draws. Note values are
   written by the usual rules of notation (beams, triplets, dots) - like
   Guitar Pro without the lines. No grid in the background.
-- Above the notes, a row of **note values** (4, 8, 16, triplets). Above
-  that, the **8th count**: `1 и 2 и 3 и 4 и`.
+- Above the notes, a row of **note values** (4, 8, 16, triplets): one
+  over a beat's first note and wherever the value changes within the
+  beat - over every note, 24 labels a bar would overlap on a phone.
+  Above that, the **8th count**: `1 и 2 и 3 и 4 и`.
 - Below the notes, the **konnakol**, only under notes - nothing where
   there's no note. Syllables follow the usual konnakol groupings
   (та-ка for twos and fours, та-ки-та for threes), written by their
@@ -112,7 +114,8 @@ One button, larger than the others: Start becomes Stop while playing.
 
 A toggle like the metronome's. On: the pattern plays N bars, then is
 silent for M bars, while the metronome and the time keep going; it loops
-every N + M bars. Choosing opens a menu; after a choice it closes, and
+every N + M bars. The silent bars silence every drum, the crash
+included. Choosing opens a menu; after a choice it closes, and
 the button shows the chosen variant and turns yellow.
 
 | Column 1 | Column 2 |
@@ -124,14 +127,16 @@ the button shows the chosen variant and turns yellow.
 
 ## Crash
 
-A menu choosing where the crash plays, counted in bars of playback, not
-of the pattern: **once at the start**, **every квадрат** (4 bars),
-**every 2 квадрата** (8 bars), and so on. More options may come later.
+The **Crash** button sits last under the instrument buttons and opens
+its menu where theirs open. The menu chooses where the crash plays,
+counted in bars of playback, not of the pattern: **never**, **once at
+the start** (the default), **every квадрат** (4 bars), **every 2
+квадрата** (8 bars), and so on. More options may come later.
 
 ## Random
 
 Hi-hat and ghost notes each have **Random** with a count N from 1 to
-24: a set of N variants, within the chosen settings; each press steps to
+24, 4 to start with: a set of N variants, within the chosen settings; each press steps to
 the next one, and after the last back to the first.
 
 - **Hi-hat:** hi-hats at random places on the chosen pulse's grid. The
@@ -152,7 +157,7 @@ the next one, and after the last back to the first.
   the pattern too, counted in bars of playback like the crash, so a
   1-bar pattern still hears the full cycle. The notation redraws the
   hi-hat each loop to show what is played.
-- **Accents:** off (the default), on the beats (`1 2 3 4`), or on the
+- **Accents:** off, on the beats (`1 2 3 4`, the default), or on the
   `и` between them, as in disco or funk - on the hits the pulse lands
   there; a pulse that never lands on the `и` (8th triplets) gets none.
   With Random, the same rule applies to the hits that stay.
@@ -170,14 +175,17 @@ the next one, and after the last back to the first.
   | half time | beat 3 only |
   | double time | every "и" - four a bar: 2 and 4 counted at double speed |
 
-- **Accents** a bar: 1, 2, 3 or 4 accented snare hits on the 8ths
+- **Accents** a bar: **None** (a groove starts with none), 1, 2, 3 or 4
+  accented snare hits on the 8ths
   (`и 2 и 3 и 4 и`), added on top of the feel's main hits - never on
   a main hit or a kick, and never on the 1, which is the kick's. Each
-  bar gets its own; a 1-bar pattern repeats them.
+  bar gets its own; a 1-bar pattern repeats them. Choosing the same
+  count again places them afresh.
 
 - **Ghost notes:** a count a bar, and **Generate**. Each press gives a
   harder variant than the last - there's no separate difficulty
-  setting. Each level opens new positions, and a variant uses at least
+  setting, but the menu shows the level reached, as **Difficulty 2/4**.
+  Choosing a count again starts again at level 1. Each level opens new positions, and a variant uses at least
   one of them:
 
   | Level | Ghost notes may go |
@@ -196,7 +204,7 @@ the next one, and after the last back to the first.
   only, inside the bar, on the 8ths the snare doesn't take. The first
   is always on the 1; Generate moves the others.
 - **Extra kicks:** a count a bar, and **Generate**, harder with each
-  press like the ghost notes. Only on the 16ths between the 8ths, never
+  press like the ghost notes, the level shown the same way. Only on the 16ths between the 8ths, never
   on a snare hit:
 
   | Level | Extra kicks may go |
@@ -262,27 +270,4 @@ plays, as in EZdrummer or Addictive Drums.
 
 For the author. Answers replace the question with the rule.
 
-1. **The crash in a silent bar.** With Bar skip on, when the crash's
-   bar falls in the silent part, is the crash silent too? For now yes:
-   Bar skip silences every drum, the crash included; only the metronome
-   keeps going.
-2. **The crash menu's first choice.** The menu lists "once at the start",
-   "every квадрат", "every 2 квадрата" - is there also "never"? For now
-   there isn't, and "once at the start" is the default.
-3. **Back to easy.** Generate makes ghost notes and extra kicks harder
-   with each press. How does the user get back to the easiest level?
-   For now a new count starts the ladder again at level 1.
-4. **Other accents.** The Accents menu picks 1 to 4 - how does the
-   user hear the same count placed differently? For now, choosing a
-   count again places the accents afresh.
-5. **Random's count to start with.** N runs from 1 to 24; for now it
-   starts at 4.
-6. **The note-value row.** Is it a value over each note (`16`, `8.`,
-   `8t`), or one over each group of notes? For now one on a beat's first
-   note and wherever the value changes in the beat: over every note,
-   24 labels a bar overlap on a phone.
-7. **Where the Crash button sits.** The screen's table has no place for
-   it. For now it's in the Bars row after Bar skip - both count bars of
-   playback - and its menu opens where the instrument menus do.
-8. **No accents.** The Accents menu lists 1 to 4, but a groove
-   starts with none. For now the menu has **None** too.
+None for now: the first eight were answered on 2026-11-30.
