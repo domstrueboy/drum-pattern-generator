@@ -1,8 +1,8 @@
 import { ref } from "vue";
 import type { DrumInstrument } from "./session";
 
-/** A submenu: an instrument's, Bar skip's, the crash's, Sound's or Color's. */
-export type Menu = DrumInstrument | "barSkip" | "crash" | "sound" | "color";
+/** A submenu: an instrument's, Bar skip's, the crash's, Sound's or Settings'. */
+export type Menu = DrumInstrument | "barSkip" | "crash" | "sound" | "settings";
 
 // One submenu open at a time, for the whole screen: the Bars row opens
 // one of them, the kit four and the transport two.

@@ -11,12 +11,12 @@ import type { DrumInstrument, Lit, SessionState } from "../session";
 import { type Menu, useMenu } from "../useMenu";
 import { useSession } from "../useSession";
 import BarSkipMenu from "./BarSkipMenu.vue";
-import ColorMenu from "./ColorMenu.vue";
 import CrashMenu from "./CrashMenu.vue";
 import HiHatMenu from "./HiHatMenu.vue";
 import KickMenu from "./KickMenu.vue";
 import KitDrawing from "./KitDrawing.vue";
 import LevelFader from "./LevelFader.vue";
+import SettingsMenu from "./SettingsMenu.vue";
 import SnareMenu from "./SnareMenu.vue";
 import SoundMenu from "./SoundMenu.vue";
 
@@ -105,7 +105,7 @@ function pick(which: Drum) {
       <KickMenu v-else-if="menu === 'kick'" :s="s" />
       <CrashMenu v-else-if="menu === 'crash'" :s="s" />
       <BarSkipMenu v-else-if="menu === 'barSkip'" :s="s" />
-      <ColorMenu v-else-if="menu === 'color'" :s="s" />
+      <SettingsMenu v-else-if="menu === 'settings'" :s="s" />
       <SoundMenu v-else :s="s" />
     </div>
   </div>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Transport: Color, Sound and Settings on the left (Color and Sound open
-// their menus; Settings waits for step 8), Tap tempo over Start/Stop in the
+// Transport: Sound and Settings on the left, each opening its menu, Tap
+// tempo over Start/Stop in the
 // centre, the Drums and Metronome faders right. While playing, Tap tempo
 // blinks as brightly as Rust says: beats bright, subdivisions dim.
 import { useLabels } from "../labels";
@@ -19,18 +19,17 @@ const { menu, open } = useMenu();
   <div class="row transport">
     <div class="menus">
       <button
-        :class="{ selected: menu === 'color' }"
-        @click="open(menu === 'color' ? null : 'color')"
-      >
-        {{ t.color }}
-      </button>
-      <button
         :class="{ selected: menu === 'sound' }"
         @click="open(menu === 'sound' ? null : 'sound')"
       >
         {{ t.sound }}
       </button>
-      <button>{{ t.settings }}</button>
+      <button
+        :class="{ selected: menu === 'settings' }"
+        @click="open(menu === 'settings' ? null : 'settings')"
+      >
+        {{ t.settings }}
+      </button>
     </div>
     <div class="centre">
       <button class="tap" :style="{ '--blink': blink }" @click="send({ type: 'tap' })">

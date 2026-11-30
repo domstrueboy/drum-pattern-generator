@@ -14,8 +14,8 @@ groove in notation (VexFlow) and a playhead, through `dpg-session`,
 which holds every command the screen sends. Sounds are in - six metronome
 sounds, five synthesized kit presets and kits of your own (Sound,
 New kit) - and the look: a kit drawing that lights up as it plays and
-opens each drum's menu, Tap tempo blinking in time, and the Color menu
-(four dark and four light themes). Saved grooves and settings (step 8)
+opens each drum's menu, Tap tempo blinking in time, and four dark and
+four light themes (Settings). Saved grooves and settings (step 8)
 are next - see [PLAN.md](PLAN.md).
 
 To run the app on a desktop: `pnpm install`, then `pnpm tauri dev`, in

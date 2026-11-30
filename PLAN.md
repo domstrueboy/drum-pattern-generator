@@ -150,7 +150,8 @@ the hard-coded translucent whites and blacks are tokens now; muted text
 is see-through so it reads on any theme; the kit drawing keeps the
 bright `--kit-*` colours on its dark frame; the notation redraws when
 the ink changes. The snare in the drawing is deeper, at the user's
-wish). Step 7 is done.
+wish; then, at the user's wish, the themes moved into a Settings menu
+and the Color button went). Step 7 is done.
 
 The presets and clicks are good enough for the MVP (the user,
 2026-11-30); tuning them is in *Later*. The stuck playhead didn't come
@@ -422,7 +423,7 @@ user). Step 6 is done.
 ### 7. Look
 
 The kit photo with per-drum highlights (an image of our own, each
-drum's position known), the Color menu's themes, tap tempo
+drum's position known), the themes, tap tempo
 blinking in time.
 
 ### 8. Saved grooves and settings

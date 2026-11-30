@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// The Color menu: the screen's theme, four dark and four light, each a
-// swatch of its own colours. A choice shows at once; the menu stays open
-// to try another.
+// The Settings menu. Theme: four dark and four light, each a swatch of its
+// own colours; a choice shows at once and the menu stays open to try
+// another. Play with the screen off joins it in step 8.
 import { useLabels } from "../labels";
 import { DARK, LIGHT, LOOKS, type Theme } from "../look";
 import type { SessionState } from "../session";
@@ -27,7 +27,8 @@ function swatch(theme: Theme): Record<string, string> {
 </script>
 
 <template>
-  <MenuPanel :title="t.color">
+  <MenuPanel :title="t.settings">
+    <h3 class="section">{{ t.theme }}</h3>
     <div v-for="row in rows" :key="row.label" class="field">
       <span class="caption">{{ t.themeRows[row.label] }}</span>
       <div class="options">
@@ -48,6 +49,12 @@ function swatch(theme: Theme): Record<string, string> {
 </template>
 
 <style scoped>
+.section {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .field + .field {
   margin-top: 8px;
 }

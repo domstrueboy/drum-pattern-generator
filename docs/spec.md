@@ -18,7 +18,7 @@ Every label starts with a capital letter.
 |---|---|
 | Bars | Length 1 / 2 / 3 / 4 bars. View: stacked (all bars visible) or scrolled left-right. Then **Bar skip**. |
 | Metronome | **Metronome** toggle, BPM -/+ by 1, subdivision 4 / 8 / 8т / 16, sound button. |
-| Transport | **Tap tempo** in the centre, **Start/Stop** under it. Left: **Color**, **Sound**, **Settings**. Right: **Drums** and **Metronome** faders, one above the other. |
+| Transport | **Tap tempo** in the centre, **Start/Stop** under it. Left: **Sound**, **Settings**. Right: **Drums** and **Metronome** faders, one above the other. |
 | Notation | Full width. |
 | Kit | The kit, whole, on the left: hi-hat, snare, kick and crash - the drums the app plays. Right of it a row for each: the **Hi-hat**, **Snare**, **Kick** and **Crash** buttons, then a volume fader and **S** (solo) / **M** (mute) - for the crash, where it plays. |
 
@@ -249,22 +249,19 @@ Wanted: a groove can be saved and opened again.
 
 ## Settings menu
 
-Next to Color and Sound.
+Next to Sound. (The user, 2026-11-30: it holds the theme too; there's
+no Color button.)
 
+- **Theme:** eight to pick from, shown as swatches - four dark,
+  **Black**, **Navy**, **Plum**, **Green**, and four light, **White**,
+  **Cream**, **Rose**, **Sky** - each a soft pairing of two close
+  colours. On a light theme the screen turns to dark ink; the kit keeps
+  its dark frame. First launch: Black. (The user, after trying them:
+  the author's two faders - a background colour from white through
+  pastels to black, and a texture of natural surfaces - gave way to
+  these themes; textures are out.)
 - **Play with the screen off:** on by default - the groove keeps
   playing when the phone locks or another app opens. Can be turned off.
-
-## Color menu
-
-The screen's theme, eight to pick from: four dark - **Black**, **Navy**,
-**Plum**, **Green** - and four light - **White**, **Cream**, **Rose**,
-**Sky** - each a soft pairing of two close colours, shown as a swatch.
-On a light theme the screen turns to dark ink; the kit keeps its dark
-frame. First launch: Black.
-
-(The user, 2026-11-30, after trying them: the author's two faders - a
-background colour from white through pastels to black, and a texture
-of natural surfaces - gave way to these themes; textures are out.)
 
 ## Kit photo
 

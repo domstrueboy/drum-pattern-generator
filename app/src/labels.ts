@@ -24,7 +24,7 @@ export interface Labels {
   more: string;
   clickSounds: Record<ClickSound, string>;
   subdivisions: Record<Subdivision, string>;
-  color: string;
+  theme: string;
   sound: string;
   settings: string;
   tapTempo: string;
@@ -111,7 +111,7 @@ const en: Labels = {
     electronic: "Electronic",
   },
   subdivisions: { "4": "4", "8": "8", "8t": "8t", "16": "16" },
-  color: "Color",
+  theme: "Theme",
   sound: "Sound",
   settings: "Settings",
   tapTempo: "Tap tempo",
@@ -202,7 +202,7 @@ const ru: Labels = {
     electronic: "Электро",
   },
   subdivisions: { "4": "4", "8": "8", "8t": "8т", "16": "16" },
-  color: "Цвет",
+  theme: "Тема",
   sound: "Звук",
   settings: "Настройки",
   tapTempo: "Tap tempo",
