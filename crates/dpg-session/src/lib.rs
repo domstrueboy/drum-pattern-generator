@@ -12,6 +12,7 @@ mod parts;
 mod playhead;
 mod session;
 mod snapshot;
+mod state;
 
 #[cfg(test)]
 mod test_util;
@@ -31,3 +32,4 @@ pub use snapshot::{
     BarSkipView, ChannelView, EditorView, HiHatView, HitView, KickView, KitError, KitView, LIMITS,
     Limits, MixerView, SamplesView, Snapshot, SnareView,
 };
+pub use state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};

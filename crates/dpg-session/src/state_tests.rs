@@ -1,0 +1,117 @@
+use dpg_engine::Engine;
+
+use super::*;
+use crate::command::{Command, Fader};
+use crate::kits::{Layer, Library, Sample, UserKit};
+use crate::names::{PresetName, PulseName};
+use crate::session::Session;
+use crate::test_util::{TempDir, wav};
+
+fn session(seed: u64) -> (Session, Engine) {
+    let (engine, remote) = Engine::new(48_000);
+    (Session::new(remote, seed), engine)
+}
+
+/// A screen moved away from every default.
+fn worked() -> (Session, Engine) {
+    let (mut s, engine) = session(1);
+    for command in [
+        Command::Bars { count: 3 },
+        Command::Pulse {
+            value: PulseName::Sixteenth,
+        },
+        Command::Bpm { bpm: 140.0 },
+        Command::Metronome,
+        Command::Subdivision {
+            value: SubdivisionName::Triplet,
+        },
+        Command::MetronomeSound,
+        Command::Fader {
+            fader: Fader::Drums,
+            position: 0.4,
+        },
+        Command::Fader {
+            fader: Fader::Instrument(InstrumentName::Snare),
+            position: 0.6,
+        },
+        Command::Solo {
+            instrument: InstrumentName::Kick,
+        },
+        Command::Mute {
+            instrument: InstrumentName::HiHat,
+        },
+        Command::SoundPreset {
+            preset: PresetName::Jazz,
+        },
+        Command::Theme { theme: Theme::Rose },
+        Command::View {
+            view: View::Scrolled,
+        },
+    ] {
+        s.apply(command, 0.0);
+    }
+    (s, engine)
+}
+
+#[test]
+fn a_launch_comes_back_where_the_last_left_off() {
+    let (before, _a) = worked();
+    let file = StateFile::from_json(&before.state().to_json()).unwrap();
+    let (mut after, _b) = session(42);
+    after.restore(&file);
+    assert_eq!(after.state(), before.state());
+    let (a, b) = (before.snapshot(), after.snapshot());
+    assert_eq!(b.laps, a.laps);
+    assert_eq!(b.mixer, a.mixer);
+    assert_eq!(
+        (b.bpm, b.metronome, b.subdivision, b.metronome_sound),
+        (140.0, true, SubdivisionName::Triplet, a.metronome_sound)
+    );
+    assert_eq!(
+        (b.kit, b.theme, b.view),
+        (a.kit, Theme::Rose, View::Scrolled)
+    );
+    assert!(!b.playing, "a launch never starts playing");
+}
+
+#[test]
+fn a_saved_kit_comes_back_and_a_lost_one_leaves_the_preset() {
+    let dir = TempDir::new();
+    let library = Library::new(dir.path());
+    let mut kit = UserKit::new(dpg_samples::Preset::Rock);
+    kit.name = "Mine".into();
+    kit.set(
+        Instrument::Snare,
+        Layer::Normal,
+        Some(Sample::new("s.wav", wav(200.0))),
+    )
+    .unwrap();
+    let id = library.save(None, &kit).unwrap();
+
+    let (mut s, _e) = session(1);
+    s.set_library(library.clone());
+    s.apply(Command::SoundKit { id }, 0.0);
+    let state = s.state();
+    assert_eq!(state.kit, KitView::Saved(id));
+
+    let (mut back, _f) = session(2);
+    back.set_library(library.clone());
+    back.restore(&state);
+    assert_eq!(back.snapshot().kit, KitView::Saved(id));
+
+    library.delete(id).unwrap();
+    let (mut gone, _g) = session(3);
+    gone.set_library(library);
+    gone.restore(&state);
+    let s = gone.snapshot();
+    assert_eq!(s.kit, KitView::Preset(PresetName::Rock));
+    assert_eq!(s.kit_error, None, "a lost kit isn't an error on launch");
+}
+
+#[test]
+fn a_state_of_another_version_or_broken_starts_fresh() {
+    let (before, _a) = worked();
+    let json = before.state().to_json();
+    assert!(StateFile::from_json(&json.replacen("\"version\": 1", "\"version\": 9", 1)).is_none());
+    assert!(StateFile::from_json("not json").is_none());
+}

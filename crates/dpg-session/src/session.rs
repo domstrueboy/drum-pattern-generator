@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::command::{Command, Fader};
 use crate::groove::{GrooveError, GrooveFile, pack};
 use crate::kits::{KitEntry, Layer, Library, Sample, UserKit};
+use crate::names::InstrumentName;
 use crate::notation::notation;
 use crate::parts::Parts;
 use crate::playhead::{Glide, Playhead, blink, lights, locate};
@@ -20,6 +21,7 @@ use crate::snapshot::{
     BarSkipView, ChannelView, EditorView, HiHatView, HitView, KickView, KitError, KitView, LIMITS,
     MixerView, Snapshot, SnareView,
 };
+use crate::state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};
 
 #[cfg(test)]
 #[path = "session_tests.rs"]
@@ -283,10 +285,7 @@ impl Session {
             metronome: remote.metronome(),
             subdivision: remote.subdivision().into(),
             metronome_sound: remote.click_sound().into(),
-            kit: match &self.choice {
-                Choice::Preset(preset) => KitView::Preset((*preset).into()),
-                Choice::Saved { id, .. } => KitView::Saved(*id),
-            },
+            kit: self.snapshot_kit(),
             kits: self.kits.clone(),
             editor: self.editor.as_ref().map(|e| {
                 let samples = |i: Instrument| e.kit.samples(i).into();
@@ -382,6 +381,53 @@ impl Session {
         self.remote.set_bar_skip(opened.bar_skip);
         self.remote.set_crash(opened.crash.into());
         Ok(())
+    }
+
+    /// Everything a launch should come back to, as a file: the groove,
+    /// metronome, mixer, kit, theme and view.
+    pub fn state(&self) -> StateFile {
+        let remote = &self.remote;
+        StateFile {
+            version: STATE_VERSION,
+            groove: self.groove(),
+            metronome: MetronomeFile {
+                on: remote.metronome(),
+                subdivision: remote.subdivision().into(),
+                sound: remote.click_sound().into(),
+            },
+            mixer: MixerFile::pack(&remote.mix().snapshot()),
+            kit: self.snapshot_kit(),
+            theme: self.theme,
+            view: self.view,
+        }
+    }
+
+    /// Comes back to where a launch left off. A groove that doesn't check
+    /// out, or a saved kit that's gone, is left as it starts; the rest
+    /// comes back anyway. Never starts playing.
+    pub fn restore(&mut self, state: &StateFile) {
+        let _ = self.open_groove(&state.groove);
+        let remote = &self.remote;
+        remote.set_metronome(state.metronome.on);
+        remote.set_subdivision(state.metronome.subdivision.into());
+        remote.set_click_sound(state.metronome.sound.into());
+        let mix = remote.mix();
+        for channel in Channel::ALL {
+            mix.set_level(channel, state.mixer.levels[channel.index()].clamp(0.0, 1.0));
+        }
+        mix.set_drums(state.mixer.drums.clamp(0.0, 1.0));
+        for instrument in Instrument::ALL {
+            let named = InstrumentName::from(instrument);
+            mix.set_solo(instrument.into(), state.mixer.solo.contains(&named));
+            mix.set_mute(instrument.into(), state.mixer.mute.contains(&named));
+        }
+        match state.kit {
+            KitView::Preset(preset) => self.choose_preset(preset.into()),
+            KitView::Saved(id) => self.choose_saved(id),
+        }
+        self.kit_error = None;
+        self.theme = state.theme;
+        self.view = state.view;
     }
 
     /// Where the notation shows the sound at `now`, a steady clock in
@@ -547,6 +593,13 @@ impl Session {
             if self.editor.is_none() {
                 self.play_kit();
             }
+        }
+    }
+
+    fn snapshot_kit(&self) -> KitView {
+        match &self.choice {
+            Choice::Preset(preset) => KitView::Preset((*preset).into()),
+            Choice::Saved { id, .. } => KitView::Saved(*id),
         }
     }
 

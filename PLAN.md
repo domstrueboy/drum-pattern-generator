@@ -452,7 +452,14 @@ Done: 8a (`groove.rs`: `GrooveFile`, `PartsFile`, `HitFile` - plain
 serde types, so `drum-patterns` stays free of serde; version 1, the
 only one read; a file is checked - tempo, Bar skip, time, bars, every
 count and level, Random's sets, each hit's tick - before it changes
-anything).
+anything), 8b (`state.rs`: `StateFile` - the groove file, metronome,
+mixer, kit choice, theme, view; `Session::state` and `restore`, which
+brings back what checks out and never starts playing; a lost saved kit
+leaves the preset, quietly. The shell reads `state.json` from the data
+folder in `setup`, before the UI asks, and a thread writes it a second
+after a command changes something - whole, through a file beside it -
+only when it differs. Tried on the desktop: ten changes, the app
+killed, everything back on the next launch).
 
 ### 9. Android release
 

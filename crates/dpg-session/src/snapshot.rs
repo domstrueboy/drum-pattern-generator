@@ -1,7 +1,7 @@
 //! What the screen shows, sent whole after every command. Names follow
 //! the UI's (camelCase), values the spec's menus.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::kits::{KitEntry, Samples};
 use crate::names::{
@@ -184,7 +184,7 @@ pub struct HitView {
 
 /// The kit chosen in the Sound menu: `{"preset": "rock"}` or
 /// `{"saved": 3}`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum KitView {
     /// A preset.

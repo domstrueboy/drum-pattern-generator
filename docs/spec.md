@@ -98,7 +98,8 @@ holds every value the spec asks for. 4/4 first; other time signatures
 - It clicks only while playing, together with the pattern - never
   without Start.
 - First launch: 120 BPM, metronome off, subdivision 4. Later launches
-  start where the last one left off.
+  start where the last one left off - the whole screen, the groove
+  included, as it was; only playing stops.
 - BPM changes by 1.
 - Subdivision: **4 / 8 / 8т / 16** = one, two, three or four clicks a beat.
 - Sound button cycles through 6 sounds: click; Ableton-style click;

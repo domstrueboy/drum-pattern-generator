@@ -6,14 +6,19 @@
 //! An output that is lost - a phone call, headphones pulled - is opened
 //! again on the next command or refresh, and the session carries on in it.
 //! Kits of the user's own are kept in the app's data folder; their files
-//! are picked and read here, in Rust, so the UI never touches a file.
+//! are picked and read here, in Rust, so the UI never touches a file. So
+//! is where the last launch left off: read at launch, written a moment
+//! after each change.
 
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use dpg_engine::{Engine, Remote};
 use dpg_hal::CpalOutput;
-use dpg_session::{Command, InstrumentName, Layer, Library, Playhead, Sample, Session, Snapshot};
+use dpg_session::{
+    Command, InstrumentName, Layer, Library, Playhead, Sample, Session, Snapshot, StateFile,
+};
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 use tauri_plugin_dialog::{DialogExt, FilePath};
@@ -36,7 +41,11 @@ struct Shell {
     audio: Option<Audio>,
     error: Option<String>,
     /// Where kits are saved, once the app knows its data folder.
-    kits: Option<std::path::PathBuf>,
+    kits: Option<PathBuf>,
+    /// Where the state is kept, likewise.
+    state: Option<PathBuf>,
+    /// Changed since the state was last written.
+    dirty: bool,
 }
 
 /// The shell and the clock Tap tempo reads.
@@ -96,6 +105,9 @@ impl Shell {
                         if let Some(dir) = &self.kits {
                             session.set_library(Library::new(dir));
                         }
+                        if let Some(path) = &self.state {
+                            restore(&mut session, path);
+                        }
                         self.audio = Some(Audio { output, session });
                     }
                 }
@@ -105,12 +117,61 @@ impl Shell {
     }
 }
 
+/// Comes back to where the last launch left off, if it left a state this
+/// build reads; otherwise the session starts fresh.
+fn restore(session: &mut Session, path: &Path) {
+    let state = std::fs::read_to_string(path)
+        .ok()
+        .and_then(|json| StateFile::from_json(&json));
+    if let Some(state) = state {
+        session.restore(&state);
+    }
+}
+
+/// Writes `text` to `path` whole: to a file beside it first, then moved
+/// over it, so a crash mid-write leaves the old one.
+fn write_whole(path: &Path, text: &str) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let new = path.with_extension("new");
+    std::fs::write(&new, text)?;
+    std::fs::rename(&new, path)
+}
+
+/// How long after a change the state is written: a fader's drag is many
+/// changes, written once.
+const WRITE_EVERY: Duration = Duration::from_secs(1);
+
+/// Writes the state a moment after it changes, off the UI's calls.
+fn keep_state(handle: AppHandle) {
+    let mut written = String::new();
+    loop {
+        std::thread::sleep(WRITE_EVERY);
+        let app = handle.state::<App>();
+        let (json, path) = {
+            let mut shell = app.shell.lock().expect("no command panics holding it");
+            if !std::mem::take(&mut shell.dirty) {
+                continue;
+            }
+            let (Some(path), Some(audio)) = (shell.state.clone(), &shell.audio) else {
+                continue;
+            };
+            (audio.session.state().to_json(), path)
+        };
+        if json != written && write_whole(&path, &json).is_ok() {
+            written = json;
+        }
+    }
+}
+
 /// Runs `f` on the session, once the output is open, then reports the
-/// state.
-fn with_session(app: State<App>, f: impl FnOnce(&mut Session, f64)) -> AppSnapshot {
+/// state. `changes`: whether `f` may change what a launch comes back to.
+fn with_session(app: State<App>, changes: bool, f: impl FnOnce(&mut Session, f64)) -> AppSnapshot {
     let now = app.started.elapsed().as_secs_f64();
     let mut shell = app.shell.lock().expect("no command panics holding it");
     shell.connect();
+    shell.dirty |= changes;
     let error = shell.error.clone();
     let Some(audio) = &mut shell.audio else {
         return AppSnapshot {
@@ -137,7 +198,7 @@ fn with_session(app: State<App>, f: impl FnOnce(&mut Session, f64)) -> AppSnapsh
 
 #[tauri::command]
 fn snapshot(app: State<App>) -> AppSnapshot {
-    with_session(app, |session, _| {
+    with_session(app, false, |session, _| {
         session.remote().poll();
     })
 }
@@ -153,7 +214,7 @@ fn playhead(app: State<App>) -> Option<Playhead> {
 
 #[tauri::command]
 fn send(app: State<App>, command: Command) -> AppSnapshot {
-    with_session(app, |session, now| session.apply(command, now))
+    with_session(app, true, |session, now| session.apply(command, now))
 }
 
 /// The audio files the picker offers.
@@ -182,7 +243,7 @@ async fn pick_sample(
         let name = file_name(&path);
         handle.fs().read(path).map(|bytes| Sample::new(name, bytes))
     });
-    Ok(with_session(app, |session, _| match read {
+    Ok(with_session(app, true, |session, _| match read {
         None => {}
         Some(Ok(sample)) => session.set_sample(instrument.into(), layer, sample),
         Some(Err(e)) => session.sample_failed(instrument.into(), e.to_string()),
@@ -234,6 +295,8 @@ pub fn run() {
         audio: None,
         error: None,
         kits: None,
+        state: None,
+        dirty: false,
     };
     shell.connect();
     tauri::Builder::default()
@@ -243,15 +306,21 @@ pub fn run() {
             shell: Mutex::new(shell),
             started: Instant::now(),
         })
-        // The data folder is known only once the app is built.
+        // The data folder is known only once the app is built: the kits
+        // and the last launch's state are read before the UI asks.
         .setup(|app| {
-            let dir = app.path().app_data_dir()?.join("kits");
+            let data = app.path().app_data_dir()?;
+            let (kits, state_file) = (data.join("kits"), data.join("state.json"));
             let state = app.state::<App>();
             let mut shell = state.shell.lock().expect("no command panics holding it");
             if let Some(audio) = &mut shell.audio {
-                audio.session.set_library(Library::new(&dir));
+                audio.session.set_library(Library::new(&kits));
+                restore(&mut audio.session, &state_file);
             }
-            shell.kits = Some(dir);
+            shell.kits = Some(kits);
+            shell.state = Some(state_file);
+            let handle = app.handle().clone();
+            std::thread::spawn(move || keep_state(handle));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
