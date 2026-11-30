@@ -75,10 +75,36 @@ impl Sound {
         ghost: Option<SampleFile<'_>>,
         rate: u32,
     ) -> Result<Self, LoadError> {
-        let mut normal = prepare(normal, rate)?;
-        let mut ghost = ghost.map(|g| prepare(g, rate)).transpose()?;
-        level(std::iter::once(&mut normal).chain(ghost.as_mut()));
-        Ok(Self::new(normal.samples, ghost.map(|g| g.samples)))
+        let mut sounds = Self::load_together([(normal, ghost)], rate).map_err(|(_, e)| e)?;
+        Ok(sounds.remove(0))
+    }
+
+    /// Loads several sounds - each a normal sample and maybe a ghost -
+    /// levelled as one: the loudest peak of them all at full scale. Files
+    /// recorded together keep their balance, a hi-hat as much under the
+    /// snare as it was played. A failure names the sound, by its place.
+    pub fn load_together<'a>(
+        files: impl IntoIterator<Item = (SampleFile<'a>, Option<SampleFile<'a>>)>,
+        rate: u32,
+    ) -> Result<Vec<Self>, (usize, LoadError)> {
+        let mut loaded = Vec::new();
+        for (n, (normal, ghost)) in files.into_iter().enumerate() {
+            let normal = prepare(normal, rate).map_err(|e| (n, e))?;
+            let ghost = ghost
+                .map(|g| prepare(g, rate))
+                .transpose()
+                .map_err(|e| (n, e))?;
+            loaded.push((normal, ghost));
+        }
+        level(
+            loaded
+                .iter_mut()
+                .flat_map(|(n, g)| std::iter::once(n).chain(g.as_mut())),
+        );
+        Ok(loaded
+            .into_iter()
+            .map(|(n, g)| Self::new(n.samples, g.map(|g| g.samples)))
+            .collect())
     }
 
     /// What a hit of `kind` plays: a sample and the gain to play it at.

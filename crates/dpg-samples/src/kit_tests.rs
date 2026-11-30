@@ -89,6 +89,23 @@ fn a_ghost_sample_keeps_its_recorded_quietness() {
 }
 
 #[test]
+fn sounds_loaded_together_keep_their_balance() {
+    let loud = hit_wav(44_100, 0, 0.5);
+    let quiet = hit_wav(44_100, 0, 0.125);
+    let sounds = Sound::load_together([(wav(&loud), None), (wav(&quiet), None)], 48_000).unwrap();
+    assert!(
+        db(peak(&sounds[0].normal)).abs() < 0.5,
+        "the loudest at full scale"
+    );
+    assert!(
+        (db(peak(&sounds[1].normal)) + 12.0).abs() < 0.5,
+        "the other 12 dB under, as recorded"
+    );
+    let bad = Sound::load_together([(wav(&loud), None), (wav(b"no"), None)], 48_000);
+    assert!(matches!(bad, Err((1, LoadError::Decode(_)))));
+}
+
+#[test]
 fn errors_say_which_step_failed() {
     let garbage = [7u8; 512];
     let silence = hit_wav(48_000, 50, 0.0);

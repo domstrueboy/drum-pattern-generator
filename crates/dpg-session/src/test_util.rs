@@ -4,8 +4,14 @@ use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-/// A WAV file of a decaying sine at `hz`: 44.1 kHz, mono, 16-bit.
+/// A WAV file of a decaying sine at `hz`, peaking at half scale: 44.1
+/// kHz, mono, 16-bit.
 pub fn wav(hz: f32) -> Vec<u8> {
+    wav_at(hz, 0.5)
+}
+
+/// [`wav`] peaking at `level`.
+pub fn wav_at(hz: f32, level: f32) -> Vec<u8> {
     let rate = 44_100;
     let spec = hound::WavSpec {
         channels: 1,
@@ -19,7 +25,7 @@ pub fn wav(hz: f32) -> Vec<u8> {
         let t = i as f32 / rate as f32;
         let s = (2.0 * std::f32::consts::PI * hz * t).sin() * (-t * 20.0).exp();
         writer
-            .write_sample((s * 0.5 * f32::from(i16::MAX)) as i16)
+            .write_sample((s * level * f32::from(i16::MAX)) as i16)
             .unwrap();
     }
     writer.finalize().unwrap();

@@ -122,26 +122,25 @@ impl UserKit {
         Ok(())
     }
 
-    /// The instrument's sound at `rate`: its files, or the preset's.
-    pub fn sound(&self, instrument: Instrument, rate: u32) -> Result<Sound, LoadError> {
-        let samples = self.samples(instrument);
-        match &samples.normal {
-            Some(normal) => Sound::load(
-                normal.file(),
-                samples.ghost.as_ref().map(Sample::file),
-                rate,
-            ),
-            None => Ok(preset_sound(self.fill, instrument, rate)),
-        }
-    }
-
     /// The whole kit at `rate`, or the first instrument whose file won't
-    /// load.
+    /// load. The files are levelled as one, so a kit recorded together
+    /// keeps its balance; the preset plays where there's no file.
     pub fn build(&self, rate: u32) -> Result<Kit, (Instrument, LoadError)> {
         let mut kit = Kit::new(rate);
+        let mut own = Vec::new();
         for instrument in Instrument::ALL {
-            let sound = self.sound(instrument, rate).map_err(|e| (instrument, e))?;
-            kit.set(instrument, sound);
+            let samples = self.samples(instrument);
+            match &samples.normal {
+                Some(normal) => own.push((instrument, normal, samples.ghost.as_ref())),
+                None => kit.set(instrument, preset_sound(self.fill, instrument, rate)),
+            }
+        }
+        let files = own
+            .iter()
+            .map(|(_, normal, ghost)| (normal.file(), ghost.map(Sample::file)));
+        let sounds = Sound::load_together(files, rate).map_err(|(n, e)| (own[n].0, e))?;
+        for ((instrument, ..), sound) in own.iter().zip(sounds) {
+            kit.set(*instrument, sound);
         }
         Ok(kit)
     }

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// The kit editor: a file or two for any instrument, a preset for the
-// rest, a name. A picked file plays at once; Cancel goes back to the kit
-// from before.
+// The kit editor: a file for any instrument, a preset for the rest, a
+// name. Only the snare has ghost notes, so only it offers a ghost file. A
+// picked file plays at once; Cancel goes back to the kit from before.
 import { ref, watch } from "vue";
 import { useLabels } from "../labels";
 import type { EditorState, Instrument, KitError, Layer, Preset } from "../session";
@@ -13,7 +13,8 @@ const props = defineProps<{ editor: EditorState; error: KitError | null }>();
 const { send, pickSample } = useSession();
 const t = useLabels();
 const instruments: Instrument[] = ["hiHat", "snare", "kick", "crash"];
-const layers: Layer[] = ["normal", "ghost"];
+/** The files an instrument takes: a ghost only where the groove plays ghost notes. */
+const layers = (i: Instrument): Layer[] => (i === "snare" ? ["normal", "ghost"] : ["normal"]);
 const presets: Preset[] = ["rock", "hipHop", "electro", "jazz", "metal"];
 
 // The name is typed here and sent with Save; a kit opened afresh brings its own.
@@ -32,7 +33,7 @@ watch(
 
   <div v-for="i in instruments" :key="i" class="instrument">
     <span class="name" :style="{ color: instrumentColor(i) }">{{ instrumentLabel(t, i) }}</span>
-    <div v-for="layer in layers" :key="layer" class="file">
+    <div v-for="layer in layers(i)" :key="layer" class="file">
       <span class="layer">{{ layer === "normal" ? t.normalSample : t.ghostSample }}</span>
       <button
         class="pick"

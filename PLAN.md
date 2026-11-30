@@ -107,8 +107,12 @@ Ordered. One step at a time, each a commit.
 2. The user's verdict on the presets and the six metronome sounds by
    ear (grooves in `samples/presets/`, made by the ignored test
    `render_presets`); tune the numbers in `presets.rs` / `clicks.rs`.
-3. **Step 6f** on the phone - after the user has made the SSD5 kit
-   on the desktop (`pnpm tauri dev`, Sound, New kit).
+3. **The playhead stops** about a second after each Start in the
+   user's desktop instance (2026-11-30); a fresh build of the same code
+   doesn't do it. Reproduce with the user's instance started with
+   `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9223`
+   and watch it over DevTools.
+4. **Step 6f** on the phone.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -362,7 +366,12 @@ is known. The Sound menu lists My kits under the presets - choose,
 Edit, Delete pressed twice - and New kit; the editor takes its place:
 Name, a row an instrument with Normal and Ghost (Ghost only after
 Normal) and a remove button, the filling preset, Save and Cancel. Back
-leaves the editor open, so its kit keeps playing until Save or Cancel).
+leaves the editor open, so its kit keeps playing until Save or Cancel.
+After the user's first kit (SSD5): only the snare offers a ghost file -
+nothing else gets ghost hits; and a kit of one's own is levelled as one
+(`Sound::load_together`), so it keeps its recorded balance - levelled
+an instrument at a time, the SSD5 hi-hat came out 16 dB louder against
+the snare and buried the backbeat. Presets stay as they are).
 
 ### 7. Look
 

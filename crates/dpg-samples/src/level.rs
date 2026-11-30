@@ -1,6 +1,6 @@
-//! Bringing an instrument's samples up to full scale together, with one
-//! gain, so a ghost sample stays as much quieter than the normal one as it
-//! was recorded.
+//! Bringing samples up to full scale together, with one gain, so a ghost
+//! sample stays as much quieter than the normal one as it was recorded -
+//! and a kit's instruments keep their balance.
 
 use crate::decode::Audio;
 
@@ -8,8 +8,8 @@ use crate::decode::Audio;
 #[path = "level_tests.rs"]
 mod tests;
 
-/// Scales `sounds` - one instrument's samples - by one gain, so the
-/// loudest peak lands at full scale. All silence is left as it is.
+/// Scales `sounds` - an instrument's samples, or a kit's - by one gain,
+/// so the loudest peak lands at full scale. All silence is left as it is.
 pub fn level<'a>(sounds: impl IntoIterator<Item = &'a mut Audio>) {
     let mut sounds: Vec<&mut Audio> = sounds.into_iter().collect();
     let peak = sounds

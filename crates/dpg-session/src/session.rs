@@ -369,13 +369,14 @@ impl Session {
             self.kit_error = Some(KitError::NeedsNormal);
             return;
         }
-        match kit.sound(instrument, self.kit.rate()) {
-            Ok(sound) => {
+        // Made whole: a louder file changes every file's level.
+        match kit.build(self.kit.rate()) {
+            Ok(built) => {
                 editor.kit = kit;
-                self.kit.set(instrument, sound);
+                self.kit = built;
                 send_kit(&mut self.remote, &self.kit);
             }
-            Err(e) => self.kit_error = Some(load_error(instrument, &e)),
+            Err((instrument, e)) => self.kit_error = Some(load_error(instrument, &e)),
         }
     }
 

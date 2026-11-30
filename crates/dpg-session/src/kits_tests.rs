@@ -1,5 +1,5 @@
 use super::*;
-use crate::test_util::{TempDir, wav};
+use crate::test_util::{TempDir, wav, wav_at};
 
 fn sample(name: &str, hz: f32) -> Option<Sample> {
     Some(Sample::new(name, wav(hz)))
@@ -37,6 +37,29 @@ fn an_instrument_without_a_file_plays_the_preset() {
     let (normal, _) = snare.hit(drum_patterns::HitKind::Normal);
     let (ghost, _) = snare.hit(drum_patterns::HitKind::Ghost);
     assert_ne!(normal, ghost, "the ghost sample plays for ghost notes");
+}
+
+#[test]
+fn a_kit_keeps_the_balance_it_was_recorded_with() {
+    let mut kit = UserKit::new(Preset::Rock);
+    let file = |level| Some(Sample::new("x.wav", wav_at(300.0, level)));
+    kit.set(Instrument::Snare, Layer::Normal, file(0.5))
+        .unwrap();
+    kit.set(Instrument::HiHat, Layer::Normal, file(0.125))
+        .unwrap();
+    let built = kit.build(44_100).unwrap();
+    let peak = |i| {
+        let (samples, _) = built.sound(i).unwrap().hit(drum_patterns::HitKind::Accent);
+        20.0 * samples.iter().fold(0f32, |m, v| m.max(v.abs())).log10()
+    };
+    assert!(
+        peak(Instrument::Snare).abs() < 0.5,
+        "the loudest at full scale"
+    );
+    assert!(
+        (peak(Instrument::HiHat) + 12.0).abs() < 0.5,
+        "the hi-hat 12 dB under, as recorded"
+    );
 }
 
 #[test]
