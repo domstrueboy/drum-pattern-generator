@@ -9,7 +9,7 @@ import MetronomeRow from "./components/MetronomeRow.vue";
 import NotationView from "./components/NotationView.vue";
 import TransportRow from "./components/TransportRow.vue";
 import type { SessionState } from "./session";
-import { useRefresh, useSession } from "./useSession";
+import { usePlayhead, useRefresh, useSession } from "./useSession";
 
 const { state } = useSession();
 useRefresh();
@@ -18,6 +18,9 @@ useRefresh();
 const s = computed(() =>
   state.value?.bpm !== undefined ? (state.value as SessionState) : null,
 );
+
+// One playhead for the notation's line and the kit's lights.
+const playhead = usePlayhead(() => s.value?.playing ?? false);
 </script>
 
 <template>
@@ -29,8 +32,8 @@ const s = computed(() =>
         <MetronomeRow :s="s" />
         <TransportRow :s="s" />
       </div>
-      <NotationView class="area-notation" :s="s" />
-      <KitPanel class="area-kit" :s="s" />
+      <NotationView class="area-notation" :s="s" :playhead="playhead" />
+      <KitPanel class="area-kit" :s="s" :lit="playhead?.lit ?? null" />
     </div>
     <p v-if="state && !state.error" class="status">
       {{ state.device }} · {{ state.rate }} Hz ·

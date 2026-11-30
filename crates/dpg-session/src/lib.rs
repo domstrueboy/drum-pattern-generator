@@ -23,7 +23,7 @@ pub use names::{
 };
 pub use notation::{CountView, Event, Group, Notation, NoteHit, Tuplet, notation};
 pub use parts::{Ladder, MAX_COUNT, Parts, RANDOM_COUNT, Set};
-pub use playhead::{Glide, MAX_GLIDE, Playhead, locate};
+pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, lights, locate};
 pub use session::{Session, View};
 pub use snapshot::{
     BarSkipView, ChannelView, EditorView, HiHatView, HitView, KickView, KitError, KitView, LIMITS,

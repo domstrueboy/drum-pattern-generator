@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // A kit of our own, drawn from the drummer's seat: a stand-in for the
 // photo, with only the drums the app plays. Tapping one opens its menu,
-// as its button does; the one open is lit, the others dim. Each drum is
-// a group named by `data-drum`, for step 7's highlights.
+// as its button does; the one open is picked out, the others dim. While
+// playing, each drum glows in its colour as it's heard - how brightly is
+// Rust's call, this only draws it.
 import { useLabels } from "../labels";
-import type { DrumInstrument } from "../session";
+import type { DrumInstrument, Lit } from "../session";
 
 type Drum = DrumInstrument | "crash";
 
-defineProps<{ selected: Drum | null }>();
+const props = defineProps<{ selected: Drum | null; lit: Lit | null }>();
 const emit = defineEmits<{ pick: [drum: Drum] }>();
 const t = useLabels();
 
@@ -24,6 +25,18 @@ const zones: { drum: Drum; points: string }[] = [
 function label(drum: Drum): string {
   return drum === "crash" ? t.crash : t.instruments[drum];
 }
+
+const colors: Record<Drum, string> = {
+  hiHat: "var(--hi-hat)",
+  snare: "var(--snare)",
+  kick: "var(--kick)",
+  crash: "var(--crash)",
+};
+
+/** A drum's glow while playing: its light, 0 to 1, and its colour. */
+function glow(drum: Drum): Record<string, string> {
+  return { "--glow": String(props.lit?.[drum] ?? 0), "--c": colors[drum] };
+}
 </script>
 
 <template>
@@ -34,20 +47,22 @@ function label(drum: Drum): string {
     </g>
 
 
-    <g data-drum="crash" :class="{ selected: selected === 'crash' }">
+    <g data-drum="crash" :class="{ selected: selected === 'crash' }" :style="glow('crash')">
       <g transform="rotate(-6 98 12)">
         <ellipse class="cymbal crash" cx="98" cy="12" rx="30" ry="5.5" />
         <ellipse class="bell" cx="98" cy="10.5" rx="6.5" ry="2.5" />
+        <ellipse class="flash" cx="98" cy="12" rx="30" ry="5.5" />
       </g>
     </g>
 
-    <g data-drum="kick" :class="{ selected: selected === 'kick' }">
+    <g data-drum="kick" :class="{ selected: selected === 'kick' }" :style="glow('kick')">
       <g class="stand">
         <path d="M74 138 L60 170" />
         <path d="M146 138 L160 170" />
       </g>
       <circle class="shell kick" cx="110" cy="110" r="46" />
       <circle class="head" cx="110" cy="110" r="40" />
+      <circle class="flash" cx="110" cy="110" r="40" />
       <circle class="port" cx="110" cy="110" r="12" />
       <g class="stand">
         <path d="M110 160 V130" />
@@ -58,22 +73,24 @@ function label(drum: Drum): string {
 
 
 
-    <g data-drum="snare" :class="{ selected: selected === 'snare' }">
+    <g data-drum="snare" :class="{ selected: selected === 'snare' }" :style="glow('snare')">
       <g class="stand">
         <path d="M72 80 V150 M72 150 L56 170 M72 150 L88 170" />
       </g>
       <path class="shell" d="M42 58 V74 A30 9 0 0 0 102 74 V58 Z" />
       <path class="lugs" d="M50 64 V72 M62 66 V75 M82 66 V75 M94 64 V72" />
       <ellipse class="head snare" cx="72" cy="58" rx="30" ry="9" />
+      <ellipse class="flash" cx="72" cy="58" rx="30" ry="9" />
     </g>
 
-    <g data-drum="hiHat" :class="{ selected: selected === 'hiHat' }">
+    <g data-drum="hiHat" :class="{ selected: selected === 'hiHat' }" :style="glow('hiHat')">
       <g class="stand">
         <path d="M34 8 V168 M34 150 L18 170 M34 150 L50 170" />
       </g>
       <ellipse class="cymbal hi-hat" cx="34" cy="26" rx="30" ry="4" />
       <ellipse class="cymbal hi-hat" cx="34" cy="20" rx="30" ry="4" />
       <ellipse class="bell" cx="34" cy="18.5" rx="6" ry="2.5" />
+      <ellipse class="flash" cx="34" cy="23" rx="30" ry="7" />
     </g>
 
     <polygon
@@ -169,6 +186,15 @@ function label(drum: Drum): string {
 
 g[data-drum] {
   transition: opacity 0.15s;
+}
+
+/* A hit: the head or cymbal flashes its colour with a halo, fading as
+   Rust says - only the flash glows, so the stands keep their grey. */
+.flash {
+  fill: var(--c);
+  opacity: calc(var(--glow, 0) * 0.7);
+  filter: drop-shadow(0 0 5px var(--c));
+  pointer-events: none;
 }
 
 /* A menu open: its drum lit, the rest of the kit stepping back. */

@@ -1,21 +1,93 @@
-//! The playhead: where the notation shows the sound to be. The engine
+//! The playhead: where the notation shows the sound to be, and how
+//! brightly each drum of the kit is lit by what was just heard. The engine
 //! reports the heard tick once an audio block; between reports the line
 //! runs on at the tempo, so it glides at the screen's rate instead of
 //! stepping a block at a time.
 
+use dpg_engine::{BarSkip, CHANNELS, Channel, CrashRule, hits_at};
+use drum_patterns::{HitKind, Instrument, Pattern};
 use serde::Serialize;
 
 #[cfg(test)]
 #[path = "playhead_tests.rs"]
 mod tests;
 
-/// Where the sound is in the notation.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+/// Where the sound is in the notation, and the kit's lights.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
 pub struct Playhead {
     /// Which lap of the pattern is playing.
     pub lap: usize,
     /// The tick within it, between whole ticks while gliding.
     pub tick: f64,
+    /// How brightly each drum is lit.
+    pub lit: Lit,
+}
+
+/// Each drum's light, 0 (dark) to 1: bright as a hit is heard, by how
+/// hard it is, fading over [`LIGHT_SECONDS`].
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Lit {
+    /// The hi-hat.
+    pub hi_hat: f32,
+    /// The snare.
+    pub snare: f32,
+    /// The kick.
+    pub kick: f32,
+    /// The crash.
+    pub crash: f32,
+}
+
+impl Lit {
+    fn slot(&mut self, instrument: Instrument) -> &mut f32 {
+        match instrument {
+            Instrument::HiHat => &mut self.hi_hat,
+            Instrument::Snare => &mut self.snare,
+            Instrument::Kick => &mut self.kick,
+            Instrument::Crash => &mut self.crash,
+        }
+    }
+}
+
+/// How long a drum's light takes to fade after a hit, in seconds: long
+/// enough to catch the eye, short enough that 16ths still flicker.
+pub const LIGHT_SECONDS: f64 = 0.15;
+
+/// What a hit's light starts at, by how hard it is.
+fn brightness(kind: HitKind) -> f32 {
+    match kind {
+        HitKind::Accent => 1.0,
+        HitKind::Normal => 0.75,
+        HitKind::Ghost => 0.4,
+    }
+}
+
+/// The kit's lights at `tick` of playback, counted from Start: every hit
+/// heard in the last [`LIGHT_SECONDS`], by the engine's own rules, fading
+/// with age. A drum the mix silences - muted, soloed out, fader down -
+/// stays dark.
+pub fn lights(
+    laps: &[Pattern],
+    tick: f64,
+    ticks_per_second: f64,
+    skip: Option<BarSkip>,
+    crash: CrashRule,
+    gains: &[f32; CHANNELS],
+) -> Lit {
+    let mut lit = Lit::default();
+    let window = LIGHT_SECONDS * ticks_per_second;
+    let per_bar = u64::from(laps[0].time().ticks_per_bar());
+    let first = (tick - window).ceil().max(0.0) as u64;
+    for t in first..=tick.max(0.0).floor() as u64 {
+        let fade = (1.0 - (tick - t as f64) / window) as f32;
+        hits_at(laps, t, per_bar, skip, crash, |instrument, kind| {
+            if gains[Channel::from(instrument).index()] > 0.0 {
+                let slot = lit.slot(instrument);
+                *slot = slot.max(brightness(kind) * fade);
+            }
+        });
+    }
+    lit
 }
 
 /// How long the line runs on without a new report, in seconds. Past it
@@ -69,5 +141,6 @@ pub fn locate(tick: f64, len: u32, laps: usize) -> Playhead {
     Playhead {
         lap: pass as usize % laps,
         tick: tick - pass * len,
+        lit: Lit::default(),
     }
 }

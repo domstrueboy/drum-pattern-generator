@@ -3,7 +3,7 @@
 
 use std::io;
 
-use dpg_engine::{BarSkip, Channel, Remote};
+use dpg_engine::{BarSkip, Channel, Remote, gains};
 use dpg_samples::{Kit, Preset, preset_sound};
 use drum_patterns::{Instrument, Pattern};
 use rand::SeedableRng;
@@ -14,7 +14,7 @@ use crate::command::{Command, Fader};
 use crate::kits::{KitEntry, Layer, Library, Sample, UserKit};
 use crate::notation::notation;
 use crate::parts::Parts;
-use crate::playhead::{Glide, Playhead, locate};
+use crate::playhead::{Glide, Playhead, lights, locate};
 use crate::snapshot::{
     BarSkipView, ChannelView, EditorView, HiHatView, HitView, KickView, KitError, KitView, LIMITS,
     MixerView, Snapshot, SnareView,
@@ -330,12 +330,24 @@ impl Session {
     }
 
     /// Where the notation shows the sound at `now`, a steady clock in
-    /// seconds; `None` while stopped. Asked once a screen frame.
+    /// seconds, and the kit's lights; `None` while stopped. Asked once a
+    /// screen frame.
     pub fn playhead(&mut self, now: f64) -> Option<Playhead> {
+        let remote = &self.remote;
         let lap = &self.laps[0];
-        let per_second = self.remote.bpm() / 60.0 * f64::from(lap.time().ticks_per_beat());
-        let tick = self.glide.at(self.remote.position(), now, per_second)?;
-        Some(locate(tick, lap.len_ticks(), self.laps.len()))
+        let per_second = remote.bpm() / 60.0 * f64::from(lap.time().ticks_per_beat());
+        let tick = self.glide.at(remote.position(), now, per_second)?;
+        let mut playhead = locate(tick, lap.len_ticks(), self.laps.len());
+        let heard = gains(&remote.mix().snapshot());
+        playhead.lit = lights(
+            &self.laps,
+            tick,
+            per_second,
+            remote.bar_skip(),
+            remote.crash(),
+            &heard,
+        );
+        Some(playhead)
     }
 
     /// Gives the editor's kit a picked file, which plays at once. Without

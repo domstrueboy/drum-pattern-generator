@@ -16,7 +16,7 @@ use crate::clock::Clock;
 use crate::metronome::{Click, Subdivision, click_at};
 use crate::mix::{CHANNELS, Channel, MixControls, gains};
 use crate::remote::Remote;
-use crate::rules::{BarSkip, CrashRule};
+use crate::rules::{BarSkip, CrashRule, hits_at};
 use crate::voices::{SampleId, Trigger, Voices};
 
 #[cfg(test)]
@@ -36,8 +36,6 @@ const IDS_PER_KIT: usize = Instrument::ALL.len() * KINDS.len();
 const FIRST_CLICK: usize = KIT_SLOTS * IDS_PER_KIT;
 const CLICKS: [Click; 3] = [Click::Bar, Click::Beat, Click::Between];
 const CLICK_IDS: usize = ClickSound::ALL.len() * CLICKS.len();
-/// How hard the crash rule hits - by ear in 4g.
-const CRASH_KIND: HitKind = HitKind::Accent;
 
 /// What the UI and the audio thread both see. Atomics only.
 #[derive(Debug)]
@@ -208,7 +206,6 @@ impl Engine {
         } = self;
         let time = clock.time();
         let per_bar = u64::from(time.ticks_per_bar());
-        let len = u64::from(laps[0].len_ticks());
         let kit = kits[*current].as_ref();
         let drum = |instrument: Instrument, kind: HitKind, offset: usize| {
             let sound = kit?.sound(instrument)?;
@@ -220,29 +217,11 @@ impl Engine {
             })
         };
         clock.advance(frames, |t| {
-            let bar = t.tick / per_bar;
-            if BarSkip::allows(skip, bar) {
-                let lap = &laps[(t.tick / len % laps.len() as u64) as usize];
-                let at = (t.tick % len) as u32;
-                let hits = lap.hits();
-                let on_tick = &hits[hits.partition_point(|h| h.tick < at)..];
-                let on_tick = on_tick.iter().take_while(|h| h.tick == at);
-                let mut crashed = false;
-                for h in on_tick {
-                    crashed |= h.instrument == Instrument::Crash;
-                    if let Some(trigger) = drum(h.instrument, h.kind, t.offset) {
-                        voices.trigger(trigger);
-                    }
-                }
-                // The crash rule adds one unless the pattern has its own.
-                if !crashed
-                    && t.tick % per_bar == 0
-                    && crash.plays(bar)
-                    && let Some(trigger) = drum(Instrument::Crash, CRASH_KIND, t.offset)
-                {
+            hits_at(laps, t.tick, per_bar, skip, crash, |instrument, kind| {
+                if let Some(trigger) = drum(instrument, kind, t.offset) {
                     voices.trigger(trigger);
                 }
-            }
+            });
             if let Some(subdivision) = metronome
                 && let Some(click) = click_at(t.tick, time, subdivision)
             {

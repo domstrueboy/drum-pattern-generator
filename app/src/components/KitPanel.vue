@@ -3,10 +3,11 @@
 // each drum - its button, and a fader with S and M, or for the crash
 // where it plays. A drum's button or the drum itself opens its menu. Every
 // menu opens under the rows, full width, so the kit, the buttons and the
-// faders stay where they are.
+// faders stay where they are. While playing, the drawing lights each
+// drum as it's heard.
 import { computed, nextTick, ref, watch } from "vue";
 import { crashLabel, useLabels } from "../labels";
-import type { DrumInstrument, SessionState } from "../session";
+import type { DrumInstrument, Lit, SessionState } from "../session";
 import { type Menu, useMenu } from "../useMenu";
 import { useSession } from "../useSession";
 import BarSkipMenu from "./BarSkipMenu.vue";
@@ -18,7 +19,7 @@ import LevelFader from "./LevelFader.vue";
 import SnareMenu from "./SnareMenu.vue";
 import SoundMenu from "./SoundMenu.vue";
 
-defineProps<{ s: SessionState }>();
+defineProps<{ s: SessionState; lit: Lit | null }>();
 const { send } = useSession();
 const { menu, open } = useMenu();
 const t = useLabels();
@@ -55,7 +56,7 @@ function pick(which: Drum) {
 <template>
   <div class="kit">
     <div class="drawing" role="group" :aria-label="t.kit">
-      <KitDrawing :selected="drum" @pick="pick" />
+      <KitDrawing :selected="drum" :lit="lit" @pick="pick" />
     </div>
 
     <button

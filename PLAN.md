@@ -124,7 +124,14 @@ Now: the drawing (hi-hat, snare, kick, crash), the four buttons, then
 the faders with S and M - the crash's row shows where it plays - and
 every menu under them, full width, so nothing moves. The drum whose
 menu is open is lit, the rest dim. Tap zones stay 40 px or more down
-to a 360 px phone (faders keep 136 px).
+to a 360 px phone (faders keep 136 px). 7b (the kit lights up as it's
+heard: `dpg_engine::hits_at` is what plays at a tick - laps, bar skip,
+the crash rule - now shared by the engine's scheduler and the session's
+`lights`, so the two can't disagree. `Playhead` carries `lit`, each
+drum 0-1: by how hard the hit (accent 1, normal 0.75, ghost 0.4),
+fading over 0.15 s, dark where the mix silences it. One playhead poll
+in `App.vue` feeds the notation and the kit; the drawing flashes each
+head or cymbal in its colour with a halo).
 
 The presets and clicks are good enough for the MVP (the user,
 2026-11-30); tuning them is in *Later*. The stuck playhead didn't come

@@ -6,12 +6,11 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { useLabels } from "../labels";
 import { drawBar, type BarLayout } from "../notation/drawBar";
-import type { SessionState } from "../session";
-import { usePlayhead } from "../useSession";
+import type { Playhead, SessionState } from "../session";
 
-const props = defineProps<{ s: SessionState }>();
+const props = defineProps<{ s: SessionState; playhead: Playhead | null }>();
 const t = useLabels();
-const playhead = usePlayhead(() => props.s.playing);
+const playhead = computed(() => props.playhead);
 
 const root = ref<HTMLElement | null>(null);
 const staffs = ref<HTMLElement[]>([]);

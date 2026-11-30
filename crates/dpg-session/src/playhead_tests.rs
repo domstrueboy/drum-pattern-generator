@@ -62,10 +62,70 @@ fn a_start_after_an_unseen_stop_begins_again() {
 
 #[test]
 fn laps_take_turns_one_a_pass() {
-    assert_eq!(locate(10.5, 48, 3), Playhead { lap: 0, tick: 10.5 });
-    assert_eq!(locate(48.0, 48, 3), Playhead { lap: 1, tick: 0.0 });
-    assert_eq!(
-        locate(3.0 * 48.0 + 1.0, 48, 3),
-        Playhead { lap: 0, tick: 1.0 }
+    let at = |tick, lap| Playhead {
+        lap,
+        tick,
+        ..Playhead::default()
+    };
+    assert_eq!(locate(10.5, 48, 3), at(10.5, 0));
+    assert_eq!(locate(48.0, 48, 3), at(0.0, 1));
+    assert_eq!(locate(3.0 * 48.0 + 1.0, 48, 3), at(1.0, 0));
+}
+
+/// One bar of 4/4: an accented snare on 2, a ghost just after, a kick on 3.
+fn bar() -> Pattern {
+    let mut p = Pattern::new(drum_patterns::TimeSignature::FOUR_FOUR, 1).unwrap();
+    for (tick, instrument, kind) in [
+        (12, Instrument::Snare, HitKind::Accent),
+        (14, Instrument::Snare, HitKind::Ghost),
+        (24, Instrument::Kick, HitKind::Normal),
+    ] {
+        p.set(drum_patterns::Hit {
+            tick,
+            instrument,
+            kind,
+        })
+        .unwrap();
+    }
+    p
+}
+
+const ALL_HEARD: [f32; CHANNELS] = [1.0; CHANNELS];
+
+fn lit_at(tick: f64, gains: &[f32; CHANNELS]) -> Lit {
+    lights(&[bar()], tick, SPEED, None, CrashRule::Once, gains)
+}
+
+#[test]
+fn a_hit_lights_its_drum_by_how_hard_it_is_then_fades() {
+    let lit = lit_at(12.0, &ALL_HEARD);
+    assert_eq!((lit.snare, lit.kick, lit.hi_hat), (1.0, 0.0, 0.0));
+    assert_eq!(lit_at(24.0, &ALL_HEARD).kick, 0.75);
+    // The window is 3.6 ticks at 120 BPM: half of it later, half as bright.
+    assert!((lit_at(25.8, &ALL_HEARD).kick - 0.375).abs() < 1e-6);
+    assert_eq!(lit_at(28.0, &ALL_HEARD).kick, 0.0);
+}
+
+#[test]
+fn a_ghost_never_dims_a_brighter_hit_still_fading() {
+    // The accent 2 ticks back still shows 1 - 2/3.6, more than a ghost's 0.4.
+    let accent = (1.0 - 2.0 / 3.6) as f32;
+    assert!((lit_at(14.0, &ALL_HEARD).snare - accent).abs() < 1e-6);
+}
+
+#[test]
+fn the_crash_rule_lights_the_crash_and_a_silenced_drum_stays_dark() {
+    assert_eq!(lit_at(0.0, &ALL_HEARD).crash, 1.0);
+    let mut gains = ALL_HEARD;
+    gains[Channel::Kick.index()] = 0.0;
+    assert_eq!(lit_at(24.0, &gains).kick, 0.0);
+    let skipped = lights(
+        &[bar()],
+        48.0 + 24.0,
+        SPEED,
+        BarSkip::new(1, 1),
+        CrashRule::Once,
+        &ALL_HEARD,
     );
+    assert_eq!(skipped, Lit::default(), "a silent bar lights nothing");
 }

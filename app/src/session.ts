@@ -90,10 +90,14 @@ export interface Notation {
   bars: NoteGroup[][];
 }
 
-/** Where the sound is: the lap playing and the tick in it. */
+/** Each drum's light, 0 (dark) to 1, from what was just heard. */
+export type Lit = Record<DrumInstrument | "crash", number>;
+
+/** Where the sound is: the lap playing and the tick in it, and the kit's lights. */
 export interface Playhead {
   lap: number;
   tick: number;
+  lit: Lit;
 }
 
 export interface ChannelState {

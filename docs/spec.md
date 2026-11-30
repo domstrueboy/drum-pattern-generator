@@ -265,8 +265,11 @@ Two faders:
 ## Kit photo
 
 A realistic photo of a real kit in a good-looking recording studio. While
-playing, the hi-hat, snare and kick each light up with what the notation
-plays, as in EZdrummer or Addictive Drums. Until there's a photo we may
+playing, the hi-hat, snare, kick and crash each light up in their colour
+as they're heard, as in EZdrummer or Addictive Drums: brighter for an
+accent, dimmer for a ghost note, fading within a moment. A drum that
+isn't heard - muted, soloed out, its fader down, a silent bar - stays
+dark. Until there's a photo we may
 ship, a drawing of our own stands in.
 
 ## Open questions
