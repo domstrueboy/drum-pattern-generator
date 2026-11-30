@@ -105,8 +105,9 @@ holds every value the spec asks for. 4/4 first; other time signatures
   cowbell; high clave, as on a CR-78-style drum machine; bongo;
   electronic - a bright beep, like the user's Nux DP-2000's, that cuts
   through an acoustic groove. The bar's first beat sounds higher.
-- **Tap tempo** sets the BPM from taps, and blinks in time: beats
-  brighter, the chosen subdivisions dimmer.
+- **Tap tempo** sets the BPM from taps, and blinks in time while
+  playing: beats brighter, the chosen subdivisions dimmer - whether the
+  metronome clicks or not, so it's a metronome to watch.
 
 ## Start/Stop
 

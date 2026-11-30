@@ -19,7 +19,8 @@ const s = computed(() =>
   state.value?.bpm !== undefined ? (state.value as SessionState) : null,
 );
 
-// One playhead for the notation's line and the kit's lights.
+// One playhead for the notation's line, the kit's lights and Tap
+// tempo's blink.
 const playhead = usePlayhead(() => s.value?.playing ?? false);
 </script>
 
@@ -30,7 +31,7 @@ const playhead = usePlayhead(() => s.value?.playing ?? false);
       <div class="area-controls">
         <BarsRow :s="s" />
         <MetronomeRow :s="s" />
-        <TransportRow :s="s" />
+        <TransportRow :s="s" :blink="playhead?.blink ?? 0" />
       </div>
       <NotationView class="area-notation" :s="s" :playhead="playhead" />
       <KitPanel class="area-kit" :s="s" :lit="playhead?.lit ?? null" />

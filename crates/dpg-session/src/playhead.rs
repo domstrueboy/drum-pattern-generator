@@ -1,11 +1,12 @@
-//! The playhead: where the notation shows the sound to be, and how
-//! brightly each drum of the kit is lit by what was just heard. The engine
+//! The playhead: where the notation shows the sound to be, how brightly
+//! each drum of the kit is lit by what was just heard, and Tap tempo's
+//! blink. The engine
 //! reports the heard tick once an audio block; between reports the line
 //! runs on at the tempo, so it glides at the screen's rate instead of
 //! stepping a block at a time.
 
-use dpg_engine::{BarSkip, CHANNELS, Channel, CrashRule, hits_at};
-use drum_patterns::{HitKind, Instrument, Pattern};
+use dpg_engine::{BarSkip, CHANNELS, Channel, Click, CrashRule, Subdivision, click_at, hits_at};
+use drum_patterns::{HitKind, Instrument, Pattern, TimeSignature};
 use serde::Serialize;
 
 #[cfg(test)]
@@ -21,6 +22,8 @@ pub struct Playhead {
     pub tick: f64,
     /// How brightly each drum is lit.
     pub lit: Lit,
+    /// How brightly Tap tempo blinks, 0 to 1.
+    pub blink: f32,
 }
 
 /// Each drum's light, 0 (dark) to 1: bright as a hit is heard, by how
@@ -60,6 +63,28 @@ fn brightness(kind: HitKind) -> f32 {
         HitKind::Normal => 0.75,
         HitKind::Ghost => 0.4,
     }
+}
+
+/// Tap tempo's blink at `tick` of playback, counted from Start: bright on
+/// each beat, dimmer on the metronome's subdivisions - its clicks, heard
+/// or not - fading over [`LIGHT_SECONDS`].
+pub fn blink(
+    tick: f64,
+    ticks_per_second: f64,
+    time: TimeSignature,
+    subdivision: Subdivision,
+) -> f32 {
+    let window = LIGHT_SECONDS * ticks_per_second;
+    let first = (tick - window).ceil().max(0.0) as u64;
+    (first..=tick.max(0.0).floor() as u64)
+        .filter_map(|t| {
+            let bright = match click_at(t, time, subdivision)? {
+                Click::Bar | Click::Beat => 1.0,
+                Click::Between => 0.4,
+            };
+            Some(bright * (1.0 - (tick - t as f64) / window) as f32)
+        })
+        .fold(0.0, f32::max)
 }
 
 /// The kit's lights at `tick` of playback, counted from Start: every hit
@@ -142,5 +167,6 @@ pub fn locate(tick: f64, len: u32, laps: usize) -> Playhead {
         lap: pass as usize % laps,
         tick: tick - pass * len,
         lit: Lit::default(),
+        blink: 0.0,
     }
 }

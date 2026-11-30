@@ -129,3 +129,15 @@ fn the_crash_rule_lights_the_crash_and_a_silenced_drum_stays_dark() {
     );
     assert_eq!(skipped, Lit::default(), "a silent bar lights nothing");
 }
+
+#[test]
+fn tap_tempo_blinks_bright_on_beats_and_dim_between() {
+    let four = drum_patterns::TimeSignature::FOUR_FOUR;
+    let at = |tick, sub| blink(tick, SPEED, four, sub);
+    assert_eq!(at(0.0, Subdivision::Quarter), 1.0);
+    assert_eq!(at(12.0, Subdivision::Eighth), 1.0);
+    assert_eq!(at(6.0, Subdivision::Eighth), 0.4);
+    assert_eq!(at(6.0, Subdivision::Quarter), 0.0, "no 8ths chosen");
+    // Half the 3.6-tick window after a beat, half as bright.
+    assert!((at(13.8, Subdivision::Quarter) - 0.5).abs() < 1e-6);
+}

@@ -98,6 +98,8 @@ export interface Playhead {
   lap: number;
   tick: number;
   lit: Lit;
+  /** Tap tempo's blink, 0 to 1: bright on beats, dim on subdivisions. */
+  blink: number;
 }
 
 export interface ChannelState {

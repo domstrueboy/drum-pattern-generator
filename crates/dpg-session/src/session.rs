@@ -14,7 +14,7 @@ use crate::command::{Command, Fader};
 use crate::kits::{KitEntry, Layer, Library, Sample, UserKit};
 use crate::notation::notation;
 use crate::parts::Parts;
-use crate::playhead::{Glide, Playhead, lights, locate};
+use crate::playhead::{Glide, Playhead, blink, lights, locate};
 use crate::snapshot::{
     BarSkipView, ChannelView, EditorView, HiHatView, HitView, KickView, KitError, KitView, LIMITS,
     MixerView, Snapshot, SnareView,
@@ -347,6 +347,7 @@ impl Session {
             remote.crash(),
             &heard,
         );
+        playhead.blink = blink(tick, per_second, lap.time(), remote.subdivision());
         Some(playhead)
     }
 

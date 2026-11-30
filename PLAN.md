@@ -131,7 +131,10 @@ the crash rule - now shared by the engine's scheduler and the session's
 drum 0-1: by how hard the hit (accent 1, normal 0.75, ghost 0.4),
 fading over 0.15 s, dark where the mix silences it. One playhead poll
 in `App.vue` feeds the notation and the kit; the drawing flashes each
-head or cymbal in its colour with a halo).
+head or cymbal in its colour with a halo), 7c (Tap tempo blinks while
+playing: `blink` in the playhead from the metronome's `click_at` - 1 on
+a beat, 0.4 on the chosen subdivision, heard or not - fading like the
+kit's lights; the button glows the metronome's amber).
 
 The presets and clicks are good enough for the MVP (the user,
 2026-11-30); tuning them is in *Later*. The stuck playhead didn't come

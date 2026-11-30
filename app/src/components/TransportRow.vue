@@ -1,14 +1,15 @@
 <script setup lang="ts">
 // Transport: Color, Sound and Settings on the left (Sound opens its menu;
-// the others wait for steps 7-8), Tap tempo
-// over Start/Stop in the centre, the Drums and Metronome faders right.
+// the others wait for steps 7-8), Tap tempo over Start/Stop in the
+// centre, the Drums and Metronome faders right. While playing, Tap tempo
+// blinks as brightly as Rust says: beats bright, subdivisions dim.
 import { useLabels } from "../labels";
 import type { SessionState } from "../session";
 import { useMenu } from "../useMenu";
 import { useSession } from "../useSession";
 import LevelFader from "./LevelFader.vue";
 
-defineProps<{ s: SessionState }>();
+defineProps<{ s: SessionState; blink: number }>();
 const { send } = useSession();
 const t = useLabels();
 const { menu, open } = useMenu();
@@ -27,7 +28,9 @@ const { menu, open } = useMenu();
       <button>{{ t.settings }}</button>
     </div>
     <div class="centre">
-      <button class="tap" @click="send({ type: 'tap' })">{{ t.tapTempo }}</button>
+      <button class="tap" :style="{ '--blink': blink }" @click="send({ type: 'tap' })">
+        {{ t.tapTempo }}
+      </button>
       <button
         class="start"
         :class="{ playing: s.playing }"
@@ -85,9 +88,24 @@ const { menu, open } = useMenu();
 }
 
 .tap {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   max-width: 140px;
   font-size: 14px;
+  box-shadow: 0 0 calc(var(--blink, 0) * 14px) rgba(245, 158, 11, calc(var(--blink, 0) * 0.8));
+}
+
+/* The blink: the metronome's amber over the button, under its label. */
+.tap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--on);
+  opacity: calc(var(--blink, 0) * 0.55);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .start {
