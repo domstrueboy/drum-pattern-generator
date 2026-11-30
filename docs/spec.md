@@ -20,12 +20,15 @@ Every label starts with a capital letter.
 | Metronome | **Metronome** toggle, BPM -/+ by 1, subdivision 4 / 8 / 8т / 16, sound button. |
 | Transport | **Tap tempo** in the centre, **Start/Stop** under it. Left: **Color**, **Sound**, **Settings**. Right: **Drums** and **Metronome** faders, one above the other. |
 | Notation | Full width. |
-| Kit | Photo of a kit, half visible, bottom right. Left of it: **Hi-hat**, **Snare**, **Kick** buttons, each level with its drum, each with a volume fader and **S** (solo) / **M** (mute); then **Crash**, last. |
+| Kit | The whole kit, on the left: its hi-hat, snare, kick and crash are the buttons for their menus. Right of it: for Hi-hat, Snare and Kick, the name in the drum's colour, a volume fader and **S** (solo) / **M** (mute). |
 
-The instrument buttons are pinned to their drums: they never move, even
-when a submenu opens. A submenu opens under the notation and the
-transport without covering them, and has **Back** at the top. In
-portrait it may cover the kit photo.
+The kit never moves, even when a submenu opens. A drum's submenu opens
+in the faders' place, so the kit stays in view: the chosen drum is lit,
+the rest dim, and tapping another drum switches. Bar skip's and Sound's
+cover the whole kit area. A submenu opens under the notation and the
+transport without covering them, and has **Back** at the top.
+(The user, 2026-11-30: the author's layout had Hi-hat, Snare and Kick
+buttons beside a half-visible photo.)
 
 **Orientation:** a small arrow button in the top-left corner steps
 through the four orientations, a quarter turn each press - portrait,
@@ -127,8 +130,8 @@ the button shows the chosen variant and turns yellow.
 
 ## Crash
 
-The **Crash** button sits last under the instrument buttons and opens
-its menu where theirs open. The menu chooses where the crash plays,
+Tapping the crash in the kit opens its menu, where the drums' menus
+open. The menu chooses where the crash plays,
 counted in bars of playback, not of the pattern: **never**, **once at
 the start** (the default), **every квадрат** (4 bars), **every 2
 квадрата** (8 bars), and so on. More options may come later.
@@ -264,7 +267,8 @@ Two faders:
 
 A realistic photo of a real kit in a good-looking recording studio. While
 playing, the hi-hat, snare and kick each light up with what the notation
-plays, as in EZdrummer or Addictive Drums.
+plays, as in EZdrummer or Addictive Drums. Until there's a photo we may
+ship, a drawing of our own stands in.
 
 ## Open questions
 

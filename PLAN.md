@@ -112,7 +112,18 @@ Done: A1 (`CrashRule::Never`, packed as `0x200`; the session's
 `CrashName` reads `"never"`, `"once"` or `{"every": 4}` in commands and
 the snapshot; `dpg-play` takes `c never`), A2 (Crash is the kit
 panel's fourth row, under Kick, with its choice beside it in place of
-a fader; the Bars row ends with Bar skip).
+a fader; the Bars row ends with Bar skip), 7a (`KitDrawing.vue`: an
+SVG kit from the drummer's seat, fixed at the four rows' 176 px and cut
+off on the right; hi-hat, snare and kick centred on their buttons'
+rows, the crash above, each in its button's colour; toms and a ride
+only on wider screens; each drum a `data-drum` group). After seeing it
+the user asked for the whole kit, on the left, its drums as the
+buttons: the instrument buttons are gone, the drawing scales to its
+column (never under 184 px, so each drum's tap zone is 40 px or more)
+and lights the drum whose menu is open; the faders sit beside it, named
+in colour, and a drum's menu opens in their place (the user's pick over
+putting the faders inside each menu). Bar skip's and Sound's menus
+cover the whole kit.
 
 The presets and clicks are good enough for the MVP (the user,
 2026-11-30); tuning them is in *Later*. The stuck playhead didn't come
