@@ -111,8 +111,9 @@ Ordered. One step at a time, each a commit.
    user's desktop instance (2026-11-30); a fresh build of the same code
    doesn't do it. Reproduce with the user's instance started with
    `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9223`
-   and watch it over DevTools.
-4. **Step 6f** on the phone.
+   and watch it over DevTools - or drop it if it doesn't come back.
+4. **Step 7** (look): plan its sub-steps with the user first - the kit
+   photo needs an image of our own.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -316,7 +317,7 @@ blocks.
 | 6d | **Sound menu:** opens from Sound, like the others; a row per instrument with its five presets. |
 | 6e1 | **Your own kits in `dpg-session`:** a `UserKit` (name, the preset filling the gaps, 1 or 2 files an instrument, their bytes kept for a new rate) and a `Library` folder of them (`<id>/kit.json` plus the copied files). Commands: new, edit, fill, clear a file, save, cancel, delete, choose; `Session::set_sample` takes a picked file's bytes. The kit being made is the kit playing; Cancel goes back. Errors in the snapshot as codes the UI words. |
 | 6e2 | **Pick and save in the app:** the dialog and fs plugins pick and read a file in Rust (as the spike did), the library in the app's data folder; the Sound menu lists saved kits after the presets, each with Edit and Delete, and New kit opens the editor - a row an instrument (Normal, Ghost, clear), the filling preset, a name, Save and Cancel. On the desktop first; the SSD5 test kit is the first. |
-| 6f | **On the phone:** switching while playing, your own samples from storage, the five clicks by ear; fix what's found. Check the names picked files show: the plugins give only a `content://` link, and some links carry an id, not the name - then `MainActivity.kt` asks Android's `ContentResolver` for the display name. Check the picker's filter offers audio files. |
+| 6f | **On the phone:** switching while playing, your own samples from storage, the five clicks by ear; fix what's found. |
 
 Decided with the user (2026-11-28): Rock, Jazz and Metal start as
 synthesized stand-ins, so all five buttons work and nothing licensed
@@ -371,7 +372,11 @@ After the user's first kit (SSD5): only the snare offers a ghost file -
 nothing else gets ghost hits; and a kit of one's own is levelled as one
 (`Sound::load_together`), so it keeps its recorded balance - levelled
 an instrument at a time, the SSD5 hi-hat came out 16 dB louder against
-the snare and buried the backbeat. Presets stay as they are).
+the snare and buried the backbeat. Presets stay as they are), 6f (on
+the test phone: the SSD5 kit made from `Music/SSD5`, saved and played;
+the picker's `content://` links carry the path, so files show their
+real names - no `ContentResolver` lookup needed; "it works good", the
+user). Step 6 is done.
 
 ### 7. Look
 

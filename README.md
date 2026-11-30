@@ -13,7 +13,7 @@ real UI - `app/` shows the screen in portrait and landscape with the
 groove in notation (VexFlow) and a playhead, through `dpg-session`,
 which holds every command the screen sends. Now: sounds - six metronome
 sounds, five synthesized kit presets and kits of your own (Sound,
-New kit) are in; trying them on the phone is next - see
+New kit) are in, on the phone too; the look (step 7) is next - see
 [PLAN.md](PLAN.md).
 
 To run the app on a desktop: `pnpm install`, then `pnpm tauri dev`, in
