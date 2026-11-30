@@ -1,0 +1,282 @@
+//! A groove as a file: the hits exactly as they play, every menu choice
+//! behind them, and how it's played - bars, Bar skip, the crash, the
+//! tempo. The hits are kept, not just the seeds: a later `rand` may draw
+//! differently, and the groove must come back as it was.
+
+use dpg_engine::{BPM_MAX, BPM_MIN, BarSkip};
+use drum_patterns::{
+    EXTRA_KICK_LEVELS, GHOST_LEVELS, Hit, MAX_BARS, Pattern, TimeSignature, Variants,
+};
+use serde::{Deserialize, Serialize};
+
+use crate::names::{CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PulseName};
+use crate::parts::{Ladder, MAX_COUNT, Parts, Set};
+
+#[cfg(test)]
+#[path = "groove_tests.rs"]
+mod tests;
+
+/// The format this build writes, and the only one it reads.
+pub const GROOVE_VERSION: u32 = 1;
+
+/// A whole groove, as JSON.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct GrooveFile {
+    /// [`GROOVE_VERSION`] when written.
+    pub version: u32,
+    /// Beats per minute.
+    pub bpm: f64,
+    /// Bar skip's bars heard and silent, when on.
+    pub bar_skip: Option<(u8, u8)>,
+    /// Where the crash plays.
+    pub crash: CrashName,
+    /// The menus' choices and seeds.
+    pub parts: PartsFile,
+    /// The hits of each lap, in the order they take turns.
+    pub laps: Vec<Vec<HitFile>>,
+}
+
+/// One hit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HitFile {
+    /// Ticks from the first bar's start.
+    pub tick: u32,
+    /// What is hit.
+    pub instrument: InstrumentName,
+    /// How hard.
+    pub kind: KindName,
+}
+
+/// [`Parts`], every field, as plain data.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PartsFile {
+    /// Beats a bar and the beat's note, `[4, 4]` for 4/4.
+    pub time: (u8, u8),
+    /// Bars in the pattern.
+    pub bars: u8,
+    /// The hi-hat's pulse.
+    pub pulse: PulseName,
+    /// Whether the hi-hat is Random's rather than the full pulse.
+    pub hi_hat_random: bool,
+    /// Random's density, in percent.
+    pub density: u8,
+    /// Where the hi-hat is accented.
+    pub hi_hat_accents: HiHatAccentsName,
+    /// The hi-hat Random's seed, variants and the one playing.
+    pub hi_hat_set: (u64, u8, u8),
+    /// The snare's time feel.
+    pub feel: FeelName,
+    /// Snare accents a bar.
+    pub accents: u8,
+    /// Where the accents fall.
+    pub snare_seed: u64,
+    /// Base kicks a bar.
+    pub base_kicks: u8,
+    /// Where the base kicks fall.
+    pub base_kick_seed: u64,
+    /// Extra kicks: count and level.
+    pub extra_kicks: (u8, u8),
+    /// Where the extra kicks fall.
+    pub extra_kick_seed: u64,
+    /// Ghost notes: count and level.
+    pub ghosts: (u8, u8),
+    /// The ghost notes Random's seed, variants and the one playing.
+    pub ghost_set: (u64, u8, u8),
+}
+
+/// Why a file isn't a groove this build can open.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GrooveError {
+    /// Not JSON of the right shape.
+    Unreadable(String),
+    /// Written by another version.
+    Version(u32),
+    /// A value out of range: which one.
+    Invalid(&'static str),
+}
+
+impl std::fmt::Display for GrooveError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Unreadable(why) => write!(f, "not a groove file: {why}"),
+            Self::Version(v) => write!(f, "a groove file of version {v}, not {GROOVE_VERSION}"),
+            Self::Invalid(what) => write!(f, "a groove file with a bad {what}"),
+        }
+    }
+}
+
+impl std::error::Error for GrooveError {}
+
+impl GrooveFile {
+    /// As pretty JSON.
+    pub fn to_json(&self) -> String {
+        serde_json::to_string_pretty(self).expect("a groove always serializes")
+    }
+
+    /// Read from JSON; checked when opened.
+    pub fn from_json(json: &str) -> Result<Self, GrooveError> {
+        let file: Self =
+            serde_json::from_str(json).map_err(|e| GrooveError::Unreadable(e.to_string()))?;
+        if file.version != GROOVE_VERSION {
+            return Err(GrooveError::Version(file.version));
+        }
+        Ok(file)
+    }
+
+    /// The parts and laps it holds, every value checked.
+    pub(crate) fn unpack(&self) -> Result<Opened, GrooveError> {
+        use GrooveError::Invalid;
+        if !(BPM_MIN..=BPM_MAX).contains(&self.bpm) {
+            return Err(Invalid("tempo"));
+        }
+        let bar_skip = match self.bar_skip {
+            None => None,
+            Some((play, skip)) => Some(BarSkip::new(play, skip).ok_or(Invalid("bar skip"))?),
+        };
+        let parts = self.parts.unpack()?;
+        if self.laps.is_empty() {
+            return Err(Invalid("laps"));
+        }
+        let laps = self
+            .laps
+            .iter()
+            .map(|hits| {
+                let mut pattern =
+                    Pattern::new(parts.time, parts.bars).map_err(|_| Invalid("bars"))?;
+                for h in hits {
+                    pattern
+                        .set(Hit {
+                            tick: h.tick,
+                            instrument: h.instrument.into(),
+                            kind: h.kind.into(),
+                        })
+                        .map_err(|_| Invalid("hit"))?;
+                }
+                Ok(pattern)
+            })
+            .collect::<Result<Vec<_>, GrooveError>>()?;
+        Ok(Opened {
+            bpm: self.bpm,
+            bar_skip,
+            crash: self.crash,
+            parts,
+            laps,
+        })
+    }
+}
+
+/// A groove opened: what the session takes from it.
+#[derive(Debug)]
+pub(crate) struct Opened {
+    pub bpm: f64,
+    pub bar_skip: Option<BarSkip>,
+    pub crash: CrashName,
+    pub parts: Parts,
+    pub laps: Vec<Pattern>,
+}
+
+/// The groove playing, as a file.
+pub(crate) fn pack(
+    bpm: f64,
+    bar_skip: Option<BarSkip>,
+    crash: CrashName,
+    parts: &Parts,
+    laps: &[Pattern],
+) -> GrooveFile {
+    GrooveFile {
+        version: GROOVE_VERSION,
+        bpm,
+        bar_skip: bar_skip.map(|s| (s.play(), s.skip())),
+        crash,
+        parts: PartsFile::pack(parts),
+        laps: laps
+            .iter()
+            .map(|lap| {
+                lap.hits()
+                    .iter()
+                    .map(|h| HitFile {
+                        tick: h.tick,
+                        instrument: h.instrument.into(),
+                        kind: h.kind.into(),
+                    })
+                    .collect()
+            })
+            .collect(),
+    }
+}
+
+impl PartsFile {
+    fn pack(p: &Parts) -> Self {
+        let set = |s: &Set| (s.seed, s.count, s.index);
+        let ladder = |l: &Ladder| (l.count, l.level);
+        Self {
+            time: (p.time.beats(), p.time.unit()),
+            bars: p.bars,
+            pulse: p.pulse.into(),
+            hi_hat_random: p.hi_hat_random,
+            density: p.density,
+            hi_hat_accents: p.hi_hat_accents.into(),
+            hi_hat_set: set(&p.hi_hat_set),
+            feel: p.feel.into(),
+            accents: p.accents,
+            snare_seed: p.snare_seed,
+            base_kicks: p.base_kicks,
+            base_kick_seed: p.base_kick_seed,
+            extra_kicks: ladder(&p.extra_kicks),
+            extra_kick_seed: p.extra_kick_seed,
+            ghosts: ladder(&p.ghosts),
+            ghost_set: set(&p.ghost_set),
+        }
+    }
+
+    fn unpack(&self) -> Result<Parts, GrooveError> {
+        use GrooveError::Invalid;
+        let set = |(seed, count, index): (u64, u8, u8), what| {
+            let variants = Variants::new(seed, count);
+            if variants.count() != count || index >= count {
+                return Err(Invalid(what));
+            }
+            Ok(Set { seed, count, index })
+        };
+        let ladder = |(count, level): (u8, u8), top, what| {
+            if count > MAX_COUNT || !(1..=top).contains(&level) {
+                return Err(Invalid(what));
+            }
+            Ok(Ladder { count, level })
+        };
+        let count = |n: u8, what| {
+            if n > MAX_COUNT {
+                Err(Invalid(what))
+            } else {
+                Ok(n)
+            }
+        };
+        let time = TimeSignature::new(self.time.0, self.time.1).ok_or(Invalid("time"))?;
+        if !(1..=MAX_BARS).contains(&self.bars) {
+            return Err(Invalid("bars"));
+        }
+        if self.density > 100 {
+            return Err(Invalid("density"));
+        }
+        Ok(Parts {
+            time,
+            bars: self.bars,
+            pulse: self.pulse.into(),
+            hi_hat_random: self.hi_hat_random,
+            density: self.density,
+            hi_hat_accents: self.hi_hat_accents.into(),
+            hi_hat_set: set(self.hi_hat_set, "hi-hat variants")?,
+            feel: self.feel.into(),
+            accents: count(self.accents, "accents")?,
+            snare_seed: self.snare_seed,
+            base_kicks: count(self.base_kicks, "base kicks")?,
+            base_kick_seed: self.base_kick_seed,
+            extra_kicks: ladder(self.extra_kicks, EXTRA_KICK_LEVELS, "extra kicks")?,
+            extra_kick_seed: self.extra_kick_seed,
+            ghosts: ladder(self.ghosts, GHOST_LEVELS, "ghost notes")?,
+            ghost_set: set(self.ghost_set, "ghost variants")?,
+        })
+    }
+}

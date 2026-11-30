@@ -23,9 +23,9 @@ pub const RANDOM_COUNT: u8 = 4;
 /// Random's set: a seed, how many variants, and the one playing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Set {
-    seed: u64,
-    count: u8,
-    index: u8,
+    pub(crate) seed: u64,
+    pub(crate) count: u8,
+    pub(crate) index: u8,
 }
 
 impl Set {
@@ -68,8 +68,8 @@ impl Set {
 /// Generate's ladder: a count a bar, and a level each press raises.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Ladder {
-    count: u8,
-    level: u8,
+    pub(crate) count: u8,
+    pub(crate) level: u8,
 }
 
 impl Ladder {
@@ -110,11 +110,11 @@ pub struct Parts {
     pub(crate) hi_hat_set: Set,
     pub(crate) feel: Feel,
     pub(crate) accents: u8,
-    snare_seed: u64,
+    pub(crate) snare_seed: u64,
     pub(crate) base_kicks: u8,
-    base_kick_seed: u64,
+    pub(crate) base_kick_seed: u64,
     pub(crate) extra_kicks: Ladder,
-    extra_kick_seed: u64,
+    pub(crate) extra_kick_seed: u64,
     pub(crate) ghosts: Ladder,
     pub(crate) ghost_set: Set,
 }

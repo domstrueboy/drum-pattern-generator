@@ -4,6 +4,7 @@
 //! back.
 
 mod command;
+mod groove;
 mod kits;
 mod names;
 mod notation;
@@ -16,6 +17,7 @@ mod snapshot;
 mod test_util;
 
 pub use command::{Command, Fader};
+pub use groove::{GROOVE_VERSION, GrooveError, GrooveFile, HitFile, PartsFile};
 pub use kits::{KitEntry, Layer, Library, NeedsNormal, Sample, Samples, UserKit};
 pub use names::{
     ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,

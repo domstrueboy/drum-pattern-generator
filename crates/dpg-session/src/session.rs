@@ -11,6 +11,7 @@ use rand::rngs::StdRng;
 use serde::{Deserialize, Serialize};
 
 use crate::command::{Command, Fader};
+use crate::groove::{GrooveError, GrooveFile, pack};
 use crate::kits::{KitEntry, Layer, Library, Sample, UserKit};
 use crate::notation::notation;
 use crate::parts::Parts;
@@ -355,6 +356,32 @@ impl Session {
             notation: self.laps.iter().map(notation).collect(),
             limits: LIMITS,
         }
+    }
+
+    /// The groove playing, as a file to save: its hits, menus, bars, Bar
+    /// skip, crash and tempo.
+    pub fn groove(&self) -> GrooveFile {
+        pack(
+            self.remote.bpm(),
+            self.remote.bar_skip(),
+            self.remote.crash().into(),
+            &self.parts,
+            &self.laps,
+        )
+    }
+
+    /// Opens a saved groove: its hits exactly as saved, its menus, bars,
+    /// Bar skip, crash and tempo; it plays at once if playing. A file that
+    /// doesn't check out changes nothing.
+    pub fn open_groove(&mut self, file: &GrooveFile) -> Result<(), GrooveError> {
+        let opened = file.unpack()?;
+        self.parts = opened.parts;
+        self.laps = opened.laps;
+        self.remote.set_laps(self.laps.clone());
+        self.remote.set_bpm(opened.bpm);
+        self.remote.set_bar_skip(opened.bar_skip);
+        self.remote.set_crash(opened.crash.into());
+        Ok(())
     }
 
     /// Where the notation shows the sound at `now`, a steady clock in
