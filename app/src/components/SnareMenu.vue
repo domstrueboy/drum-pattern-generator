@@ -56,7 +56,7 @@ const accents = [0, 1, 2, 3, 4];
           {{ t.generate }}
         </button>
         <span v-if="s.snare.ghosts > 0" class="level">
-          {{ t.level }} {{ s.snare.ghostLevel }}/{{ s.limits.ghostLevels }}
+          {{ t.difficulty }} {{ s.snare.ghostLevel }}/{{ s.limits.ghostLevels }}
         </span>
       </div>
       <div class="options">

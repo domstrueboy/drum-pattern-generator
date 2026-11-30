@@ -5,7 +5,7 @@ use serde::Deserialize;
 
 use crate::kits::Layer;
 use crate::names::{
-    FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName, SubdivisionName,
+    CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName, SubdivisionName,
 };
 use crate::session::View;
 
@@ -123,8 +123,8 @@ pub enum Command {
     BarSkipOff,
     /// Where the crash plays.
     Crash {
-        /// Every this many bars; `None` is once at the start.
-        every: Option<u8>,
+        /// Never, once at the start, or every few bars.
+        rule: CrashName,
     },
     /// The hi-hat pulse, played in full.
     Pulse {

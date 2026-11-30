@@ -8,6 +8,8 @@ export type Feel = "basic" | "half" | "double";
 export type Preset = "rock" | "hipHop" | "electro" | "jazz" | "metal";
 export type HiHatAccents = "off" | "beats" | "offbeats";
 export type Instrument = "crash" | "hiHat" | "snare" | "kick";
+/** Where the crash plays, in bars of playback. */
+export type Crash = "never" | "once" | { every: number };
 export type Kind = "accent" | "normal" | "ghost";
 export type View = "stacked" | "scrolled";
 export type Fader = "drums" | "metronome" | Instrument;
@@ -34,7 +36,7 @@ export type Command =
   | { type: "view"; view: View }
   | { type: "barSkip"; play: number; skip: number }
   | { type: "barSkipOff" }
-  | { type: "crash"; every: number | null }
+  | { type: "crash"; rule: Crash }
   | { type: "pulse"; value: Pulse }
   | { type: "hiHatRandom" }
   | { type: "hiHatRandomCount"; count: number }
@@ -151,7 +153,7 @@ export interface SessionState {
   bars: number;
   view: View;
   barSkip: { play: number; skip: number } | null;
-  crashEvery: number | null;
+  crash: Crash;
   hiHat: {
     pulse: Pulse;
     random: boolean;

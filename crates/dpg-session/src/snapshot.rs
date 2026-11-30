@@ -5,8 +5,8 @@ use serde::Serialize;
 
 use crate::kits::{KitEntry, Samples};
 use crate::names::{
-    ClickSoundName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName, PulseName,
-    SubdivisionName,
+    ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
+    PulseName, SubdivisionName,
 };
 use crate::notation::Notation;
 use crate::session::View;
@@ -40,8 +40,8 @@ pub struct Snapshot {
     pub view: View,
     /// Bar skip, when on.
     pub bar_skip: Option<BarSkipView>,
-    /// The crash every this many bars; `None` is once at the start.
-    pub crash_every: Option<u8>,
+    /// Where the crash plays.
+    pub crash: CrashName,
     /// The Hi-hat submenu.
     pub hi_hat: HiHatView,
     /// The Snare submenu.

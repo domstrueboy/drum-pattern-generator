@@ -120,8 +120,8 @@ pub struct Parts {
 }
 
 impl Parts {
-    /// One bar of 4/4 - 8ths on the hi-hat, the basic snare, two kicks -
-    /// with every seed drawn from `rng`.
+    /// One bar of 4/4 - 8ths on the hi-hat accented on the beats, the
+    /// basic snare, two kicks - with every seed drawn from `rng`.
     pub fn new(rng: &mut impl Rng) -> Self {
         Self {
             time: TimeSignature::FOUR_FOUR,
@@ -129,7 +129,7 @@ impl Parts {
             pulse: NoteValue::Eighth,
             hi_hat_random: false,
             density: HI_HAT_DENSITY,
-            hi_hat_accents: HiHatAccents::Off,
+            hi_hat_accents: HiHatAccents::Beats,
             hi_hat_set: Set::new(rng.random()),
             feel: Feel::Basic,
             accents: 0,

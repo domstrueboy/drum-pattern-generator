@@ -35,8 +35,9 @@ fn bar_skip_survives_an_atomic() {
 }
 
 #[test]
-fn the_crash_plays_once_or_every_few_bars() {
+fn the_crash_plays_never_once_or_every_few_bars() {
     let on = |crash: CrashRule| -> Vec<u64> { (0..17).filter(|&b| crash.plays(b)).collect() };
+    assert_eq!(on(CrashRule::Never), []);
     assert_eq!(on(CrashRule::Once), [0]);
     assert_eq!(on(CrashRule::Every(4)), [0, 4, 8, 12, 16]);
     assert_eq!(on(CrashRule::Every(8)), [0, 8, 16]);
@@ -44,7 +45,12 @@ fn the_crash_plays_once_or_every_few_bars() {
 
 #[test]
 fn the_crash_survives_an_atomic() {
-    for crash in [CrashRule::Once, CrashRule::Every(4), CrashRule::Every(16)] {
+    for crash in [
+        CrashRule::Never,
+        CrashRule::Once,
+        CrashRule::Every(4),
+        CrashRule::Every(16),
+    ] {
         assert_eq!(CrashRule::unpack(crash.pack()), crash);
     }
 }

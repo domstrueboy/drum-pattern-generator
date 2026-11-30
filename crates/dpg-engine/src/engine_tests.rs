@@ -288,6 +288,14 @@ fn the_crash_can_mark_every_few_bars_of_playback() {
 }
 
 #[test]
+fn never_leaves_the_crash_out() {
+    let (mut engine, remote) = ready(kit_with_crash(), pattern(1, &[]));
+    remote.set_crash(CrashRule::Never);
+    remote.play();
+    assert_eq!(onsets(&render(&mut engine, 2 * BAR)), []);
+}
+
+#[test]
 fn a_crash_in_the_pattern_is_not_doubled() {
     let (mut engine, remote) = ready(kit_with_crash(), pattern(1, &[(0, Crash)]));
     remote.play();

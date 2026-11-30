@@ -1,7 +1,7 @@
 //! The model's choices under the names the screen uses - `8.`, `8t`,
 //! `half` - so commands and snapshots read like the spec's menus.
 
-use dpg_engine::{ClickSound, Subdivision};
+use dpg_engine::{ClickSound, CrashRule, Subdivision};
 use dpg_samples::Preset;
 use drum_patterns::{Feel, HiHatAccents, HitKind, Instrument, NoteValue};
 use serde::{Deserialize, Serialize};
@@ -122,5 +122,38 @@ names! {
         Accent = "accent" => HitKind::Accent,
         Normal = "normal" => HitKind::Normal,
         Ghost = "ghost" => HitKind::Ghost,
+    }
+}
+
+/// Where the crash plays, as its menu writes it: `"never"`, `"once"` or
+/// `{"every": 4}`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum CrashName {
+    /// Not at all.
+    Never,
+    /// Once, as playing starts.
+    Once,
+    /// On the first bar and every this many bars after.
+    Every(u8),
+}
+
+impl From<CrashName> for CrashRule {
+    fn from(name: CrashName) -> Self {
+        match name {
+            CrashName::Never => Self::Never,
+            CrashName::Once => Self::Once,
+            CrashName::Every(bars) => Self::Every(bars),
+        }
+    }
+}
+
+impl From<CrashRule> for CrashName {
+    fn from(rule: CrashRule) -> Self {
+        match rule {
+            CrashRule::Never => Self::Never,
+            CrashRule::Once => Self::Once,
+            CrashRule::Every(bars) => Self::Every(bars),
+        }
     }
 }

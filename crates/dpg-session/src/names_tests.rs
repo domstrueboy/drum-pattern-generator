@@ -31,4 +31,19 @@ fn names_read_like_the_menus() {
         serde_json::to_string(&InstrumentName::HiHat).unwrap(),
         "\"hiHat\""
     );
+    assert_eq!(
+        serde_json::to_string(&CrashName::Never).unwrap(),
+        "\"never\""
+    );
+    assert_eq!(
+        serde_json::to_string(&CrashName::Every(4)).unwrap(),
+        r#"{"every":4}"#
+    );
+}
+
+#[test]
+fn every_crash_rule_goes_there_and_back() {
+    for rule in [CrashRule::Never, CrashRule::Once, CrashRule::Every(8)] {
+        assert_eq!(CrashRule::from(CrashName::from(rule)), rule);
+    }
 }

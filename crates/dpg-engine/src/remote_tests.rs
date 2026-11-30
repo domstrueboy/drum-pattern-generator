@@ -80,4 +80,6 @@ fn bar_skip_and_crash_start_off_and_once() {
         (remote.bar_skip(), remote.crash()),
         (BarSkip::new(3, 1), CrashRule::Every(8))
     );
+    remote.set_crash(CrashRule::Never);
+    assert_eq!(remote.crash(), CrashRule::Never);
 }

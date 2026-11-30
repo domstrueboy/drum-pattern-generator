@@ -18,8 +18,8 @@ mod test_util;
 pub use command::{Command, Fader};
 pub use kits::{KitEntry, Layer, Library, NeedsNormal, Sample, Samples, UserKit};
 pub use names::{
-    ClickSoundName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName, PulseName,
-    SubdivisionName,
+    ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
+    PulseName, SubdivisionName,
 };
 pub use notation::{CountView, Event, Group, Notation, NoteHit, Tuplet, notation};
 pub use parts::{Ladder, MAX_COUNT, Parts, RANDOM_COUNT, Set};

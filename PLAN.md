@@ -108,6 +108,10 @@ app, and so does one more wish; then step 7.
 | A2 | **Crash with the instruments:** the Crash button leaves the Bars row and sits last under Hi-hat, Snare and Kick, in portrait and landscape; its menu opens where theirs do. |
 | 7a | **A kit drawing of our own** as a stub for the photo: a vector kit (SVG) with the hi-hat, snare, kick and crash where the buttons are, ready for 7's highlights. |
 
+Done: A1 (`CrashRule::Never`, packed as `0x200`; the session's
+`CrashName` reads `"never"`, `"once"` or `{"every": 4}` in commands and
+the snapshot; `dpg-play` takes `c never`).
+
 The presets and clicks are good enough for the MVP (the user,
 2026-11-30); tuning them is in *Later*. The stuck playhead didn't come
 back - dropped.

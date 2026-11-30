@@ -43,7 +43,7 @@ const t = useLabels();
           {{ t.generate }}
         </button>
         <span v-if="s.kick.extra > 0" class="level">
-          {{ t.level }} {{ s.kick.extraLevel }}/{{ s.limits.extraKickLevels }}
+          {{ t.difficulty }} {{ s.kick.extraLevel }}/{{ s.limits.extraKickLevels }}
         </span>
       </div>
     </div>

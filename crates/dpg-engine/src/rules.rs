@@ -66,6 +66,8 @@ impl BarSkip {
 /// Where the crash plays: on the first beat of a bar of playback.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum CrashRule {
+    /// Not at all.
+    Never,
     /// Once, as playing starts.
     #[default]
     Once,
@@ -78,6 +80,7 @@ impl CrashRule {
     /// Whether the crash plays at the start of `bar` of playback, from 0.
     pub fn plays(self, bar: u64) -> bool {
         match self {
+            Self::Never => false,
             Self::Once => bar == 0,
             Self::Every(bars) => bar.is_multiple_of(u64::from(bars.max(1))),
         }
@@ -87,14 +90,15 @@ impl CrashRule {
         match self {
             Self::Once => 0,
             Self::Every(bars) => 0x100 | u16::from(bars),
+            Self::Never => 0x200,
         }
     }
 
     pub(crate) fn unpack(bits: u16) -> Self {
-        if bits & 0x100 == 0 {
-            Self::Once
-        } else {
-            Self::Every(bits as u8)
+        match bits >> 8 {
+            0 => Self::Once,
+            1 => Self::Every(bits as u8),
+            _ => Self::Never,
         }
     }
 }

@@ -3,7 +3,7 @@
 
 use std::io;
 
-use dpg_engine::{BarSkip, Channel, CrashRule, Remote};
+use dpg_engine::{BarSkip, Channel, Remote};
 use dpg_samples::{Kit, Preset, preset_sound};
 use drum_patterns::{Instrument, Pattern};
 use rand::SeedableRng;
@@ -188,9 +188,7 @@ impl Session {
             Command::View { view } => self.view = view,
             Command::BarSkip { play, skip } => remote.set_bar_skip(BarSkip::new(play, skip)),
             Command::BarSkipOff => remote.set_bar_skip(None),
-            Command::Crash { every } => {
-                remote.set_crash(every.map_or(CrashRule::Once, CrashRule::Every));
-            }
+            Command::Crash { rule } => remote.set_crash(rule.into()),
             Command::Fader { fader, position } => match fader {
                 Fader::Drums => mix.set_drums(position),
                 Fader::Metronome => mix.set_level(Channel::Metronome, position),
@@ -281,10 +279,7 @@ impl Session {
                 play: s.play(),
                 skip: s.skip(),
             }),
-            crash_every: match remote.crash() {
-                CrashRule::Once => None,
-                CrashRule::Every(bars) => Some(bars),
-            },
+            crash: remote.crash().into(),
             hi_hat: HiHatView {
                 pulse: parts.pulse.into(),
                 random: parts.hi_hat_random,

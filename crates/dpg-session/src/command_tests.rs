@@ -28,8 +28,16 @@ fn commands_read_from_the_ui_json() {
         Command::BarSkip { play: 2, skip: 1 }
     );
     assert_eq!(
-        parse(r#"{"type":"crash","every":null}"#),
-        Command::Crash { every: None }
+        parse(r#"{"type":"crash","rule":"never"}"#),
+        Command::Crash {
+            rule: CrashName::Never
+        }
+    );
+    assert_eq!(
+        parse(r#"{"type":"crash","rule":{"every":4}}"#),
+        Command::Crash {
+            rule: CrashName::Every(4)
+        }
     );
     assert_eq!(
         parse(r#"{"type":"hiHatRandomCount","count":8}"#),

@@ -34,6 +34,7 @@ fn bar_skip_and_crash_read_like_the_menus() {
     assert_eq!(parse("x 2-1"), Command::BarSkip(BarSkip::new(2, 1)));
     assert_eq!(parse("x off"), Command::BarSkip(None));
     assert_eq!(parse("c once"), Command::Crash(CrashRule::Once));
+    assert_eq!(parse("c never"), Command::Crash(CrashRule::Never));
     assert_eq!(parse("c 8"), Command::Crash(CrashRule::Every(8)));
 }
 

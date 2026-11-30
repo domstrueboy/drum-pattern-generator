@@ -3,8 +3,8 @@ use dpg_engine::{DEFAULT_BPM, Engine};
 use super::*;
 use crate::kits::Samples;
 use crate::names::{
-    ClickSoundName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName, PulseName,
-    SubdivisionName,
+    ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
+    PulseName, SubdivisionName,
 };
 use crate::test_util::{TempDir, wav};
 
@@ -32,8 +32,9 @@ fn a_new_session_starts_as_the_spec_says() {
     assert_eq!(s.subdivision, SubdivisionName::Quarter);
     assert_eq!(s.bars, 1);
     assert_eq!(s.bar_skip, None);
-    assert_eq!(s.crash_every, None);
+    assert_eq!(s.crash, CrashName::Once);
     assert_eq!(s.hi_hat.pulse, PulseName::Eighth);
+    assert_eq!(s.hi_hat.accents, HiHatAccentsName::Beats);
     assert_eq!(s.snare.feel, FeelName::Basic);
     assert_eq!(s.laps.len(), 1);
 }
@@ -86,19 +87,26 @@ fn metronome_bar_skip_and_crash() {
                 value: SubdivisionName::Triplet,
             },
             Command::BarSkip { play: 2, skip: 1 },
-            Command::Crash { every: Some(4) },
+            Command::Crash {
+                rule: CrashName::Every(4),
+            },
         ],
     );
     assert!(s.metronome);
     assert_eq!(s.subdivision, SubdivisionName::Triplet);
     assert_eq!(s.bar_skip, Some(BarSkipView { play: 2, skip: 1 }));
-    assert_eq!(s.crash_every, Some(4));
+    assert_eq!(s.crash, CrashName::Every(4));
     let s = apply(
         &mut session,
-        &[Command::BarSkipOff, Command::Crash { every: None }],
+        &[
+            Command::BarSkipOff,
+            Command::Crash {
+                rule: CrashName::Never,
+            },
+        ],
     );
     assert_eq!(s.bar_skip, None);
-    assert_eq!(s.crash_every, None);
+    assert_eq!(s.crash, CrashName::Never);
 }
 
 #[test]
@@ -226,7 +234,7 @@ fn the_snapshot_reads_as_the_ui_expects() {
     assert_eq!(json["hiHat"]["pulse"], "8");
     assert_eq!(json["snare"]["feel"], "basic");
     assert_eq!(json["ticksPerBar"], 48);
-    assert_eq!(json["crashEvery"], serde_json::Value::Null);
+    assert_eq!(json["crash"], "once");
     assert_eq!(json["laps"][0][0]["instrument"], "hiHat");
     let first = &json["notation"][0]["bars"][0][0];
     assert_eq!(first["events"][0]["label"], "8");
@@ -261,7 +269,9 @@ fn reconnecting_keeps_every_setting_but_stops() {
                 value: SubdivisionName::Sixteenth,
             },
             Command::BarSkip { play: 3, skip: 1 },
-            Command::Crash { every: Some(8) },
+            Command::Crash {
+                rule: CrashName::Every(8),
+            },
             Command::Fader {
                 fader: Fader::Drums,
                 position: 0.2,

@@ -66,6 +66,7 @@ export interface Labels {
   fewer: string;
   plenty: string;
   crash: string;
+  crashNever: string;
   crashOnce: string;
   /** "Every 4 bars" and on, from the bar count. */
   crashEvery: (bars: number) => string;
@@ -83,7 +84,7 @@ export interface Labels {
   none: string;
   ghosts: string;
   generate: string;
-  level: string;
+  difficulty: string;
   baseKicks: string;
   extraKicks: string;
 }
@@ -146,6 +147,7 @@ const en: Labels = {
   fewer: "Fewer",
   plenty: "More",
   crash: "Crash",
+  crashNever: "Never",
   crashOnce: "Once at the start",
   crashEvery: (bars) => `Every ${bars} bars`,
   invert: "Invert",
@@ -162,7 +164,7 @@ const en: Labels = {
   none: "None",
   ghosts: "Ghost notes",
   generate: "Generate",
-  level: "Level",
+  difficulty: "Difficulty",
   baseKicks: "Base kicks",
   extraKicks: "Extra kicks",
 };
@@ -225,6 +227,7 @@ const ru: Labels = {
   fewer: "Меньше",
   plenty: "Больше",
   crash: "Крэш",
+  crashNever: "Никогда",
   crashOnce: "Один раз в начале",
   crashEvery: (bars) =>
     bars === 4 ? "Каждый квадрат" : `Каждые ${bars / 4} квадрата`,
@@ -242,7 +245,7 @@ const ru: Labels = {
   none: "Нет",
   ghosts: "Гоуст-ноты",
   generate: "Сгенерировать",
-  level: "Уровень",
+  difficulty: "Сложность",
   baseKicks: "Основные бочки",
   extraKicks: "Доп. бочки",
 };

@@ -23,7 +23,7 @@ h 8 | 16 | 4t | 8t | 16t | 4. | 8.   hi-hat pulse
 r | r 30 | r off Random hi-hat, density in %
 n 2              bars (1-4)
 x 2-1 | x off    bar skip
-c once | c 4     crash: once, or every N bars
+c once | c 4 | c never   crash: once, every N bars, or never
 v kick 0.5       fader 0-1: crash, hihat, snare, kick, drums, metronome
 s kick | u kick  solo | mute on/off
 ? | q            help | quit";
@@ -117,6 +117,7 @@ impl Command {
             "x" => Self::BarSkip(bar_skip(need(0)?)?),
             "c" => Self::Crash(match need(0)? {
                 "once" => CrashRule::Once,
+                "never" => CrashRule::Never,
                 s => CrashRule::Every(number(s)?),
             }),
             "v" => Self::Level(fader(need(0)?)?, number(need(1)?)?),
