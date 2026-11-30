@@ -420,5 +420,8 @@ Needs a Mac and an Apple developer account.
   the looper knows how).
 - Time signatures other than 4/4 - the model allows them from step 2;
   the rules and the UI come later.
-- Desktop builds - free with Tauri, useful for the looper's users.
+- Desktop builds - free with Tauri, useful for the looper's users. A
+  first Windows draft (0.1.0) went with the Android one: `pnpm tauri
+  build` makes an MSI and an NSIS setup, unsigned, so SmartScreen warns
+  ("More info", "Run anyway") until we sign them.
 - MIDI export.

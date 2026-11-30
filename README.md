@@ -50,6 +50,12 @@ The generator is a crate of its own so that
 [looper-pedal](https://github.com/domstrueboy/looper-pedal)'s drum
 machine can use it too.
 
+## Windows installers
+
+`pnpm tauri build` in `app/` makes an `.msi` and a setup `.exe` under
+`target/release/bundle/`. They aren't signed yet, so Windows SmartScreen
+warns before the first run.
+
 ## Building for Android (Windows)
 
 Build from a Windows terminal, not WSL: `node_modules` holds the Windows
