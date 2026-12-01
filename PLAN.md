@@ -98,14 +98,10 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **8e on the phone**, with the user: the debug APK from 8c-8d is
-   built (`gen/android/.../arm64/debug/app-arm64-debug.apk`), so it's
-   `adb install -r` and try. Also look at the transport row: three
-   buttons on the left make it taller.
-2. **The author's feedback** (step 9): the user marks each small and
-   medium item "agree" or not and settles 9o; the *live* items and the
-   licence go to the author (the spec's *Open questions*).
-3. The agreed items of step 9, then step 10: a new build for the author.
+1. **Step 9's agreed items**, in the order under its table, one commit
+   each. Meanwhile the user takes the spec's *Open questions* (9k, 9l,
+   9n, 9p) to the author.
+2. Step 10: a new build for the author.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -478,7 +474,8 @@ button and menu), 8d (Play with the screen off and Language in the
 session, the snapshot and `state.json` - a state from before them gets
 their defaults; `Session::backgrounded` stops playing when the first is
 off, called on Android's `Suspended`, i.e. `onPause`; the labels switch
-language live). Built and tested, not yet tried on the phone.
+language live), 8e (on the phone, 2026-12-01: "okay for now" - the
+taller transport row included). Step 8 is done.
 
 ### 9. The author's feedback on 0.1.0
 
@@ -512,6 +509,22 @@ placeholders to him too.
 | 9p | Presets from Addictive Drums or Slate samples | Licence | Can't ship (rule 5, their licences). Options: a CC0 kit, a kit he records himself, a licence bought. Ask him |
 | - | Trim a sample: a waveform with start and end handles | Later | Silence at both ends is cut already (`dpg-samples` trim); an editor goes to *Later* |
 | - | Tap notes into the staff, the menus following | Later | Big: the menus would have to read a hand-made groove. To discuss |
+
+Decided (the user, 2026-12-01): 9b, 9c, 9d, 9f, 9g, 9h, 9i, 9j and 9m
+agreed, as recommended; 9o - menus stay under the kit, so nothing on
+the screen moves. 9e waits for 9n, which waits for the author.
+
+Order:
+
+| Sub-step | What |
+|---|---|
+| 9.1 | 9b, 9c, 9d: the Bars row split, BPM hold and -5 / +5, a frame round Random and Density |
+| 9.2 | 9m: the orientation lock |
+| 9.3 | 9f: dotted pulses start over with each loop - one lap again |
+| 9.4 | 9g: hi-hat Random endless, back and forward. Changes the groove file: version 2, reading version 1 (grooves are saved on the test phone now) |
+| 9.5 | 9h, 9i: accents and ghost notes repeat each bar; Random beside each |
+| 9.6 | 9j: kick Random |
+| 9.7 | 9k, 9l, 9n with 9e, 9p - once the author answers |
 
 ### 10. Android release
 
