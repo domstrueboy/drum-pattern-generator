@@ -89,7 +89,7 @@ merged). They constrain steps 4, 5 and 10.
 | The remaining 32 ms is the phone's fast-mixer path: its MediaTek driver refuses MMAP for the speaker | 43 ms is the floor on this phone's speaker; it only matters for live pads, which the spec doesn't have |
 | Output latency is reported per callback (`playback - callback` timestamps) | The playhead and kit highlights subtract it, so they match what's heard on any output, Bluetooth included |
 | Picking a file: the dialog plugin returns a `content://` URI; the fs plugin reads it from Rust | No storage permission needed; no JS file access |
-| Screen off worked without a foreground service on the test phone | The spec wants it on by default, with a setting to turn it off. Other vendors' battery savers may still stop it - revisit in step 10 |
+| Screen off worked without a foreground service on the test phone | The spec wants it on by default, with a setting to turn it off. Other vendors' battery savers may still stop it - revisit in step 11 |
 | `tauri android build/dev` symlinks the library into `jniLibs`, which Windows refuses without Developer Mode | Turn on Developer Mode, or copy the `.so` and run `gradlew assembleArm64Debug -x rustBuildArm64Debug` |
 
 ## Roadmap
@@ -101,7 +101,9 @@ Ordered. One step at a time, each a commit.
 1. **Step 9's agreed items**, in the order under its table, one commit
    each. Meanwhile the user takes the spec's *Open questions* (9k, 9l,
    9n, 9p) to the author.
-2. Step 10: a new build for the author.
+2. **Step 10: the code review** - the whole codebase, before it grows
+   further.
+3. Step 11: the next build for the author.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -526,11 +528,37 @@ Order:
 | 9.6 | 9j: kick Random |
 | 9.7 | 9k, 9l, 9n with 9e, 9p - once the author answers |
 
-### 10. Android release
+### 10. A code review
+
+Asked for by the user (2026-12-01), after weeks of fast building: keep
+the code clean, readable and architecturally right. Every module and
+component - crates, shell, UI, styles, scripts - small, with one clear
+purpose. No behaviour changes: what's heard and seen stays the same,
+the tests stay green.
+
+| Sub-step | What |
+|---|---|
+| 10a | **The map:** every module and component, its purpose in a line, its size and what it depends on. Whatever can't be said in a line, or depends against the arrows in AGENTS.md, is a finding |
+| 10b | **The findings,** ranked, for the user to agree: splits, merges, dead code, duplication, names, doc comments, tests that test nothing |
+| 10c | **The fixes,** a commit per finding or a few small ones together |
+
+Known already, to check first:
+
+| Where | Why look |
+|---|---|
+| `dpg-session/src/session.rs` (~800 lines) | Commands, kits, the kit editor, grooves, state - likely a module each |
+| `app/src/labels.ts` (~350) | Two languages in one file |
+| `app/src-tauri/src/lib.rs` (~350) | Output, file picking, the state's writer and the app's start in one |
+| `app/src/App.vue` | The global styles live in a component |
+| `KitEditor`, `GroovesMenu`, `KitErrorLine` | A name field and an error line written twice |
+| `app/src/session.ts` | Kept in step with Rust by hand; generated types (`ts-rs` or `specta`) would stop drift |
+| Step 9's new code | Written last, reviewed with the rest |
+
+### 11. Android release
 
 Signing, an install the author can test, then a store listing.
 
-Done early, at the user's request (2026-11-30): 10a (a draft for the
+Done early, at the user's request (2026-11-30): 11a (a draft for the
 author - release APK 0.1.0, 8.6 MB, arm64, no audio inside, sent by the
 user with a note in Russian that carries the spec's open questions.
 The upload key is `C:\Users\pbobylyov\.android-keys\dpg-upload.jks`,
@@ -541,11 +569,17 @@ kit can't be built in for testing (rule 5): the test phone keeps its
 saved SSD5 kit across installs, and a CC0 acoustic kit could replace
 the Rock stand-in later.
 
-### 11. The looper uses `drum-patterns`
+11b (2026-12-01): a second draft, 0.2.0 (versionCode 2000) - all of
+step 8 and the feedback's label fixes. Release APK (8.8 MB) and the
+Windows setup (2.6 MB, NSIS, unsigned) in the user's Downloads, with
+`Прочитай меня 0.2.0.txt`: what's new, step 9's agreed items, what
+stays and why, and the spec's four open questions.
+
+### 12. The looper uses `drum-patterns`
 
 In looper-pedal's step 14.
 
-### 12. iOS
+### 13. iOS
 
 Needs a Mac and an Apple developer account.
 

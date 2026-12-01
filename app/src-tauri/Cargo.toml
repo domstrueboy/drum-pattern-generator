@@ -1,6 +1,6 @@
 [package]
 name = "dpg-app"
-version = "0.1.0"
+version = "0.2.0"
 description = "The app: a Tauri shell over the engine, with a Vue UI"
 edition.workspace = true
 publish.workspace = true
