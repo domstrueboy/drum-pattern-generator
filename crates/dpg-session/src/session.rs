@@ -12,14 +12,15 @@ use serde::{Deserialize, Serialize};
 
 use crate::command::{Command, Fader};
 use crate::groove::{GrooveError, GrooveFile, pack};
+use crate::grooves::{GrooveEntry, Grooves};
 use crate::kits::{KitEntry, Layer, Library, Sample, UserKit};
 use crate::names::InstrumentName;
 use crate::notation::notation;
 use crate::parts::Parts;
 use crate::playhead::{Glide, Playhead, blink, lights, locate};
 use crate::snapshot::{
-    BarSkipView, ChannelView, EditorView, HiHatView, HitView, KickView, KitError, KitView, LIMITS,
-    MixerView, Snapshot, SnareView,
+    BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, HitView, KickView, KitError,
+    KitView, LIMITS, MixerView, Snapshot, SnareView,
 };
 use crate::state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};
 
@@ -38,7 +39,7 @@ pub enum View {
     Scrolled,
 }
 
-/// The screen's colours, as the Color menu lists them: four dark, four
+/// The screen's colours, as Settings lists them: four dark, four
 /// light. A light one turns the screen to dark ink.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -60,6 +61,19 @@ pub enum Theme {
     Rose,
     /// Pale blue.
     Sky,
+}
+
+/// The screen's language.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Language {
+    /// The phone's own: Russian on a Russian phone, else English.
+    #[default]
+    Phone,
+    /// English.
+    English,
+    /// Russian.
+    Russian,
 }
 
 /// The kit chosen in the Sound menu.
@@ -97,6 +111,13 @@ pub struct Session {
     kit_error: Option<KitError>,
     /// The kit the engine plays.
     kit: Kit,
+    grooves: Option<Grooves>,
+    /// The saved grooves, read again after each change to them.
+    groove_list: Vec<GrooveEntry>,
+    grooves_error: Option<GroovesError>,
+    /// Play with the screen off: playing goes on in the background.
+    screen_off: bool,
+    language: Language,
 }
 
 /// The whole kit in one style, made at `rate` off the audio thread and
@@ -133,6 +154,11 @@ impl Session {
             kits: Vec::new(),
             kit_error: None,
             kit,
+            grooves: None,
+            groove_list: Vec::new(),
+            grooves_error: None,
+            screen_off: true,
+            language: Language::default(),
         }
     }
 
@@ -141,6 +167,21 @@ impl Session {
     pub fn set_library(&mut self, library: Library) {
         self.kits = library.list();
         self.library = Some(library);
+    }
+
+    /// Keeps the user's grooves in `grooves`; without it they can't be
+    /// saved.
+    pub fn set_grooves(&mut self, grooves: Grooves) {
+        self.groove_list = grooves.list();
+        self.grooves = Some(grooves);
+    }
+
+    /// The app went to the background - the screen locked, another app
+    /// opened. Playing stops there unless Play with the screen off is on.
+    pub fn backgrounded(&mut self) {
+        if !self.screen_off {
+            self.remote.stop();
+        }
     }
 
     /// The kit the engine plays, as the Sound menu chose it.
@@ -185,6 +226,7 @@ impl Session {
     pub fn apply(&mut self, command: Command, now: f64) {
         self.remote.poll();
         self.kit_error = None;
+        self.grooves_error = None;
         let remote = &self.remote;
         let parts = &mut self.parts;
         let rng = &mut self.rng;
@@ -216,6 +258,11 @@ impl Session {
             Command::Subdivision { value } => remote.set_subdivision(value.into()),
             Command::View { view } => self.view = view,
             Command::Theme { theme } => self.theme = theme,
+            Command::ScreenOff { on } => self.screen_off = on,
+            Command::Language { language } => self.language = language,
+            Command::SaveGroove { name } => self.save_groove(&name),
+            Command::OpenGroove { id } => self.open_saved(id),
+            Command::DeleteGroove { id } => self.delete_groove(id),
             Command::BarSkip { play, skip } => remote.set_bar_skip(BarSkip::new(play, skip)),
             Command::BarSkipOff => remote.set_bar_skip(None),
             Command::Crash { rule } => remote.set_crash(rule.into()),
@@ -300,9 +347,13 @@ impl Session {
                 }
             }),
             kit_error: self.kit_error.clone(),
+            grooves: self.groove_list.clone(),
+            grooves_error: self.grooves_error.clone(),
             bars: parts.bars,
             view: self.view,
             theme: self.theme,
+            screen_off: self.screen_off,
+            language: self.language,
             bar_skip: remote.bar_skip().map(|s| BarSkipView {
                 play: s.play(),
                 skip: s.skip(),
@@ -399,6 +450,8 @@ impl Session {
             kit: self.snapshot_kit(),
             theme: self.theme,
             view: self.view,
+            screen_off: self.screen_off,
+            language: self.language,
         }
     }
 
@@ -428,6 +481,8 @@ impl Session {
         self.kit_error = None;
         self.theme = state.theme;
         self.view = state.view;
+        self.screen_off = state.screen_off;
+        self.language = state.language;
     }
 
     /// Where the notation shows the sound at `now`, a steady clock in
@@ -555,7 +610,7 @@ impl Session {
         let saved = self
             .library
             .as_ref()
-            .map_or_else(|| Err(no_library()), |l| l.save(editor.editing, &kit));
+            .map_or_else(|| Err(no_folder("kits")), |l| l.save(editor.editing, &kit));
         match saved {
             Ok(id) => {
                 self.editor = None;
@@ -575,7 +630,7 @@ impl Session {
         let deleted = self
             .library
             .as_ref()
-            .map_or_else(|| Err(no_library()), |l| l.delete(id));
+            .map_or_else(|| Err(no_folder("kits")), |l| l.delete(id));
         if let Err(e) = deleted {
             self.kit_error = Some(storage_error(&e));
             return;
@@ -596,6 +651,56 @@ impl Session {
         }
     }
 
+    /// Saves the groove playing under `name`, as a new saved groove.
+    fn save_groove(&mut self, name: &str) {
+        let name = name.trim();
+        if name.is_empty() {
+            self.grooves_error = Some(GroovesError::NoName);
+            return;
+        }
+        let groove = self.groove();
+        let saved = self
+            .grooves
+            .as_ref()
+            .map_or_else(|| Err(no_folder("grooves")), |g| g.save(name, &groove));
+        match saved {
+            Ok(_) => self.read_grooves(),
+            Err(e) => self.grooves_error = Some(grooves_error(&e)),
+        }
+    }
+
+    /// Opens the saved groove `id`; one that's gone or doesn't check out
+    /// changes nothing and says why.
+    fn open_saved(&mut self, id: u32) {
+        let loaded = self
+            .grooves
+            .as_ref()
+            .map_or_else(|| Err(no_folder("grooves")), |g| g.load(id));
+        let opened = loaded.map_err(|e| grooves_error(&e)).and_then(|file| {
+            self.open_groove(&file).map_err(|e| GroovesError::Storage {
+                detail: e.to_string(),
+            })
+        });
+        if let Err(e) = opened {
+            self.grooves_error = Some(e);
+        }
+    }
+
+    fn delete_groove(&mut self, id: u32) {
+        let deleted = self
+            .grooves
+            .as_ref()
+            .map_or_else(|| Err(no_folder("grooves")), |g| g.delete(id));
+        match deleted {
+            Ok(()) => self.read_grooves(),
+            Err(e) => self.grooves_error = Some(grooves_error(&e)),
+        }
+    }
+
+    fn read_grooves(&mut self) {
+        self.groove_list = self.grooves.as_ref().map(Grooves::list).unwrap_or_default();
+    }
+
     fn snapshot_kit(&self) -> KitView {
         match &self.choice {
             Choice::Preset(preset) => KitView::Preset((*preset).into()),
@@ -607,7 +712,7 @@ impl Session {
         let loaded = self
             .library
             .as_ref()
-            .map_or_else(|| Err(no_library()), |l| l.load(id));
+            .map_or_else(|| Err(no_folder("kits")), |l| l.load(id));
         loaded
             .map_err(|e| self.kit_error = Some(storage_error(&e)))
             .ok()
@@ -672,8 +777,14 @@ fn storage_error(error: &io::Error) -> KitError {
     }
 }
 
-fn no_library() -> io::Error {
-    io::Error::other("no folder for kits")
+fn grooves_error(error: &io::Error) -> GroovesError {
+    GroovesError::Storage {
+        detail: error.to_string(),
+    }
+}
+
+fn no_folder(what: &str) -> io::Error {
+    io::Error::other(format!("no folder for {what}"))
 }
 
 fn channel(instrument: Instrument) -> Channel {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Transport: Sound and Settings on the left, each opening its menu, Tap
-// tempo over Start/Stop in the
-// centre, the Drums and Metronome faders right. While playing, Tap tempo
+// Transport: Sound, Grooves and Settings on the left, each opening its
+// menu, Tap tempo over Start/Stop in the centre, the Drums and Metronome
+// faders right. While playing, Tap tempo
 // blinks as brightly as Rust says: beats bright, subdivisions dim.
 import { useLabels } from "../labels";
 import type { SessionState } from "../session";
@@ -23,6 +23,12 @@ const { menu, open } = useMenu();
         @click="open(menu === 'sound' ? null : 'sound')"
       >
         {{ t.sound }}
+      </button>
+      <button
+        :class="{ selected: menu === 'grooves' }"
+        @click="open(menu === 'grooves' ? null : 'grooves')"
+      >
+        {{ t.grooves }}
       </button>
       <button
         :class="{ selected: menu === 'settings' }"

@@ -5,6 +5,7 @@
 
 mod command;
 mod groove;
+mod grooves;
 mod kits;
 mod names;
 mod notation;
@@ -19,6 +20,7 @@ mod test_util;
 
 pub use command::{Command, Fader};
 pub use groove::{GROOVE_VERSION, GrooveError, GrooveFile, HitFile, PartsFile};
+pub use grooves::{GrooveEntry, Grooves};
 pub use kits::{KitEntry, Layer, Library, NeedsNormal, Sample, Samples, UserKit};
 pub use names::{
     ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
@@ -27,9 +29,9 @@ pub use names::{
 pub use notation::{CountView, Event, Group, Notation, NoteHit, Tuplet, notation};
 pub use parts::{Ladder, MAX_COUNT, Parts, RANDOM_COUNT, Set};
 pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, blink, lights, locate};
-pub use session::{Session, Theme, View};
+pub use session::{Language, Session, Theme, View};
 pub use snapshot::{
-    BarSkipView, ChannelView, EditorView, HiHatView, HitView, KickView, KitError, KitView, LIMITS,
-    Limits, MixerView, SamplesView, Snapshot, SnareView,
+    BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, HitView, KickView, KitError,
+    KitView, LIMITS, Limits, MixerView, SamplesView, Snapshot, SnareView,
 };
 pub use state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};

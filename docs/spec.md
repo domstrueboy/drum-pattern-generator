@@ -18,7 +18,7 @@ Every label starts with a capital letter.
 |---|---|
 | Bars | Length 1 / 2 / 3 / 4 bars. View: stacked (all bars visible) or scrolled left-right. Then **Bar skip**. |
 | Metronome | **Metronome** toggle, BPM -/+ by 1, subdivision 4 / 8 / 8т / 16, sound button. |
-| Transport | **Tap tempo** in the centre, **Start/Stop** under it. Left: **Sound**, **Settings**. Right: **Drums** and **Metronome** faders, one above the other. |
+| Transport | **Tap tempo** in the centre, **Start/Stop** under it. Left: **Sound**, **Grooves**, **Settings**, one under another. Right: **Drums** and **Metronome** faders, one above the other. |
 | Notation | Full width. |
 | Kit | The kit, whole, on the left: hi-hat, snare, kick and crash - the drums the app plays. Right of it a row for each: the **Hi-hat**, **Snare**, **Kick** and **Crash** buttons, then a volume fader and **S** (solo) / **M** (mute) - for the crash, where it plays. |
 
@@ -171,7 +171,8 @@ the next one, and after the last back to the first.
 
 ## Snare submenu
 
-- **Time feel** - the snare's main hits:
+- **Time feel** (Russian **Время**, the author, 2026-11-30) - the
+  snare's main hits:
 
   | Feel | Snare on |
   |---|---|
@@ -179,14 +180,15 @@ the next one, and after the last back to the first.
   | half time | beat 3 only |
   | double time | every "и" - four a bar: 2 and 4 counted at double speed |
 
-- **Accents** a bar: **None** (a groove starts with none), 1, 2, 3 or 4
+- **Extra accents** (Russian **Доп. акценты**) a bar: **None** (a groove starts with none), 1, 2, 3 or 4
   accented snare hits on the 8ths
   (`и 2 и 3 и 4 и`), added on top of the feel's main hits - never on
   a main hit or a kick, and never on the 1, which is the kick's. Each
   bar gets its own; a 1-bar pattern repeats them. Choosing the same
   count again places them afresh.
 
-- **Ghost notes:** a count a bar, and **Generate**. Each press gives a
+- **Ghost notes** (Russian **Призрачные ноты**; the author, 2026-11-30,
+  not гоуст-ноты): a count a bar, and **Generate**. Each press gives a
   harder variant than the last - there's no separate difficulty
   setting, but the menu shows the level reached, as **Difficulty 2/4**.
   Choosing a count again starts again at level 1. Each level opens new positions, and a variant uses at least
@@ -204,10 +206,10 @@ the next one, and after the last back to the first.
 
 ## Kick submenu
 
-- **Base kicks:** a count the user sets, and **Generate**. On 8ths
+- **Base kicks (8ths):** a count the user sets, and **Generate**. On 8ths
   only, inside the bar, on the 8ths the snare doesn't take. The first
   is always on the 1; Generate moves the others.
-- **Extra kicks:** a count a bar, and **Generate**, harder with each
+- **Extra kicks (16ths):** a count a bar, and **Generate**, harder with each
   press like the ghost notes, the level shown the same way. Only on the 16ths between the 8ths, never
   on a snare hit:
 
@@ -246,7 +248,17 @@ More layers (hard, soft) may come later.
 
 ## Saved grooves
 
-Wanted: a groove can be saved and opened again.
+The **Grooves** button, between Sound and Settings, opens their menu
+(the user, 2026-11-30):
+
+- **Save:** a name, and the groove playing is saved under it as a new
+  one.
+- **My grooves:** every saved groove, oldest first. A name opens it -
+  while playing too, at once; **Delete** asks once more first.
+
+A saved groove keeps the pattern and how it's played: its hits exactly
+as they were, every menu's choices, bars, Bar skip, the crash and the
+BPM. Not the kit, mixer, metronome or theme - those stay as they are.
 
 ## Settings menu
 
@@ -262,7 +274,10 @@ no Color button.)
   pastels to black, and a texture of natural surfaces - gave way to
   these themes; textures are out.)
 - **Play with the screen off:** on by default - the groove keeps
-  playing when the phone locks or another app opens. Can be turned off.
+  playing when the phone locks or another app opens. Off: playing
+  stops there, and Start starts it again.
+- **Language:** as the phone (Russian on a Russian phone, else
+  English), English or Russian.
 
 ## Kit photo
 
@@ -278,4 +293,22 @@ ship, a drawing of our own stands in.
 
 For the author. Answers replace the question with the rule.
 
-None for now: the first eight were answered on 2026-11-30.
+From the author's feedback on the 0.1.0 draft (2026-11-30); the whole
+triage is in PLAN.md, step 9. He offered to explain the first two in
+person.
+
+1. **Half and double time:** only the snare moves; kicks and hi-hats
+   stay, and where the snare lands on a kick, the snare wins. Our
+   reading: base kicks are still placed away from the basic feel's 2
+   and 4, and a kick under the new snare is left out. Right?
+2. **Triplet pulses:** how does each part follow a triplet hi-hat -
+   the displaced kicks on the triplet grid, the "и" accent on the third
+   of three? Which other hits move, and where to?
+3. **A sound per drum:** with a load icon on each drum's row, where
+   does the new sound go? Our recommendation: into a kit of one's own,
+   made from the kit playing and saved at once; naming and deleting
+   kits stay in the Sound menu.
+4. **Samples from Addictive Drums or Slate** can't be built into the
+   app: their licences allow playing them, not handing them out. What
+   could ship: a free (CC0) kit, a kit he records himself, or a
+   licence bought for it. Which?

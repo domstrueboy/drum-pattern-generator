@@ -27,7 +27,7 @@ watch(
 
 <template>
   <div class="field">
-    <label class="caption" for="kit-name">{{ t.kitName }}</label>
+    <label class="caption" for="kit-name">{{ t.name }}</label>
     <input id="kit-name" v-model="name" maxlength="40" autocomplete="off" />
   </div>
 

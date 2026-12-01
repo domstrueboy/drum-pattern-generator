@@ -1,5 +1,5 @@
 //! Where the last launch left off: the groove and everything around it -
-//! metronome, mixer, kit, theme, view - as one file the shell writes as
+//! metronome, mixer, kit, theme, view, settings - as one file the shell writes as
 //! things change and reads at launch. Only playing isn't kept.
 
 use dpg_engine::{CHANNELS, Channel, MixSettings};
@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::groove::{GROOVE_VERSION, GrooveFile};
 use crate::names::{ClickSoundName, InstrumentName, SubdivisionName};
-use crate::session::{Theme, View};
+use crate::session::{Language, Theme, View};
 use crate::snapshot::KitView;
 
 #[cfg(test)]
@@ -36,6 +36,16 @@ pub struct StateFile {
     pub theme: Theme,
     /// Stacked or scrolled bars.
     pub view: View,
+    /// Play with the screen off; on in a state from before it existed.
+    #[serde(default = "on")]
+    pub screen_off: bool,
+    /// The screen's language.
+    #[serde(default)]
+    pub language: Language,
+}
+
+fn on() -> bool {
+    true
 }
 
 /// The metronome's settings.

@@ -5,10 +5,11 @@
 //!
 //! An output that is lost - a phone call, headphones pulled - is opened
 //! again on the next command or refresh, and the session carries on in it.
-//! Kits of the user's own are kept in the app's data folder; their files
-//! are picked and read here, in Rust, so the UI never touches a file. So
-//! is where the last launch left off: read at launch, written a moment
-//! after each change.
+//! Kits and grooves of the user's own are kept in the app's data folder;
+//! a kit's files are picked and read here, in Rust, so the UI never
+//! touches a file. So is where the last launch left off: read at launch,
+//! written a moment after each change. On a phone, going to the
+//! background stops playing if Settings asks for that.
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -17,7 +18,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use dpg_engine::{Engine, Remote};
 use dpg_hal::CpalOutput;
 use dpg_session::{
-    Command, InstrumentName, Layer, Library, Playhead, Sample, Session, Snapshot, StateFile,
+    Command, Grooves, InstrumentName, Layer, Library, Playhead, Sample, Session, Snapshot,
+    StateFile,
 };
 use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
@@ -40,10 +42,8 @@ struct Audio {
 struct Shell {
     audio: Option<Audio>,
     error: Option<String>,
-    /// Where kits are saved, once the app knows its data folder.
-    kits: Option<PathBuf>,
-    /// Where the state is kept, likewise.
-    state: Option<PathBuf>,
+    /// The app's data folder - kits, grooves, the state - once known.
+    data: Option<PathBuf>,
     /// Changed since the state was last written.
     dirty: bool,
 }
@@ -102,11 +102,8 @@ impl Shell {
                             .duration_since(UNIX_EPOCH)
                             .map_or(0, |d| d.as_secs());
                         let mut session = Session::new(remote, seed);
-                        if let Some(dir) = &self.kits {
-                            session.set_library(Library::new(dir));
-                        }
-                        if let Some(path) = &self.state {
-                            restore(&mut session, path);
+                        if let Some(data) = &self.data {
+                            attach(&mut session, data);
                         }
                         self.audio = Some(Audio { output, session });
                     }
@@ -117,15 +114,22 @@ impl Shell {
     }
 }
 
-/// Comes back to where the last launch left off, if it left a state this
-/// build reads; otherwise the session starts fresh.
-fn restore(session: &mut Session, path: &Path) {
-    let state = std::fs::read_to_string(path)
+/// Gives the session its folders in `data` and comes back to where the
+/// last launch left off, if it left a state this build reads; otherwise
+/// the session starts fresh.
+fn attach(session: &mut Session, data: &Path) {
+    session.set_library(Library::new(data.join("kits")));
+    session.set_grooves(Grooves::new(data.join("grooves")));
+    let state = std::fs::read_to_string(state_file(data))
         .ok()
         .and_then(|json| StateFile::from_json(&json));
     if let Some(state) = state {
         session.restore(&state);
     }
+}
+
+fn state_file(data: &Path) -> PathBuf {
+    data.join("state.json")
 }
 
 /// Writes `text` to `path` whole: to a file beside it first, then moved
@@ -154,10 +158,10 @@ fn keep_state(handle: AppHandle) {
             if !std::mem::take(&mut shell.dirty) {
                 continue;
             }
-            let (Some(path), Some(audio)) = (shell.state.clone(), &shell.audio) else {
+            let (Some(data), Some(audio)) = (&shell.data, &shell.audio) else {
                 continue;
             };
-            (audio.session.state().to_json(), path)
+            (audio.session.state().to_json(), state_file(data))
         };
         if json != written && write_whole(&path, &json).is_ok() {
             written = json;
@@ -294,8 +298,7 @@ pub fn run() {
     let mut shell = Shell {
         audio: None,
         error: None,
-        kits: None,
-        state: None,
+        data: None,
         dirty: false,
     };
     shell.connect();
@@ -306,22 +309,33 @@ pub fn run() {
             shell: Mutex::new(shell),
             started: Instant::now(),
         })
-        // The data folder is known only once the app is built: the kits
-        // and the last launch's state are read before the UI asks.
+        // The data folder is known only once the app is built: the kits,
+        // the grooves and the last launch's state are read before the UI
+        // asks.
         .setup(|app| {
             let data = app.path().app_data_dir()?;
-            let (kits, state_file) = (data.join("kits"), data.join("state.json"));
             let state = app.state::<App>();
             let mut shell = state.shell.lock().expect("no command panics holding it");
             if let Some(audio) = &mut shell.audio {
-                audio.session.set_library(Library::new(&kits));
-                restore(&mut audio.session, &state_file);
+                attach(&mut audio.session, &data);
             }
-            shell.kits = Some(kits);
-            shell.state = Some(state_file);
+            shell.data = Some(data);
             let handle = app.handle().clone();
             std::thread::spawn(move || keep_state(handle));
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            // A desktop window never goes to the background this way.
+            #[cfg(mobile)]
+            if let tauri::WindowEvent::Suspended = event {
+                let app = window.state::<App>();
+                let mut shell = app.shell.lock().expect("no command panics holding it");
+                if let Some(audio) = &mut shell.audio {
+                    audio.session.backgrounded();
+                }
+            }
+            #[cfg(not(mobile))]
+            let _ = (window, event);
         })
         .invoke_handler(tauri::generate_handler![
             snapshot,

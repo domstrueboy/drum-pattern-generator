@@ -12,6 +12,7 @@ import { type Menu, useMenu } from "../useMenu";
 import { useSession } from "../useSession";
 import BarSkipMenu from "./BarSkipMenu.vue";
 import CrashMenu from "./CrashMenu.vue";
+import GroovesMenu from "./GroovesMenu.vue";
 import HiHatMenu from "./HiHatMenu.vue";
 import KickMenu from "./KickMenu.vue";
 import KitDrawing from "./KitDrawing.vue";
@@ -105,6 +106,7 @@ function pick(which: Drum) {
       <KickMenu v-else-if="menu === 'kick'" :s="s" />
       <CrashMenu v-else-if="menu === 'crash'" :s="s" />
       <BarSkipMenu v-else-if="menu === 'barSkip'" :s="s" />
+      <GroovesMenu v-else-if="menu === 'grooves'" :s="s" />
       <SettingsMenu v-else-if="menu === 'settings'" :s="s" />
       <SoundMenu v-else :s="s" />
     </div>

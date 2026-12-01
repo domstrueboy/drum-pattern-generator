@@ -78,7 +78,7 @@ Settled; worth not re-litigating without a new reason.
 ## Android notes
 
 From the step 1 spike (branch `spike/tauri-android`, kept, never
-merged). They constrain steps 4, 5 and 9.
+merged). They constrain steps 4, 5 and 10.
 
 | Finding | Consequence |
 |---|---|
@@ -89,7 +89,7 @@ merged). They constrain steps 4, 5 and 9.
 | The remaining 32 ms is the phone's fast-mixer path: its MediaTek driver refuses MMAP for the speaker | 43 ms is the floor on this phone's speaker; it only matters for live pads, which the spec doesn't have |
 | Output latency is reported per callback (`playback - callback` timestamps) | The playhead and kit highlights subtract it, so they match what's heard on any output, Bluetooth included |
 | Picking a file: the dialog plugin returns a `content://` URI; the fs plugin reads it from Rust | No storage permission needed; no JS file access |
-| Screen off worked without a foreground service on the test phone | The spec wants it on by default, with a setting to turn it off. Other vendors' battery savers may still stop it - revisit in step 9 |
+| Screen off worked without a foreground service on the test phone | The spec wants it on by default, with a setting to turn it off. Other vendors' battery savers may still stop it - revisit in step 10 |
 | `tauri android build/dev` symlinks the library into `jniLibs`, which Windows refuses without Developer Mode | Turn on Developer Mode, or copy the `.so` and run `gradlew assembleArm64Debug -x rustBuildArm64Debug` |
 
 ## Roadmap
@@ -98,21 +98,14 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **The author's feedback on the 0.1.0 draft** - the user pastes it
-   at the start. Triage, as agreed (2026-11-30): clear fixes (a bug, a
-   wrong label, a mismatch with the spec) get fixed; behaviour changes
-   the user marked "agree" and that are small get done; anything bigger
-   or unmarked goes to the spec's *Open questions* with a
-   recommendation - no guessing in code. Points that clash with the
-   user's own recent calls (the kit drawing, Crash with the drums,
-   themes in Settings instead of colour and texture faders) are listed
-   apart for the user to settle.
-2. **8c and 8d in one go** (the user, 2026-11-30, so it can run while
-   they're away): saved grooves, then Settings (screen off, language).
-   Build and test each; leave a debug APK built for 8e. Report once,
-   with one suggested commit message per part.
-3. **8e on the phone**, with the user.
-4. Then step 9: a new build for the author.
+1. **8e on the phone**, with the user: the debug APK from 8c-8d is
+   built (`gen/android/.../arm64/debug/app-arm64-debug.apk`), so it's
+   `adb install -r` and try. Also look at the transport row: three
+   buttons on the left make it taller.
+2. **The author's feedback** (step 9): the user marks each small and
+   medium item "agree" or not and settles 9o; the *live* items and the
+   licence go to the author (the spec's *Open questions*).
+3. The agreed items of step 9, then step 10: a new build for the author.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -478,13 +471,53 @@ leaves the preset, quietly. The shell reads `state.json` from the data
 folder in `setup`, before the UI asks, and a thread writes it a second
 after a command changes something - whole, through a file beside it -
 only when it differs. Tried on the desktop: ten changes, the app
-killed, everything back on the next launch).
+killed, everything back on the next launch), 8c (`grooves.rs`:
+`Grooves`, a folder of `{id}.json` - the name and the groove file -
+beside `kits/` in the data folder; Save, Open, Delete; the Grooves
+button and menu), 8d (Play with the screen off and Language in the
+session, the snapshot and `state.json` - a state from before them gets
+their defaults; `Session::backgrounded` stops playing when the first is
+off, called on Android's `Suspended`, i.e. `onPause`; the labels switch
+language live). Built and tested, not yet tried on the phone.
 
-### 9. Android release
+### 9. The author's feedback on 0.1.0
+
+From his message of 2026-11-30, triaged as agreed: the labels are
+fixed; the rest waits for the user's "agree" (Small, Medium) or a talk
+with the author (*live* - he offered to explain those in person; they're
+in the spec's *Open questions*). Generator changes go into
+`drum-patterns`, which the looper shares.
+
+He liked: the scrolled view, Bar skip, the crash's options, Density,
+and the Kick menu ("works the most correctly"). The preset sounds are
+placeholders to him too.
+
+| # | The author asks | Kind | Recommendation |
+|---|---|---|---|
+| 9a | Russian labels: Время (was Основной ритм), Доп. акценты, Призрачные ноты / Призрачный (was гоуст), Основные бочки (8-ые), Доп. бочки (16-ые) | Fix | Done; English to match: Extra accents, Base kicks (8ths), Extra kicks (16ths) |
+| 9b | Bars row: Stacked / Scrolled apart from the bar count - at the right edge, or a row of their own | Small | The right edge: no height lost |
+| 9c | BPM: holding - or + keeps changing it; add -5 / +5, as stock metronomes do | Small | Both. The hold repeats in the UI - input, not timing; the BPM stays Rust's |
+| 9d | Density tied visually to Random, since it only acts on Random | Small | A frame round the two |
+| 9e | The drum buttons only as wide as "Хай-хет" | Small | With 9n, which needs the room |
+| 9f | Dotted pulses (4., 8.) start over with each loop of the pattern: 1 bar repeats every bar; 2 bars drift for 2 bars, then start over | Medium | Agree - simpler than now: one lap, no hi-hat redrawn each loop. The spec's drift across loops goes |
+| 9g | Hi-hat Random: one button, no count; endless variants, back and forward; a way to keep one | Medium | Random = a fresh variant; back and forward step through those heard; keeping one is a saved groove (8c). The groove file's Random fields change before anyone has saved one |
+| 9h | Snare accents: Generate places them once and repeats them every bar; a Random beside it scatters them per bar (today's behaviour) | Medium | Agree |
+| 9i | Ghost notes: Generate repeats one bar's ghosts every bar (levels as now); Random takes a count for the whole phrase, spread evenly over its bars, no numbered variants | Medium | Agree; Random as 9g, with its own count |
+| 9j | Kick: Random with a count - kicks anywhere on 8ths and 16ths, across the phrase | Medium | Agree, as 9i's Random |
+| 9k | Half and double time move only the snare: kicks and hi-hats stay; where the snare lands on a kick, the snare wins | Medium, *live* | Agree; confirm live that base kicks keep avoiding the basic feel's 2 and 4 and a kick under the new snare is dropped |
+| 9l | Triplet pulses reshape the groove: displaced kicks on the triplet grid, the "и" accent on the third of three | Big, *live* | Ask him to show it, then a rule per part |
+| 9m | Orientation: one portrait and one landscape, or a lock like Android's - press, turn freely, press again to fix | Small | The lock: it covers both his options |
+| 9n | A load icon on each drum's row replaces that one sound, in place of New kit | Medium, *live* | Ask where the sound goes. Recommend: into a kit of one's own made from the kit playing, saved at once; naming and deleting stay in the Sound menu |
+| 9o | Submenus open right under the button pressed (Bar skip under the Bars row) | Clash | The user's call (2026-11-30): every menu under the kit, so nothing moves. The user settles it |
+| 9p | Presets from Addictive Drums or Slate samples | Licence | Can't ship (rule 5, their licences). Options: a CC0 kit, a kit he records himself, a licence bought. Ask him |
+| - | Trim a sample: a waveform with start and end handles | Later | Silence at both ends is cut already (`dpg-samples` trim); an editor goes to *Later* |
+| - | Tap notes into the staff, the menus following | Later | Big: the menus would have to read a hand-made groove. To discuss |
+
+### 10. Android release
 
 Signing, an install the author can test, then a store listing.
 
-Done early, at the user's request (2026-11-30): 9a (a draft for the
+Done early, at the user's request (2026-11-30): 10a (a draft for the
 author - release APK 0.1.0, 8.6 MB, arm64, no audio inside, sent by the
 user with a note in Russian that carries the spec's open questions.
 The upload key is `C:\Users\pbobylyov\.android-keys\dpg-upload.jks`,
@@ -495,16 +528,20 @@ kit can't be built in for testing (rule 5): the test phone keeps its
 saved SSD5 kit across installs, and a CC0 acoustic kit could replace
 the Rock stand-in later.
 
-### 10. The looper uses `drum-patterns`
+### 11. The looper uses `drum-patterns`
 
 In looper-pedal's step 14.
 
-### 11. iOS
+### 12. iOS
 
 Needs a Mac and an Apple developer account.
 
 ## Later (unordered)
 
+- A sample editor: a waveform with start and end handles (the author,
+  2026-11-30). Silence at both ends is already cut on loading.
+- Tapping notes into the staff, the menus following (the author,
+  2026-11-30).
 - Tune the presets and the six clicks by ear - good enough for the MVP
   (the user, 2026-11-30). `render_presets` writes them to `samples/`.
 - Recording samples inside the app (needs the mic and an input stream -

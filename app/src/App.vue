@@ -8,6 +8,7 @@ import KitPanel from "./components/KitPanel.vue";
 import MetronomeRow from "./components/MetronomeRow.vue";
 import NotationView from "./components/NotationView.vue";
 import TransportRow from "./components/TransportRow.vue";
+import { setLanguage } from "./labels";
 import { LOOKS } from "./look";
 import type { SessionState } from "./session";
 import { usePlayhead, useRefresh, useSession } from "./useSession";
@@ -20,7 +21,7 @@ const s = computed(() =>
   state.value?.bpm !== undefined ? (state.value as SessionState) : null,
 );
 
-// The Color menu's theme: its colours, and dark ink on a light one.
+// Settings' theme: its colours, and dark ink on a light one.
 watchEffect(() => {
   const look = LOOKS[s.value?.theme ?? "black"];
   const root = document.documentElement;
@@ -28,6 +29,9 @@ watchEffect(() => {
   root.style.setProperty("--bg-to", look.to);
   root.dataset.theme = look.light ? "light" : "dark";
 });
+
+// Settings' language, every label at once.
+watchEffect(() => setLanguage(s.value?.language ?? "phone"));
 
 // One playhead for the notation's line, the kit's lights and Tap
 // tempo's blink.
@@ -56,7 +60,7 @@ const playhead = usePlayhead(() => s.value?.playing ?? false);
 <style>
 /*
  * Dark ink on light, or light on dark, as the theme asks; --bg and
- * --bg-to are the Color menu's, set from App's script. The drums' colours
+ * --bg-to are Settings' theme, set from App's script. The drums' colours
  * on the kit drawing's dark frame are the --kit-* ones, in either theme.
  */
 :root {

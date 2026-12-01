@@ -47,6 +47,10 @@ fn worked() -> (Session, Engine) {
         Command::View {
             view: View::Scrolled,
         },
+        Command::ScreenOff { on: false },
+        Command::Language {
+            language: Language::English,
+        },
     ] {
         s.apply(command, 0.0);
     }
@@ -71,6 +75,7 @@ fn a_launch_comes_back_where_the_last_left_off() {
         (b.kit, b.theme, b.view),
         (a.kit, Theme::Rose, View::Scrolled)
     );
+    assert_eq!((b.screen_off, b.language), (false, Language::English));
     assert!(!b.playing, "a launch never starts playing");
 }
 
@@ -114,4 +119,16 @@ fn a_state_of_another_version_or_broken_starts_fresh() {
     let json = before.state().to_json();
     assert!(StateFile::from_json(&json.replacen("\"version\": 1", "\"version\": 9", 1)).is_none());
     assert!(StateFile::from_json("not json").is_none());
+}
+
+#[test]
+fn a_state_from_before_the_settings_gets_their_defaults() {
+    let (before, _a) = worked();
+    let mut json: serde_json::Value = serde_json::from_str(&before.state().to_json()).unwrap();
+    let object = json.as_object_mut().unwrap();
+    object.remove("screenOff");
+    object.remove("language");
+    let file = StateFile::from_json(&json.to_string()).unwrap();
+    assert!(file.screen_off);
+    assert_eq!(file.language, Language::Phone);
 }

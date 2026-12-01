@@ -1,6 +1,8 @@
-// Every label on the screen, in each language. Until Settings has a
-// language choice (step 8), the phone's language picks.
+// Every label on the screen, in each language: the one Settings chose,
+// or the phone's. Reading a label during render follows a change of
+// language at once.
 
+import { shallowRef } from "vue";
 import type { Theme } from "./look";
 import type {
   ClickSound,
@@ -8,6 +10,7 @@ import type {
   DrumInstrument,
   Feel,
   HiHatAccents,
+  Language,
   Preset,
   Pulse,
   Subdivision,
@@ -26,6 +29,7 @@ export interface Labels {
   subdivisions: Record<Subdivision, string>;
   theme: string;
   sound: string;
+  grooves: string;
   settings: string;
   tapTempo: string;
   start: string;
@@ -49,7 +53,7 @@ export interface Labels {
   delete: string;
   /** Delete's second press, to be sure. */
   deleteSure: string;
-  kitName: string;
+  name: string;
   normalSample: string;
   ghostSample: string;
   pickFile: string;
@@ -64,6 +68,16 @@ export interface Labels {
     noName: string;
     storage: (detail: string) => string;
   };
+  myGrooves: string;
+  open: string;
+  groovesErrors: { noName: string; storage: (detail: string) => string };
+  screenOff: string;
+  /** What Play with the screen off does, on and off. */
+  screenOffHint: { on: string; off: string };
+  on: string;
+  language: string;
+  /** Each language in itself, so it's found whatever the screen reads. */
+  languages: Record<Language, string>;
   rotate: string;
   fewer: string;
   plenty: string;
@@ -84,6 +98,8 @@ export interface Labels {
   feel: string;
   feels: Record<Feel, string>;
   accents: string;
+  /** The snare's accents: hits added on top of the time feel's. */
+  extraAccents: string;
   hiHatAccents: Record<HiHatAccents, string>;
   none: string;
   ghosts: string;
@@ -113,6 +129,7 @@ const en: Labels = {
   subdivisions: { "4": "4", "8": "8", "8t": "8t", "16": "16" },
   theme: "Theme",
   sound: "Sound",
+  grooves: "Grooves",
   settings: "Settings",
   tapTempo: "Tap tempo",
   start: "Start",
@@ -133,7 +150,7 @@ const en: Labels = {
   edit: "Edit",
   delete: "Delete",
   deleteSure: "Delete?",
-  kitName: "Name",
+  name: "Name",
   normalSample: "Normal",
   ghostSample: "Ghost",
   pickFile: "Pick a file",
@@ -147,6 +164,20 @@ const en: Labels = {
     noName: "Give the kit a name",
     storage: (detail) => `The kit couldn't be saved or read - ${detail}`,
   },
+  myGrooves: "My grooves",
+  open: "Open",
+  groovesErrors: {
+    noName: "Give the groove a name",
+    storage: (detail) => `The groove couldn't be saved, opened or deleted - ${detail}`,
+  },
+  screenOff: "Play with the screen off",
+  screenOffHint: {
+    on: "Keeps playing when the phone locks or another app opens",
+    off: "Stops when the phone locks or another app opens",
+  },
+  on: "On",
+  language: "Language",
+  languages: { phone: "As the phone", english: "English", russian: "Русский" },
   rotate: "Turn the screen",
   fewer: "Fewer",
   plenty: "More",
@@ -175,13 +206,14 @@ const en: Labels = {
   feel: "Time feel",
   feels: { basic: "Basic", half: "Half time", double: "Double time" },
   accents: "Accents",
+  extraAccents: "Extra accents",
   hiHatAccents: { off: "Off", beats: "On the beats", offbeats: "On the &" },
   none: "None",
   ghosts: "Ghost notes",
   generate: "Generate",
   difficulty: "Difficulty",
-  baseKicks: "Base kicks",
-  extraKicks: "Extra kicks",
+  baseKicks: "Base kicks (8ths)",
+  extraKicks: "Extra kicks (16ths)",
 };
 
 const ru: Labels = {
@@ -204,6 +236,7 @@ const ru: Labels = {
   subdivisions: { "4": "4", "8": "8", "8t": "8т", "16": "16" },
   theme: "Тема",
   sound: "Звук",
+  grooves: "Грувы",
   settings: "Настройки",
   tapTempo: "Tap tempo",
   start: "Старт",
@@ -224,9 +257,9 @@ const ru: Labels = {
   edit: "Изменить",
   delete: "Удалить",
   deleteSure: "Удалить?",
-  kitName: "Название",
+  name: "Название",
   normalSample: "Обычный",
-  ghostSample: "Гоуст",
+  ghostSample: "Призрачный",
   pickFile: "Выбрать файл",
   removeFile: "Убрать файл",
   fill: "Где нет файла",
@@ -238,6 +271,20 @@ const ru: Labels = {
     noName: "Дайте установке название",
     storage: (detail) => `Установку не удалось сохранить или прочитать - ${detail}`,
   },
+  myGrooves: "Мои грувы",
+  open: "Открыть",
+  groovesErrors: {
+    noName: "Дайте груву название",
+    storage: (detail) => `Грув не удалось сохранить, открыть или удалить - ${detail}`,
+  },
+  screenOff: "Играть с выключенным экраном",
+  screenOffHint: {
+    on: "Играет, когда телефон заблокирован или открыто другое приложение",
+    off: "Останавливается, когда телефон заблокирован или открыто другое приложение",
+  },
+  on: "Вкл.",
+  language: "Язык",
+  languages: { phone: "Как в телефоне", english: "English", russian: "Русский" },
   rotate: "Повернуть экран",
   fewer: "Меньше",
   plenty: "Больше",
@@ -264,21 +311,32 @@ const ru: Labels = {
   random: "Случайно",
   variants: "Вариантов",
   density: "Плотность",
-  feel: "Основной ритм",
+  feel: "Время",
   feels: { basic: "Базовый", half: "Халф-тайм", double: "Дабл-тайм" },
   accents: "Акценты",
+  extraAccents: "Доп. акценты",
   hiHatAccents: { off: "Выкл.", beats: "На доли", offbeats: "На «и»" },
   none: "Нет",
-  ghosts: "Гоуст-ноты",
+  ghosts: "Призрачные ноты",
   generate: "Сгенерировать",
   difficulty: "Сложность",
-  baseKicks: "Основные бочки",
-  extraKicks: "Доп. бочки",
+  baseKicks: "Основные бочки (8-ые)",
+  extraKicks: "Доп. бочки (16-ые)",
 };
 
-const labels: Labels = navigator.language.toLowerCase().startsWith("ru")
-  ? ru
-  : en;
+const phone: Labels = navigator.language.toLowerCase().startsWith("ru") ? ru : en;
+const chosen = shallowRef<Labels>(phone);
+
+/** Each label read from the language chosen now. */
+const labels = new Proxy({} as Labels, {
+  get: (_, key) => chosen.value[key as keyof Labels],
+});
+
+/** Switches every label to Settings' language. */
+export function setLanguage(language: Language) {
+  chosen.value = language === "english" ? en : language === "russian" ? ru : phone;
+  document.documentElement.lang = chosen.value === ru ? "ru" : "en";
+}
 
 /** The labels in the screen's language. */
 export function useLabels(): Labels {

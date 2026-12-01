@@ -1,4 +1,4 @@
-// The screen's themes, as the Color menu offers them: four dark, four
+// The screen's themes, as Settings offers them: four dark, four
 // light. Each is a soft pairing of two close colours; a light one turns
 // the screen to dark ink.
 
@@ -26,6 +26,6 @@ export const LOOKS: Record<Theme, Look> = {
   sky: { from: "rgb(224, 236, 248)", to: "rgb(208, 224, 242)", light: true },
 };
 
-/** The Color menu's two rows. */
+/** Settings' two rows of themes. */
 export const DARK: Theme[] = ["black", "navy", "plum", "green"];
 export const LIGHT: Theme[] = ["white", "cream", "rose", "sky"];

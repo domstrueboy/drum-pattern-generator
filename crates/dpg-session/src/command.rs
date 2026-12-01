@@ -7,7 +7,7 @@ use crate::kits::Layer;
 use crate::names::{
     CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName, SubdivisionName,
 };
-use crate::session::{Theme, View};
+use crate::session::{Language, Theme, View};
 
 #[cfg(test)]
 #[path = "command_tests.rs"]
@@ -186,7 +186,32 @@ pub enum Command {
     },
     /// Extra kicks' Generate.
     GenerateExtraKicks,
-    /// The Color menu's theme.
+    /// Saves the groove playing as a new saved groove.
+    SaveGroove {
+        /// What the Grooves menu will list it as.
+        name: String,
+    },
+    /// Opens a saved groove; it plays at once if playing.
+    OpenGroove {
+        /// The groove.
+        id: u32,
+    },
+    /// Deletes a saved groove.
+    DeleteGroove {
+        /// The groove.
+        id: u32,
+    },
+    /// Play with the screen off, in Settings.
+    ScreenOff {
+        /// On: playing goes on in the background. Off: it stops there.
+        on: bool,
+    },
+    /// The screen's language, in Settings.
+    Language {
+        /// The phone's, or one chosen.
+        language: Language,
+    },
+    /// Settings' theme.
     Theme {
         /// The colours.
         theme: Theme,

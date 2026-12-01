@@ -1,16 +1,18 @@
 <script setup lang="ts">
 // The Settings menu. Theme: four dark and four light, each a swatch of its
 // own colours; a choice shows at once and the menu stays open to try
-// another. Play with the screen off joins it in step 8.
+// another. Then Play with the screen off, and the language.
 import { useLabels } from "../labels";
 import { DARK, LIGHT, LOOKS, type Theme } from "../look";
-import type { SessionState } from "../session";
+import type { Language, SessionState } from "../session";
 import { useSession } from "../useSession";
 import MenuPanel from "./MenuPanel.vue";
 
 defineProps<{ s: SessionState }>();
 const { send } = useSession();
 const t = useLabels();
+
+const languages: Language[] = ["phone", "english", "russian"];
 
 const rows: { label: "dark" | "light"; themes: Theme[] }[] = [
   { label: "dark", themes: DARK },
@@ -44,6 +46,35 @@ function swatch(theme: Theme): Record<string, string> {
           {{ t.themes[theme] }}
         </button>
       </div>
+    </div>
+
+    <h3 class="section">{{ t.screenOff }}</h3>
+    <div class="field">
+      <div class="options">
+        <button
+          v-for="on in [true, false]"
+          :key="String(on)"
+          :class="{ selected: s.screenOff === on }"
+          :aria-pressed="s.screenOff === on"
+          @click="send({ type: 'screenOff', on })"
+        >
+          {{ on ? t.on : t.off }}
+        </button>
+      </div>
+      <span class="caption">{{ s.screenOff ? t.screenOffHint.on : t.screenOffHint.off }}</span>
+    </div>
+
+    <h3 class="section">{{ t.language }}</h3>
+    <div class="options">
+      <button
+        v-for="language in languages"
+        :key="language"
+        :class="{ selected: s.language === language }"
+        :aria-pressed="s.language === language"
+        @click="send({ type: 'language', language })"
+      >
+        {{ t.languages[language] }}
+      </button>
     </div>
   </MenuPanel>
 </template>

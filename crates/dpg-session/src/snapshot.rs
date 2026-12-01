@@ -3,13 +3,14 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::grooves::GrooveEntry;
 use crate::kits::{KitEntry, Samples};
 use crate::names::{
     ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
     PulseName, SubdivisionName,
 };
 use crate::notation::Notation;
-use crate::session::{Theme, View};
+use crate::session::{Language, Theme, View};
 
 /// The whole screen's state.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -34,12 +35,20 @@ pub struct Snapshot {
     pub editor: Option<EditorView>,
     /// Why the last kit command failed, until the next command.
     pub kit_error: Option<KitError>,
+    /// The user's saved grooves, oldest first.
+    pub grooves: Vec<GrooveEntry>,
+    /// Why the last Grooves menu command failed, until the next command.
+    pub grooves_error: Option<GroovesError>,
     /// The pattern's length in bars.
     pub bars: u8,
     /// Stacked or scrolled bars.
     pub view: View,
-    /// The Color menu's theme.
+    /// Settings' theme.
     pub theme: Theme,
+    /// Settings' Play with the screen off.
+    pub screen_off: bool,
+    /// Settings' language.
+    pub language: Language,
     /// Bar skip, when on.
     pub bar_skip: Option<BarSkipView>,
     /// Where the crash plays.
@@ -253,6 +262,24 @@ pub enum KitError {
     /// Save without a name.
     NoName,
     /// A kit couldn't be saved, read or deleted.
+    Storage {
+        /// Why.
+        detail: String,
+    },
+}
+
+/// Why a Grooves menu command failed; the UI words it. `detail` is the
+/// system's own message, in English.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(
+    tag = "kind",
+    rename_all = "camelCase",
+    rename_all_fields = "camelCase"
+)]
+pub enum GroovesError {
+    /// Save without a name.
+    NoName,
+    /// A groove couldn't be saved, read, opened or deleted.
     Storage {
         /// Why.
         detail: String,

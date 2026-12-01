@@ -94,3 +94,27 @@ fn kit_commands_read_from_the_ui_json() {
         Command::SoundKit { id: 3 }
     );
 }
+
+#[test]
+fn grooves_and_settings_read_from_the_ui_json() {
+    assert_eq!(
+        parse(r#"{"type":"saveGroove","name":"Funk"}"#),
+        Command::SaveGroove {
+            name: "Funk".into()
+        }
+    );
+    assert_eq!(
+        parse(r#"{"type":"openGroove","id":3}"#),
+        Command::OpenGroove { id: 3 }
+    );
+    assert_eq!(
+        parse(r#"{"type":"screenOff","on":false}"#),
+        Command::ScreenOff { on: false }
+    );
+    assert_eq!(
+        parse(r#"{"type":"language","language":"russian"}"#),
+        Command::Language {
+            language: Language::Russian
+        }
+    );
+}

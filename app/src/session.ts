@@ -16,6 +16,7 @@ export type Kind = "accent" | "normal" | "ghost";
 export type View = "stacked" | "scrolled";
 export type Fader = "drums" | "metronome" | Instrument;
 export type Layer = "normal" | "ghost";
+export type Language = "phone" | "english" | "russian";
 
 export type Command =
   | { type: "startStop" }
@@ -37,6 +38,11 @@ export type Command =
   | { type: "bars"; count: number }
   | { type: "view"; view: View }
   | { type: "theme"; theme: Theme }
+  | { type: "screenOff"; on: boolean }
+  | { type: "language"; language: Language }
+  | { type: "saveGroove"; name: string }
+  | { type: "openGroove"; id: number }
+  | { type: "deleteGroove"; id: number }
   | { type: "barSkip"; play: number; skip: number }
   | { type: "barSkipOff" }
   | { type: "crash"; rule: Crash }
@@ -146,6 +152,9 @@ export type KitError =
   | { kind: "noName" }
   | { kind: "storage"; detail: string };
 
+/** Why the last Grooves menu command failed; `detail` is the system's own message. */
+export type GroovesError = { kind: "noName" } | { kind: "storage"; detail: string };
+
 /** The session, reported once an output has opened. */
 export interface SessionState {
   playing: boolean;
@@ -159,10 +168,17 @@ export interface SessionState {
   kits: { id: number; name: string }[];
   editor: EditorState | null;
   kitError: KitError | null;
+  /** The user's saved grooves, oldest first. */
+  grooves: { id: number; name: string }[];
+  groovesError: GroovesError | null;
   bars: number;
   view: View;
-  /** The Color menu's theme. */
+  /** Settings' theme. */
   theme: Theme;
+  /** Settings' Play with the screen off. */
+  screenOff: boolean;
+  /** Settings' language. */
+  language: Language;
   barSkip: { play: number; skip: number } | null;
   crash: Crash;
   hiHat: {

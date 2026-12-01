@@ -30,7 +30,7 @@ const accents = [0, 1, 2, 3, 4];
       </div>
     </div>
     <div class="field">
-      <span class="caption">{{ t.accents }}</span>
+      <span class="caption">{{ t.extraAccents }}</span>
       <div class="options">
         <button
           v-for="n in accents"
