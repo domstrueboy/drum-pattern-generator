@@ -99,12 +99,11 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 9.7** - 9.1 to 9.6 are done (see under its table); 9.7
+1. **Step 10: the code review** - the whole codebase, before it grows
+   further. 0.3.0 went to the author first (11c).
+2. **Step 9.7** - 9.1 to 9.6 are done (see under its table); 9.7
    waits on the author's answers to the spec's *Open questions* (9k,
-   9l, 9n, 9p), which the user takes to them.
-2. **Step 10: the code review** - the whole codebase, before it grows
-   further.
-3. Step 11: the next build for the author.
+   9l, 9n, 9p), sent with 0.3.0.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -631,6 +630,11 @@ step 8 and the feedback's label fixes. Release APK (8.8 MB) and the
 Windows setup (2.6 MB, NSIS, unsigned) in the user's Downloads, with
 `Прочитай меня 0.2.0.txt`: what's new, step 9's agreed items, what
 stays and why, and the spec's four open questions.
+
+11c (2026-12-03): a third draft, 0.3.0 (versionCode 3000) - step 9.1
+to 9.6 and the metronome changes. Release APK and Windows setup in the
+user's Downloads, with `Прочитай меня 0.3.0.txt`: what's new and the
+same four questions.
 
 ### 12. The looper uses `drum-patterns`
 
