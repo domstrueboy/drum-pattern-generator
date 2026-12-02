@@ -56,14 +56,7 @@ function density(event: Event) {
     <div class="frame">
       <div class="field">
         <span class="caption">{{ t.random }}</span>
-        <RandomStepper
-          :on="s.hiHat.random"
-          :index="s.hiHat.randomIndex"
-          :heard="s.hiHat.randomHeard"
-          @fresh="send({ type: 'hiHatRandom' })"
-          @back="send({ type: 'hiHatRandomBack' })"
-          @forward="send({ type: 'hiHatRandomForward' })"
-        />
+        <RandomStepper part="hiHat" :random="s.hiHat.random" />
       </div>
       <label class="field">
         <span class="caption">{{ t.density }} {{ s.hiHat.density }}%</span>

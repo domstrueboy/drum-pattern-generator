@@ -306,19 +306,18 @@ impl Session {
             }
             Command::Bars { count } => self.change(|p| p.set_bars(count)),
             Command::Pulse { value } => self.change(|p| p.set_pulse(value.into())),
-            Command::HiHatRandom => {
-                parts.hi_hat_random(rng);
+            Command::Random { part, step } => {
+                parts.random(part, step, rng);
                 self.rebuild();
             }
-            Command::HiHatRandomBack => self.change(Parts::hi_hat_random_back),
-            Command::HiHatRandomForward => self.change(Parts::hi_hat_random_forward),
             Command::Density { percent } => self.change(|p| p.set_density(percent)),
             Command::HiHatAccents { accents } => {
                 self.change(|p| p.hi_hat_accents = accents.into());
             }
             Command::Feel { feel } => self.change(|p| p.set_feel(feel.into())),
-            Command::Accents { count } => {
-                parts.set_accents(count, rng);
+            Command::Accents { count } => self.change(|p| p.set_accents(count)),
+            Command::GenerateAccents => {
+                parts.generate_accents(rng);
                 self.rebuild();
             }
             Command::Ghosts { count } => self.change(|p| p.set_ghosts(count)),
@@ -326,7 +325,6 @@ impl Session {
                 parts.generate_ghosts(rng);
                 self.rebuild();
             }
-            Command::GhostRandom => self.change(Parts::ghost_random),
             Command::GhostRandomCount { count } => {
                 self.change(|p| p.set_ghost_random_count(count));
             }
@@ -389,9 +387,7 @@ impl Session {
             crash: remote.crash().into(),
             hi_hat: HiHatView {
                 pulse: parts.pulse.into(),
-                random: parts.hi_hat_random,
-                random_heard: parts.hi_hat_history.len() as u8,
-                random_index: parts.hi_hat_history.index() as u8,
+                random: (&parts.hi_hat_random).into(),
                 density: parts.density,
                 accents: parts.hi_hat_accents.into(),
             },
@@ -400,8 +396,9 @@ impl Session {
                 accents: parts.accents,
                 ghosts: parts.ghosts.count(),
                 ghost_level: parts.ghosts.level(),
-                ghost_random_count: parts.ghost_set.count(),
-                ghost_random_index: parts.ghost_set.index(),
+                accent_random: (&parts.accent_random).into(),
+                ghost_random_count: parts.ghost_random_count,
+                ghost_random: (&parts.ghost_random).into(),
             },
             kick: KickView {
                 base: parts.base_kicks,

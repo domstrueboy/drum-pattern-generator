@@ -98,7 +98,8 @@ export interface Labels {
   random: string;
   previousVariant: string;
   nextVariant: string;
-  variants: string;
+  /** The ghost notes Random frame's caption. */
+  wholePattern: string;
   density: string;
   feel: string;
   feels: Record<Feel, string>;
@@ -211,7 +212,7 @@ const en: Labels = {
   random: "Random",
   previousVariant: "The variant before",
   nextVariant: "The variant after",
-  variants: "Variants",
+  wholePattern: "Random, over the whole pattern",
   density: "Density",
   feel: "Time feel",
   feels: { basic: "Basic", half: "Half time", double: "Double time" },
@@ -324,7 +325,7 @@ const ru: Labels = {
   random: "Случайно",
   previousVariant: "Предыдущий вариант",
   nextVariant: "Следующий вариант",
-  variants: "Вариантов",
+  wholePattern: "Случайно, на весь паттерн",
   density: "Плотность",
   feel: "Время",
   feels: { basic: "Базовый", half: "Халф-тайм", double: "Дабл-тайм" },

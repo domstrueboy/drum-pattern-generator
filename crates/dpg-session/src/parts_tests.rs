@@ -86,31 +86,73 @@ fn ghost_notes_move_only_the_ghost_notes() {
     assert_eq!(others(&before), others(&after));
 }
 
-#[test]
-fn ghost_random_steps_through_its_set_and_back() {
-    let (mut parts, _) = parts();
-    parts.set_ghosts(2);
-    parts.set_ghost_random_count(3);
-    let first = ghosts(&parts.build());
-    let mut seen = vec![first.clone()];
-    for _ in 0..2 {
-        parts.ghost_random();
-        seen.push(ghosts(&parts.build()));
-    }
-    parts.ghost_random();
-    assert_eq!(parts.ghost_set.index(), 0);
-    assert_eq!(ghosts(&parts.build()), first);
-    assert!(seen[1..].iter().any(|g| *g != first));
+fn press(parts: &mut Parts, part: RandomPart, step: RandomStep, rng: &mut StdRng) {
+    parts.random(part, step, rng);
 }
 
 #[test]
-fn generate_keeps_the_random_count() {
+fn ghost_random_spreads_its_count_over_the_pattern() {
     let (mut parts, mut rng) = parts();
-    parts.set_ghost_random_count(9);
-    parts.ghost_random();
+    parts.set_bars(4);
+    parts.set_ghosts(1);
+    parts.set_ghost_random_count(6);
+    press(&mut parts, RandomPart::Ghosts, RandomStep::Fresh, &mut rng);
+    let notes = ghosts(&parts.build());
+    assert_eq!(notes.len(), 6, "{notes:?}");
+    let per_bar = |bar: u32| notes.iter().filter(|t| **t / 48 == bar).count();
+    assert!(
+        (0..4).all(|bar| (1..=2).contains(&per_bar(bar))),
+        "{notes:?}"
+    );
+}
+
+#[test]
+fn ghost_generate_turns_random_off_and_keeps_its_variants() {
+    let (mut parts, mut rng) = parts();
+    parts.set_ghosts(2);
+    press(&mut parts, RandomPart::Ghosts, RandomStep::Fresh, &mut rng);
     parts.generate_ghosts(&mut rng);
-    assert_eq!(parts.ghost_set.count(), 9);
-    assert_eq!(parts.ghost_set.index(), 0);
+    assert!(!parts.ghost_random.on());
+    assert_eq!(parts.ghosts.level(), 2);
+    assert_eq!(ghosts(&parts.build()).len(), 2);
+    press(&mut parts, RandomPart::Ghosts, RandomStep::Back, &mut rng);
+    assert!(parts.ghost_random.on(), "back plays the one heard");
+    assert_eq!(parts.ghost_random.len(), 1);
+}
+
+#[test]
+fn ghost_random_plays_at_the_level_reached() {
+    let (mut parts, mut rng) = parts();
+    parts.set_bars(2);
+    parts.set_ghosts(1);
+    parts.set_ghost_random_count(16);
+    press(&mut parts, RandomPart::Ghosts, RandomStep::Fresh, &mut rng);
+    let level_one = ghosts(&parts.build());
+    assert!(
+        level_one.iter().all(|t| t % 6 == 3),
+        "16th off-beats only: {level_one:?}"
+    );
+}
+
+#[test]
+fn accent_random_places_each_bar_its_own() {
+    let (mut parts, mut rng) = parts();
+    parts.set_bars(4);
+    parts.set_base_kicks(0);
+    parts.set_accents(1);
+    let accents = |p: &Parts| ticks(&p.build(), Instrument::Snare, Some(HitKind::Accent));
+    let generated = accents(&parts);
+    let first = generated[0] % 48;
+    assert!(generated.iter().all(|t| t % 48 == first), "{generated:?}");
+    let varied = (0..8).any(|_| {
+        press(&mut parts, RandomPart::Accents, RandomStep::Fresh, &mut rng);
+        let a = accents(&parts);
+        a.iter().any(|t| t % 48 != a[0] % 48)
+    });
+    assert!(varied);
+    parts.set_accents(2);
+    assert!(parts.accent_random.on(), "a count keeps Random");
+    assert_eq!(accents(&parts).len(), 8);
 }
 
 #[test]
@@ -118,20 +160,20 @@ fn hi_hat_random_plays_a_fresh_variant_and_steps_back_and_forward() {
     let (mut parts, mut rng) = parts();
     let hats = |p: &Parts| ticks(&p.build(), Instrument::HiHat, None);
     parts.set_pulse(NoteValue::Sixteenth);
-    parts.hi_hat_random(&mut rng);
-    assert!(parts.hi_hat_random);
+    press(&mut parts, RandomPart::HiHat, RandomStep::Fresh, &mut rng);
+    assert!(parts.hi_hat_random.on());
     let first = hats(&parts);
-    parts.hi_hat_random(&mut rng);
+    press(&mut parts, RandomPart::HiHat, RandomStep::Fresh, &mut rng);
     let second = hats(&parts);
     assert_ne!(first, second);
-    let at = |p: &Parts| (p.hi_hat_history.len(), p.hi_hat_history.index());
+    let at = |p: &Parts| (p.hi_hat_random.len(), p.hi_hat_random.index());
     assert_eq!(at(&parts), (2, 1));
-    parts.hi_hat_random_back();
+    press(&mut parts, RandomPart::HiHat, RandomStep::Back, &mut rng);
     assert_eq!(hats(&parts), first);
-    parts.hi_hat_random_back();
+    press(&mut parts, RandomPart::HiHat, RandomStep::Back, &mut rng);
     assert_eq!(at(&parts), (2, 0), "the oldest is as far back as it goes");
-    parts.hi_hat_random_forward();
-    parts.hi_hat_random_forward();
+    press(&mut parts, RandomPart::HiHat, RandomStep::Forward, &mut rng);
+    press(&mut parts, RandomPart::HiHat, RandomStep::Forward, &mut rng);
     assert_eq!(hats(&parts), second, "the newest is as far on");
 }
 
@@ -140,41 +182,43 @@ fn random_remembers_the_latest_variants() {
     let (mut parts, mut rng) = parts();
     let seeds: Vec<u64> = (0..HISTORY + 8)
         .map(|_| {
-            parts.hi_hat_random(&mut rng);
-            parts.hi_hat_history.seeds[parts.hi_hat_history.index()]
+            press(&mut parts, RandomPart::HiHat, RandomStep::Fresh, &mut rng);
+            parts.hi_hat_random.seeds[parts.hi_hat_random.index()]
         })
         .collect();
-    assert_eq!(parts.hi_hat_history.seeds, seeds[8..]);
-    assert_eq!(parts.hi_hat_history.index(), HISTORY - 1);
+    assert_eq!(parts.hi_hat_random.seeds, seeds[8..]);
+    assert_eq!(parts.hi_hat_random.index(), HISTORY - 1);
 }
 
 #[test]
 fn back_after_a_pulse_plays_random_again() {
     let (mut parts, mut rng) = parts();
-    parts.hi_hat_random(&mut rng);
-    parts.hi_hat_random(&mut rng);
+    press(&mut parts, RandomPart::HiHat, RandomStep::Fresh, &mut rng);
+    press(&mut parts, RandomPart::HiHat, RandomStep::Fresh, &mut rng);
     parts.set_pulse(NoteValue::Eighth);
-    parts.hi_hat_random_back();
-    assert!(parts.hi_hat_random);
-    assert_eq!(parts.hi_hat_history.index(), 0);
+    press(&mut parts, RandomPart::HiHat, RandomStep::Back, &mut rng);
+    assert!(parts.hi_hat_random.on());
+    assert_eq!(parts.hi_hat_random.index(), 0);
 }
 
 #[test]
 fn back_and_forward_do_nothing_before_random() {
-    let (mut parts, _) = parts();
+    let (mut parts, mut rng) = parts();
     let before = parts.build();
-    parts.hi_hat_random_back();
-    parts.hi_hat_random_forward();
-    assert!(!parts.hi_hat_random);
+    for part in [RandomPart::HiHat, RandomPart::Accents, RandomPart::Ghosts] {
+        press(&mut parts, part, RandomStep::Back, &mut rng);
+        press(&mut parts, part, RandomStep::Forward, &mut rng);
+    }
+    assert!(!parts.hi_hat_random.on());
     assert_eq!(parts.build(), before);
 }
 
 #[test]
 fn choosing_a_pulse_turns_random_off() {
     let (mut parts, mut rng) = parts();
-    parts.hi_hat_random(&mut rng);
+    press(&mut parts, RandomPart::HiHat, RandomStep::Fresh, &mut rng);
     parts.set_pulse(NoteValue::Sixteenth);
-    assert!(!parts.hi_hat_random);
+    assert!(!parts.hi_hat_random.on());
     assert_eq!(ticks(&parts.build(), Instrument::HiHat, None).len(), 16);
 }
 
@@ -184,24 +228,26 @@ fn a_dotted_pulse_starts_on_the_one_and_random_keeps_to_it() {
     parts.set_pulse(NoteValue::DottedEighth);
     let hats = |parts: &Parts| ticks(&parts.build(), Instrument::HiHat, None);
     assert_eq!(hats(&parts), [0, 9, 18, 27, 36, 45]);
-    parts.hi_hat_random(&mut rng);
+    press(&mut parts, RandomPart::HiHat, RandomStep::Fresh, &mut rng);
     parts.set_density(0);
     assert_eq!(hats(&parts), [0, 36], "only the beats it lands on");
 }
 
 #[test]
-fn choosing_accents_again_places_them_afresh() {
+fn accents_move_on_generate_not_on_a_count() {
     let (mut parts, mut rng) = parts();
     parts.set_base_kicks(0);
     let accents = |parts: &Parts| ticks(&parts.build(), Instrument::Snare, Some(HitKind::Accent));
-    parts.set_accents(2, &mut rng);
+    parts.set_accents(2);
     let first = accents(&parts);
     assert_eq!(first.len(), 2);
-    let differs = (0..8).any(|_| {
-        parts.set_accents(2, &mut rng);
+    parts.set_accents(2);
+    assert_eq!(accents(&parts), first);
+    let moved = (0..8).any(|_| {
+        parts.generate_accents(&mut rng);
         accents(&parts) != first
     });
-    assert!(differs);
+    assert!(moved);
 }
 
 #[test]
@@ -233,13 +279,15 @@ fn extra_kicks_climb_their_own_ladder() {
 
 #[test]
 fn counts_are_capped() {
-    let (mut parts, mut rng) = parts();
-    parts.set_accents(200, &mut rng);
+    let (mut parts, _) = parts();
+    parts.set_accents(200);
     parts.set_ghosts(200);
     parts.set_density(200);
     parts.set_ghost_random_count(200);
     assert_eq!(parts.accents, MAX_COUNT);
     assert_eq!(parts.ghosts.count(), MAX_COUNT);
     assert_eq!(parts.density, 100);
-    assert_eq!(parts.ghost_set.count(), Variants::MAX);
+    assert_eq!(parts.ghost_random_count, MAX_COUNT);
+    parts.set_ghost_random_count(0);
+    assert_eq!(parts.ghost_random_count, 1);
 }

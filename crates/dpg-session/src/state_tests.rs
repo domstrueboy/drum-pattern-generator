@@ -129,7 +129,7 @@ fn a_state_from_the_0_2_0_draft_comes_back() {
     after.restore(&file);
     let (a, b) = (before.snapshot(), after.snapshot());
     assert_eq!(b.hits, a.hits);
-    assert_eq!((b.hi_hat.random_heard, b.hi_hat.random_index), (4, 2));
+    assert_eq!((b.hi_hat.random.heard, b.hi_hat.random.index), (4, 2));
     assert_eq!(b.theme, a.theme);
 }
 

@@ -2,6 +2,7 @@ use dpg_engine::Engine;
 
 use super::*;
 use crate::command::Command;
+use crate::parts::{RandomPart, RandomStep};
 use crate::session::Session;
 use crate::test_util::as_version_1;
 
@@ -10,8 +11,9 @@ fn session(seed: u64) -> (Session, Engine) {
     (Session::new(remote, seed), engine)
 }
 
-/// A groove with something in every part: two bars of 16ths, accents,
-/// ghost notes two levels up, extra kicks, a tempo, Bar skip and a crash.
+/// A groove with something in every part: two bars of 16ths, Random
+/// accents, ghost notes two levels up then Random, extra kicks, a tempo,
+/// Bar skip and a crash.
 fn worked_groove() -> (Session, Engine) {
     let (mut s, engine) = session(1);
     for command in [
@@ -20,8 +22,17 @@ fn worked_groove() -> (Session, Engine) {
             value: PulseName::Sixteenth,
         },
         Command::Accents { count: 2 },
+        Command::Random {
+            part: RandomPart::Accents,
+            step: RandomStep::Fresh,
+        },
         Command::Ghosts { count: 3 },
         Command::GenerateGhosts,
+        Command::GhostRandomCount { count: 5 },
+        Command::Random {
+            part: RandomPart::Ghosts,
+            step: RandomStep::Fresh,
+        },
         Command::ExtraKicks { count: 1 },
         Command::Bpm { bpm: 93.0 },
         Command::BarSkip { play: 2, skip: 1 },
@@ -49,6 +60,34 @@ fn a_saved_groove_opens_as_it_was_in_another_session() {
         (93.0, 2, a.bar_skip, a.crash)
     );
     assert_eq!(b.snare.ghost_level, 2);
+    assert_eq!(b.snare.accent_random, a.snare.accent_random);
+    assert_eq!(b.snare.ghost_random, a.snare.ghost_random);
+    assert_eq!(b.snare.ghost_random_count, 5);
+}
+
+#[test]
+fn a_version_2_file_from_before_snare_random_opens_with_it_off() {
+    let (saved, _a) = worked_groove();
+    let mut json: Value = serde_json::from_str(&saved.groove().to_json()).unwrap();
+    let parts = json["parts"].as_object_mut().unwrap();
+    for field in [
+        "accentRandom",
+        "accentVariants",
+        "ghostSeed",
+        "ghostRandomCount",
+        "ghostRandom",
+        "ghostVariants",
+    ] {
+        parts.remove(field).unwrap();
+    }
+    parts.insert("ghostSet".into(), json!([7, 4, 1]));
+    let file = GrooveFile::from_json(&json.to_string()).unwrap();
+    let (mut other, _b) = session(5);
+    other.open_groove(&file).unwrap();
+    let s = other.snapshot();
+    assert_eq!(s.hits, saved.snapshot().hits);
+    assert!(!s.snare.accent_random.on && !s.snare.ghost_random.on);
+    assert_eq!(s.snare.ghost_random_count, crate::parts::GHOST_RANDOM_COUNT);
 }
 
 #[test]
@@ -82,7 +121,7 @@ fn a_version_1_file_opens_with_its_first_lap_and_its_variants_heard() {
     other.open_groove(&file).unwrap();
     assert_eq!(other.snapshot().hits, saved.snapshot().hits);
     let hi_hat = other.snapshot().hi_hat;
-    assert_eq!((hi_hat.random_heard, hi_hat.random_index), (4, 2));
+    assert_eq!((hi_hat.random.heard, hi_hat.random.index), (4, 2));
 }
 
 #[test]
@@ -120,6 +159,21 @@ fn a_bad_file_is_refused_and_changes_nothing() {
     assert_eq!(
         other.open_groove(&lost),
         Err(GrooveError::Invalid("hi-hat variants"))
+    );
+
+    let mut unheard = saved.groove();
+    unheard.parts.accent_variants = HistoryFile::default();
+    assert_eq!(
+        other.open_groove(&unheard),
+        Err(GrooveError::Invalid("accent variants")),
+        "Random on with nothing heard"
+    );
+
+    let mut none = saved.groove();
+    none.parts.ghost_random_count = 0;
+    assert_eq!(
+        other.open_groove(&none),
+        Err(GrooveError::Invalid("ghost notes Random count"))
     );
 
     let mut hard = saved.groove();

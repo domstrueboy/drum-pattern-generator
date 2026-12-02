@@ -9,7 +9,7 @@ use crate::ghost_notes::ghost_notes;
 use crate::hi_hat::{HiHatAccents, hi_hat_accents, hi_hat_pulse, hi_hat_random};
 use crate::kick::{base_kicks, extra_kicks};
 use crate::pattern::{Pattern, PatternError};
-use crate::snare::{Feel, snare};
+use crate::snare::{Feel, snare, snare_accents};
 use crate::time::{NoteValue, TimeSignature};
 use crate::variants::mix;
 
@@ -34,9 +34,9 @@ pub struct Groove {
     pub hi_hat_accents: HiHatAccents,
     /// The snare's main hits.
     pub feel: Feel,
-    /// Snare accents a bar.
+    /// Snare accents a bar, the same in every bar.
     pub accents: u8,
-    /// Ghost notes a bar.
+    /// Ghost notes a bar, the same in every bar.
     pub ghosts: u8,
     /// The ghost notes' difficulty, 1 to [`crate::GHOST_LEVELS`].
     pub ghost_level: u8,
@@ -80,7 +80,8 @@ impl Groove {
         let mut pattern = Pattern::new(self.time, self.bars)?;
         let rng = |part: u64| StdRng::seed_from_u64(mix(self.seed, part));
 
-        snare(&mut pattern, self.feel, self.accents, &mut rng(0));
+        snare(&mut pattern, self.feel);
+        snare_accents(&mut pattern, self.accents, &mut rng(0));
         base_kicks(&mut pattern, self.base_kicks, &mut rng(1));
         extra_kicks(
             &mut pattern,

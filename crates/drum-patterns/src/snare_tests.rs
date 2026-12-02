@@ -6,10 +6,18 @@ use rand::rngs::StdRng;
 use super::*;
 use crate::time::TimeSignature;
 
+/// The feel and Random's accents, each bar its own.
 fn written(bars: u8, feel: Feel, accents: u8, seed: u64) -> Pattern {
     let mut p = Pattern::new(TimeSignature::FOUR_FOUR, bars).unwrap();
-    snare(&mut p, feel, accents, &mut StdRng::seed_from_u64(seed));
+    snare(&mut p, feel);
+    snare_accents_random(&mut p, accents, &mut StdRng::seed_from_u64(seed));
     p
+}
+
+/// The feel and Generate's accents, one bar's repeated.
+fn repeated(p: &mut Pattern, feel: Feel, accents: u8, seed: u64) {
+    snare(p, feel);
+    snare_accents(p, accents, &mut StdRng::seed_from_u64(seed));
 }
 
 fn ticks_of(p: &Pattern, kind: HitKind) -> Vec<u32> {
@@ -135,7 +143,8 @@ fn accents_avoid_the_kicks() {
     let kicks = [0, 24, 30, 48, 66];
     for seed in 0..50 {
         let mut p = with_kicks(&kicks);
-        snare(&mut p, Feel::Basic, 4, &mut StdRng::seed_from_u64(seed));
+        snare(&mut p, Feel::Basic);
+        snare_accents_random(&mut p, 4, &mut StdRng::seed_from_u64(seed));
         for tick in ticks_of(&p, HitKind::Accent) {
             assert!(
                 !kicks.contains(&tick),
@@ -149,7 +158,8 @@ fn accents_avoid_the_kicks() {
 fn kicks_on_every_free_8th_leave_no_room_for_accents() {
     // Basic leaves 1, 1и, 2и, 3, 3и, 4и free in bar 1.
     let mut p = with_kicks(&[0, 6, 18, 24, 30, 42]);
-    snare(&mut p, Feel::Basic, 4, &mut StdRng::seed_from_u64(1));
+    snare(&mut p, Feel::Basic);
+    snare_accents_random(&mut p, 4, &mut StdRng::seed_from_u64(1));
     assert!(ticks_of(&p, HitKind::Accent).iter().all(|&t| t >= 48));
     assert_eq!(
         ticks_of(&p, HitKind::Accent).len(),
@@ -166,7 +176,7 @@ fn rewrites_the_snare_only() {
     p.set(Hit::new(0, Instrument::Kick, HitKind::Normal))
         .unwrap();
 
-    snare(&mut p, Feel::HalfTime, 0, &mut StdRng::seed_from_u64(1));
+    snare(&mut p, Feel::HalfTime);
 
     assert_eq!(p.get(3, Instrument::Snare), None);
     assert!(p.get(0, Instrument::Kick).is_some());
@@ -175,4 +185,45 @@ fn rewrites_the_snare_only() {
 #[test]
 fn defaults_to_basic() {
     assert_eq!(Feel::default(), Feel::Basic);
+}
+
+#[test]
+fn generate_repeats_one_bar_of_accents_in_every_bar() {
+    for seed in 0..20 {
+        let mut p = Pattern::new(TimeSignature::FOUR_FOUR, 4).unwrap();
+        repeated(&mut p, Feel::Basic, 3, seed);
+        let accents = ticks_of(&p, HitKind::Accent);
+        let first: Vec<u32> = accents.iter().copied().filter(|t| *t < 48).collect();
+        assert_eq!(first.len(), 3, "seed {seed}");
+        let every_bar: Vec<u32> = (0..4)
+            .flat_map(|bar| first.iter().map(move |t| bar * 48 + t))
+            .collect();
+        assert_eq!(accents, every_bar, "seed {seed}");
+    }
+}
+
+#[test]
+fn generate_keeps_off_a_kick_in_any_bar() {
+    // Bar 2 has kicks on 1и, 2и and 3и, so of Basic's free 8ths only 3
+    // and 4и are free in both bars.
+    for seed in 0..20 {
+        let mut p = with_kicks(&[54, 66, 78]);
+        repeated(&mut p, Feel::Basic, 4, seed);
+        let first: Vec<u32> = ticks_of(&p, HitKind::Accent)
+            .into_iter()
+            .filter(|t| *t < 48)
+            .collect();
+        assert_eq!(first, [24, 42], "seed {seed}");
+    }
+}
+
+#[test]
+fn accents_again_replace_only_the_accents() {
+    let mut p = written(1, Feel::Basic, 2, 1);
+    p.set(Hit::new(3, Instrument::Snare, HitKind::Ghost))
+        .unwrap();
+    snare_accents(&mut p, 1, &mut StdRng::seed_from_u64(2));
+    assert_eq!(ticks_of(&p, HitKind::Accent).len(), 1);
+    assert_eq!(ticks_of(&p, HitKind::Normal), [12, 36]);
+    assert_eq!(ticks_of(&p, HitKind::Ghost), [3]);
 }

@@ -1,22 +1,45 @@
+use std::collections::HashSet;
+
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 
 use super::*;
 use crate::kick::base_kicks;
-use crate::snare::{Feel, snare};
+use crate::snare::{Feel, snare, snare_accents};
 use crate::time::TimeSignature;
 
 fn rng(seed: u64) -> StdRng {
     StdRng::seed_from_u64(seed)
 }
 
-/// Basic snare with 2 accents, 2 base kicks a bar, then ghost notes.
-fn groove(bars: u8, ghosts: u8, level: u8, seed: u64) -> Pattern {
+/// Basic snare with 2 accents, 2 base kicks a bar - each bar its own -
+/// then the snare's settings and kicks before ghost notes.
+fn before_ghosts(bars: u8, seed: u64) -> Pattern {
     let mut p = Pattern::new(TimeSignature::FOUR_FOUR, bars).unwrap();
-    snare(&mut p, Feel::Basic, 2, &mut rng(seed));
+    snare(&mut p, Feel::Basic);
+    snare_accents(&mut p, 2, &mut rng(seed));
     base_kicks(&mut p, 2, &mut rng(seed + 1000));
+    p
+}
+
+/// [`before_ghosts`], then Generate's ghost notes.
+fn groove(bars: u8, ghosts: u8, level: u8, seed: u64) -> Pattern {
+    let mut p = before_ghosts(bars, seed);
     ghost_notes(&mut p, ghosts, level, &mut rng(seed + 2000));
     p
+}
+
+/// [`before_ghosts`], then Random's ghost notes.
+fn random(bars: u8, ghosts: u8, level: u8, seed: u64) -> Pattern {
+    let mut p = before_ghosts(bars, seed);
+    ghost_notes_random(&mut p, ghosts, level, &mut rng(seed + 2000));
+    p
+}
+
+fn per_bar(p: &Pattern) -> Vec<usize> {
+    (0..p.bars() as u32)
+        .map(|bar| ghosts(p).iter().filter(|&&t| t / 48 == bar).count())
+        .collect()
 }
 
 fn snare_of(p: &Pattern, kind: HitKind) -> Vec<u32> {
@@ -165,4 +188,68 @@ fn the_loop_point_counts_as_next_to() {
     assert!(near(&p, 45, &[0]));
     assert!(near(&p, 3, &[0]));
     assert!(!near(&p, 42, &[0]));
+}
+
+#[test]
+fn generate_repeats_one_bar_of_ghosts_in_every_bar() {
+    for level in 1..=GHOST_LEVELS {
+        for seed in 0..20 {
+            let p = groove(4, 3, level, seed);
+            let all = ghosts(&p);
+            let first: Vec<u32> = all.iter().copied().filter(|t| *t < 48).collect();
+            let every_bar: Vec<u32> = (0..4)
+                .flat_map(|bar| first.iter().map(move |t| bar * 48 + t))
+                .collect();
+            assert_eq!(all, every_bar, "level {level}, seed {seed}");
+        }
+    }
+}
+
+#[test]
+fn generate_keeps_off_a_kick_in_any_bar() {
+    // Level 3 may use the 8ths, but not one a kick takes in some bar.
+    for seed in 0..20 {
+        let p = groove(4, 6, 3, seed);
+        let kicks = kicks(&p);
+        for tick in ghosts(&p) {
+            for bar in 0..4 {
+                let same = bar * 48 + tick % 48;
+                assert!(!kicks.contains(&same), "seed {seed}: {same} is a kick");
+            }
+        }
+    }
+}
+
+#[test]
+fn random_spreads_its_count_evenly_over_the_bars() {
+    for seed in 0..20 {
+        let mut counts = per_bar(&random(4, 6, 2, seed));
+        counts.sort_unstable();
+        assert_eq!(counts, [1, 1, 2, 2], "seed {seed}");
+    }
+    assert_eq!(per_bar(&random(2, 4, 1, 1)), [2, 2]);
+    assert_eq!(per_bar(&random(1, 3, 1, 1)), [3]);
+}
+
+#[test]
+fn random_puts_the_extra_ghosts_in_different_bars() {
+    let firsts: HashSet<Vec<usize>> = (0..20)
+        .map(|seed| per_bar(&random(4, 5, 2, seed)))
+        .collect();
+    assert!(firsts.len() > 1, "the bar with one more varies");
+}
+
+#[test]
+fn random_keeps_the_level_s_rules() {
+    for seed in 0..20 {
+        let p = random(2, 6, 1, seed);
+        let accents = snare_of(&p, HitKind::Accent);
+        for tick in ghosts(&p) {
+            assert!(weak(tick), "seed {seed}: {tick} isn't a weak 16th");
+            assert!(
+                !near(&p, tick, &accents),
+                "seed {seed}: {tick} is by an accent"
+            );
+        }
+    }
 }

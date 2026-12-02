@@ -1,11 +1,14 @@
 <script setup lang="ts">
-// Snare: the time feel, accents a bar, ghost notes with Generate (harder
-// each press) and Random.
+// Snare: the time feel; extra accents, Generate repeating one bar's and
+// Random giving each bar its own; ghost notes, Generate repeating one
+// bar's a level harder each press, and in a frame Random's count spread
+// over the whole pattern, at the level reached.
 import { useLabels } from "../labels";
 import type { Feel, SessionState } from "../session";
 import { useSession } from "../useSession";
 import CountStepper from "./CountStepper.vue";
 import MenuPanel from "./MenuPanel.vue";
+import RandomStepper from "./RandomStepper.vue";
 
 defineProps<{ s: SessionState }>();
 const { send } = useSession();
@@ -41,6 +44,16 @@ const accents = [0, 1, 2, 3, 4];
           {{ n === 0 ? t.none : n }}
         </button>
       </div>
+      <div class="options">
+        <button :disabled="s.snare.accents === 0" @click="send({ type: 'generateAccents' })">
+          {{ t.generate }}
+        </button>
+        <RandomStepper
+          part="accents"
+          :random="s.snare.accentRandom"
+          :disabled="s.snare.accents === 0"
+        />
+      </div>
     </div>
     <div class="field">
       <span class="caption">{{ t.ghosts }}</span>
@@ -55,25 +68,24 @@ const accents = [0, 1, 2, 3, 4];
         <button :disabled="s.snare.ghosts === 0" @click="send({ type: 'generateGhosts' })">
           {{ t.generate }}
         </button>
-        <span v-if="s.snare.ghosts > 0" class="level">
+        <span class="level">
           {{ t.difficulty }} {{ s.snare.ghostLevel }}/{{ s.limits.ghostLevels }}
         </span>
       </div>
-      <div class="options">
-        <button
-          class="wide"
-          :disabled="s.snare.ghosts === 0"
-          @click="send({ type: 'ghostRandom' })"
-        >
-          {{ t.random }} {{ s.snare.ghostRandomIndex + 1 }}/{{ s.snare.ghostRandomCount }}
-        </button>
-        <CountStepper
-          :value="s.snare.ghostRandomCount"
-          :min="1"
-          :max="s.limits.variants"
-          :label="t.variants"
-          @change="(count) => send({ type: 'ghostRandomCount', count })"
-        />
+    </div>
+    <div class="frame">
+      <div class="field">
+        <span class="caption">{{ t.wholePattern }}</span>
+        <div class="options">
+          <CountStepper
+            :value="s.snare.ghostRandomCount"
+            :min="1"
+            :max="s.limits.count"
+            :label="t.wholePattern"
+            @change="(count) => send({ type: 'ghostRandomCount', count })"
+          />
+          <RandomStepper part="ghosts" :random="s.snare.ghostRandom" />
+        </div>
       </div>
     </div>
   </MenuPanel>

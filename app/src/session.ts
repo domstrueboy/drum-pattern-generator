@@ -52,16 +52,14 @@ export type Command =
   | { type: "barSkipOff" }
   | { type: "crash"; rule: Crash }
   | { type: "pulse"; value: Pulse }
-  | { type: "hiHatRandom" }
-  | { type: "hiHatRandomBack" }
-  | { type: "hiHatRandomForward" }
+  | { type: "random"; part: RandomPart; step: RandomStep }
   | { type: "density"; percent: number }
   | { type: "hiHatAccents"; accents: HiHatAccents }
   | { type: "feel"; feel: Feel }
   | { type: "accents"; count: number }
+  | { type: "generateAccents" }
   | { type: "ghosts"; count: number }
   | { type: "generateGhosts" }
-  | { type: "ghostRandom" }
   | { type: "ghostRandomCount"; count: number }
   | { type: "baseKicks"; count: number }
   | { type: "generateBaseKicks" }
@@ -190,10 +188,7 @@ export interface SessionState {
   crash: Crash;
   hiHat: {
     pulse: Pulse;
-    random: boolean;
-    /** Random's variants heard, the most it remembers. */
-    randomHeard: number;
-    randomIndex: number;
+    random: RandomView;
     density: number;
     accents: HiHatAccents;
   };
@@ -202,8 +197,10 @@ export interface SessionState {
     accents: number;
     ghosts: number;
     ghostLevel: number;
+    accentRandom: RandomView;
+    /** Ghost notes Random spreads over the whole pattern. */
     ghostRandomCount: number;
-    ghostRandomIndex: number;
+    ghostRandom: RandomView;
   };
   kick: { base: number; extra: number; extraLevel: number };
   mixer: {
@@ -220,7 +217,19 @@ export interface SessionState {
   /** The pattern's hits, in tick order. */
   hits: Hit[];
   notation: Notation;
-  limits: { count: number; variants: number; ghostLevels: number; extraKickLevels: number };
+  limits: { count: number; ghostLevels: number; extraKickLevels: number };
+}
+
+/** The parts with a Random, and its buttons. */
+export type RandomPart = "hiHat" | "accents" | "ghosts";
+export type RandomStep = "fresh" | "back" | "forward";
+
+/** A part's Random: on rather than the part's other rule, the variants
+ *  heard (the most it remembers) and the one playing, from 0. */
+export interface RandomView {
+  on: boolean;
+  heard: number;
+  index: number;
 }
 
 export type Snapshot = OutputState & Partial<SessionState>;

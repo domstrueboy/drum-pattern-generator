@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::names::{CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PulseName};
-use crate::parts::{HISTORY, History, Ladder, MAX_COUNT, Parts, Set};
+use crate::parts::{HISTORY, Ladder, MAX_COUNT, Parts, Random};
 
 #[cfg(test)]
 #[path = "groove_tests.rs"]
@@ -84,12 +84,32 @@ pub struct PartsFile {
     pub extra_kick_seed: u64,
     /// Ghost notes: count and level.
     pub ghosts: (u8, u8),
-    /// The ghost notes Random's seed, variants and the one playing.
-    pub ghost_set: (u64, u8, u8),
+    /// Whether the accents are Random's rather than Generate's.
+    #[serde(default)]
+    pub accent_random: bool,
+    /// The accents Random's variants heard and the one playing.
+    #[serde(default)]
+    pub accent_variants: HistoryFile,
+    /// Where Generate's ghost notes fall.
+    #[serde(default)]
+    pub ghost_seed: u64,
+    /// Ghost notes Random spreads over the whole pattern.
+    #[serde(default = "ghost_random_count")]
+    pub ghost_random_count: u8,
+    /// Whether the ghost notes are Random's rather than Generate's.
+    #[serde(default)]
+    pub ghost_random: bool,
+    /// The ghost notes Random's variants heard and the one playing.
+    #[serde(default)]
+    pub ghost_variants: HistoryFile,
+}
+
+fn ghost_random_count() -> u8 {
+    crate::parts::GHOST_RANDOM_COUNT
 }
 
 /// Random's variants heard, oldest first, and the one playing.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct HistoryFile {
     /// Each variant's seed.
     pub seeds: Vec<u64>,
@@ -248,19 +268,19 @@ pub(crate) fn pack(
 
 impl PartsFile {
     fn pack(p: &Parts) -> Self {
-        let set = |s: &Set| (s.seed, s.count, s.index);
+        let history = |r: &Random| HistoryFile {
+            seeds: r.seeds.clone(),
+            index: r.index,
+        };
         let ladder = |l: &Ladder| (l.count, l.level);
         Self {
             time: (p.time.beats(), p.time.unit()),
             bars: p.bars,
             pulse: p.pulse.into(),
-            hi_hat_random: p.hi_hat_random,
+            hi_hat_random: p.hi_hat_random.on,
             density: p.density,
             hi_hat_accents: p.hi_hat_accents.into(),
-            hi_hat_variants: HistoryFile {
-                seeds: p.hi_hat_history.seeds.clone(),
-                index: p.hi_hat_history.index,
-            },
+            hi_hat_variants: history(&p.hi_hat_random),
             feel: p.feel.into(),
             accents: p.accents,
             snare_seed: p.snare_seed,
@@ -269,18 +289,29 @@ impl PartsFile {
             extra_kicks: ladder(&p.extra_kicks),
             extra_kick_seed: p.extra_kick_seed,
             ghosts: ladder(&p.ghosts),
-            ghost_set: set(&p.ghost_set),
+            accent_random: p.accent_random.on,
+            accent_variants: history(&p.accent_random),
+            ghost_seed: p.ghost_seed,
+            ghost_random_count: p.ghost_random_count,
+            ghost_random: p.ghost_random.on,
+            ghost_variants: history(&p.ghost_random),
         }
     }
 
     fn unpack(&self) -> Result<Parts, GrooveError> {
         use GrooveError::Invalid;
-        let set = |(seed, count, index): (u64, u8, u8), what| {
-            let variants = Variants::new(seed, count);
-            if variants.count() != count || index >= count {
+        // Heard variants with one playing, or none heard and Random off.
+        let random = |on: bool, HistoryFile { seeds, index }: &HistoryFile, what| {
+            let heard = !seeds.is_empty() && *index < seeds.len();
+            let unheard = seeds.is_empty() && *index == 0 && !on;
+            if seeds.len() > HISTORY || !(heard || unheard) {
                 return Err(Invalid(what));
             }
-            Ok(Set { seed, count, index })
+            Ok(Random {
+                on,
+                seeds: seeds.clone(),
+                index: *index,
+            })
         };
         let ladder = |(count, level): (u8, u8), top, what| {
             if count > MAX_COUNT || !(1..=top).contains(&level) {
@@ -302,23 +333,16 @@ impl PartsFile {
         if self.density > 100 {
             return Err(Invalid("density"));
         }
-        let HistoryFile { seeds, index } = &self.hi_hat_variants;
-        let heard = !seeds.is_empty() && *index < seeds.len();
-        let unheard = seeds.is_empty() && *index == 0 && !self.hi_hat_random;
-        if seeds.len() > HISTORY || !(heard || unheard) {
-            return Err(Invalid("hi-hat variants"));
+        if !(1..=MAX_COUNT).contains(&self.ghost_random_count) {
+            return Err(Invalid("ghost notes Random count"));
         }
         Ok(Parts {
             time,
             bars: self.bars,
             pulse: self.pulse.into(),
-            hi_hat_random: self.hi_hat_random,
+            hi_hat_random: random(self.hi_hat_random, &self.hi_hat_variants, "hi-hat variants")?,
             density: self.density,
             hi_hat_accents: self.hi_hat_accents.into(),
-            hi_hat_history: History {
-                seeds: seeds.clone(),
-                index: *index,
-            },
             feel: self.feel.into(),
             accents: count(self.accents, "accents")?,
             snare_seed: self.snare_seed,
@@ -327,7 +351,10 @@ impl PartsFile {
             extra_kicks: ladder(self.extra_kicks, EXTRA_KICK_LEVELS, "extra kicks")?,
             extra_kick_seed: self.extra_kick_seed,
             ghosts: ladder(self.ghosts, GHOST_LEVELS, "ghost notes")?,
-            ghost_set: set(self.ghost_set, "ghost variants")?,
+            accent_random: random(self.accent_random, &self.accent_variants, "accent variants")?,
+            ghost_seed: self.ghost_seed,
+            ghost_random_count: self.ghost_random_count,
+            ghost_random: random(self.ghost_random, &self.ghost_variants, "ghost variants")?,
         })
     }
 }

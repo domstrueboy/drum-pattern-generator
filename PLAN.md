@@ -100,7 +100,7 @@ Ordered. One step at a time, each a commit.
 ### Next session - start here
 
 1. **Step 9's agreed items**, in the order under its table, one commit
-   each - 9.1 to 9.4 are done, 9.5 next; the plan for each is under the table.
+   each - 9.1 to 9.5 are done, 9.6 next; the plan for each is under the table.
    Meanwhile the user takes the spec's *Open questions* (9k, 9l, 9n,
    9p) to the author.
 2. **Step 10: the code review** - the whole codebase, before it grows
@@ -538,16 +538,17 @@ the spec, both languages' labels and this file.
 | 9.2 | `dpg-session`: the lock (`Option<Rotation>`) in the session, a command, the snapshot and `state.json` (serde default) | `MainActivity.kt`: unlocked, the sensor turns the screen; `lock()` keeps the rotation it's in; `BarsRow`: a padlock in the corner | - |
 | 9.3 | `drum-patterns`: `hi_hat_pulse` / `hi_hat_random` lose `lap`, the pulse starts at tick 0 each loop; `hi_hat_laps`, `Groove::build_laps` go. Laps go everywhere: `dpg-engine` (engine, remote, rules), `dpg-session` (parts, session, playhead, snapshot, notation), `dpg-play` | `session.ts`, `NotationView`: one pattern | v1, written with one lap; reading v1 keeps `laps[0]` - exactly what 9f plays |
 | 9.4 | `dpg-session`: `Set` becomes `History { seeds, index }` (32 at most, the oldest dropped); `HiHatRandom` = a fresh variant, `HiHatRandomBack` / `Forward`, no count | `RandomStepper.vue` (◀ Random 3/7 ▶) in `HiHatMenu` | **v2**: `hits` for `laps`, `hiHatRandom: {seeds, index}` for `hiHatSet`. Reads v1: its N variants become the history, at their exact seeds, the one playing stays. `StateFile` reads its groove the same way |
-| 9.5 | `drum-patterns`: `snare` = main hits; `snare_accents` (one bar, repeated) and `snare_accents_random` (per bar, today's); `ghost_notes` repeats one bar on 16ths free in every bar (base kicks differ by bar); `ghost_notes_random`: a count for the phrase, spread evenly, at the ladder's level; `Variants` goes. `Groove` (the looper's) takes the Generate rules. `dpg-session`: modes, histories, commands | `SnareMenu`: accents with Generate and Random; ghosts' Random with its own count | v2, fields added |
+| 9.5 | `drum-patterns`: `snare` = main hits; `snare_accents` (one bar, repeated) and `snare_accents_random` (per bar, today's); `ghost_notes` repeats one bar on 16ths free in every bar (base kicks differ by bar); `ghost_notes_random`: a count for the phrase, spread evenly, at the ladder's level; `Variants` stays, only to read v1. `Groove` (the looper's) takes the Generate rules. `dpg-session`: modes, histories, commands | `SnareMenu`: accents with Generate and Random; ghosts' Random with its own count | v2, fields added |
 | 9.6 | `drum-patterns`: `kick_random`, a count for the phrase on free 8ths and 16ths, never on a snare; replaces base and extra kicks while on, Generate turns it off | `KickMenu`: Random with a count | v2, fields added |
 
 Within v2 a field is only added (with a default) or dropped (ignored
 on reading), never changed in meaning: grooves the phone saves between
 9.4 and 9.6 keep opening, without a v3.
 
-Recommended, for the user to confirm: ghost Random at the level Generate
-reached (9.5); kick Random keeps each bar's 1, as base kicks do (9.6 -
-or ask the author, who said "anywhere").
+Taken, the user not objecting: ghost Random at the level Generate
+reached (9.5). Recommended, for the user to confirm: kick Random keeps
+each bar's 1, as base kicks do (9.6 - or ask the author, who said
+"anywhere").
 
 Done: 9.1 (Stacked / Scrolled at the Bars row's right edge; BPM -5 / -
 / + / +5, each repeating while held - `useHold.ts`, input only; a frame
@@ -568,7 +569,13 @@ a fresh variant a press, back and forward, the last 32; one
 `hiHatVariants` - and v1 upgraded on reading, as JSON, before it's
 parsed: the first lap, the set's variants at their exact seeds
 (`Variants::seed`); `state.json` goes the same way. Every Random
-working alike stands, the user not objecting, 2026-12-02).
+working alike stands, the user not objecting, 2026-12-02), 9.5 (snare
+accents and ghost notes: Generate repeats one bar's, on places free in
+every bar; Random - one `Random` in `parts.rs` for every part, one
+`random` command with a part and a step - gives each bar its own
+accents, or a count of ghost notes spread over the whole pattern, its
+own count apart from Generate's. The file stays v2, six fields added;
+a v2 file from before opens with them off).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of

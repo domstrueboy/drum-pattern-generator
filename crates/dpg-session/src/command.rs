@@ -7,6 +7,7 @@ use crate::kits::Layer;
 use crate::names::{
     CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName, SubdivisionName,
 };
+use crate::parts::{RandomPart, RandomStep};
 use crate::session::{Language, Rotation, Theme, View};
 
 #[cfg(test)]
@@ -133,12 +134,13 @@ pub enum Command {
         /// `4`, `8`, `16`, `4t`, `8t`, `16t`, `4.` or `8.`.
         value: PulseName,
     },
-    /// The hi-hat's Random: a fresh variant.
-    HiHatRandom,
-    /// The hi-hat's Random: back to the variant heard before.
-    HiHatRandomBack,
-    /// The hi-hat's Random: on to the variant heard after.
-    HiHatRandomForward,
+    /// A press of a part's Random buttons.
+    Random {
+        /// Whose Random.
+        part: RandomPart,
+        /// A fresh variant, or back or on through those heard.
+        step: RandomStep,
+    },
     /// The hi-hat's Density.
     Density {
         /// Off-beat hits kept, in percent.
@@ -159,6 +161,8 @@ pub enum Command {
         /// Accents a bar.
         count: u8,
     },
+    /// Accents' Generate: one bar's, repeated in every bar.
+    GenerateAccents,
     /// Ghost notes a bar.
     Ghosts {
         /// Ghost notes a bar.
@@ -166,11 +170,9 @@ pub enum Command {
     },
     /// Ghost notes' Generate.
     GenerateGhosts,
-    /// Ghost notes' Random.
-    GhostRandom,
-    /// How many variants the ghost notes' Random holds.
+    /// How many ghost notes Random spreads over the whole pattern.
     GhostRandomCount {
-        /// 1 to 24.
+        /// 1 to 16.
         count: u8,
     },
     /// Base kicks a bar.

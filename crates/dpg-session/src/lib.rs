@@ -27,11 +27,13 @@ pub use names::{
     PulseName, SubdivisionName,
 };
 pub use notation::{CountView, Event, Group, Notation, NoteHit, Tuplet, notation};
-pub use parts::{HISTORY, History, Ladder, MAX_COUNT, Parts, RANDOM_COUNT, Set};
+pub use parts::{
+    GHOST_RANDOM_COUNT, HISTORY, Ladder, MAX_COUNT, Parts, Random, RandomPart, RandomStep,
+};
 pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, blink, lights};
 pub use session::{Language, Rotation, Session, Theme, View};
 pub use snapshot::{
     BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, HitView, KickView, KitError,
-    KitView, LIMITS, Limits, MixerView, SamplesView, Snapshot, SnareView,
+    KitView, LIMITS, Limits, MixerView, RandomView, SamplesView, Snapshot, SnareView,
 };
 pub use state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};

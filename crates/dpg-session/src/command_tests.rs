@@ -45,8 +45,11 @@ fn commands_read_from_the_ui_json() {
         Command::Theme { theme: Theme::Rose }
     );
     assert_eq!(
-        parse(r#"{"type":"hiHatRandomBack"}"#),
-        Command::HiHatRandomBack
+        parse(r#"{"type":"random","part":"ghosts","step":"back"}"#),
+        Command::Random {
+            part: RandomPart::Ghosts,
+            step: RandomStep::Back
+        }
     );
     assert_eq!(
         parse(r#"{"type":"view","view":"scrolled"}"#),

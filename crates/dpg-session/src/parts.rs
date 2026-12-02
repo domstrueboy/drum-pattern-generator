@@ -4,11 +4,12 @@
 
 use drum_patterns::{
     EXTRA_KICK_LEVELS, Feel, GHOST_LEVELS, HI_HAT_DENSITY, HiHatAccents, MAX_BARS, NoteValue,
-    Pattern, TimeSignature, Variants, base_kicks, extra_kicks, ghost_notes, hi_hat_accents,
-    hi_hat_pulse, hi_hat_random, snare,
+    Pattern, TimeSignature, base_kicks, extra_kicks, ghost_notes, ghost_notes_random,
+    hi_hat_accents, hi_hat_pulse, hi_hat_random, snare, snare_accents, snare_accents_random,
 };
 use rand::rngs::StdRng;
 use rand::{Rng, RngExt, SeedableRng};
+use serde::Deserialize;
 
 #[cfg(test)]
 #[path = "parts_tests.rs"]
@@ -17,73 +18,35 @@ mod tests;
 /// The most of any counted hit a bar: one on every 16th.
 pub const MAX_COUNT: u8 = 16;
 
-/// How many variants Random holds until the user picks another count.
-pub const RANDOM_COUNT: u8 = 4;
-
-/// Random's set: a seed, how many variants, and the one playing.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Set {
-    pub(crate) seed: u64,
-    pub(crate) count: u8,
-    pub(crate) index: u8,
-}
-
-impl Set {
-    fn new(seed: u64) -> Self {
-        Self {
-            seed,
-            count: RANDOM_COUNT,
-            index: 0,
-        }
-    }
-
-    /// How many variants the set holds.
-    pub fn count(&self) -> u8 {
-        self.count
-    }
-
-    /// The variant playing, from 0.
-    pub fn index(&self) -> u8 {
-        self.index
-    }
-
-    fn variants(&self) -> Variants {
-        Variants::new(self.seed, self.count)
-    }
-
-    fn step(&mut self) {
-        self.index = self.variants().next(self.index);
-    }
-
-    fn set_count(&mut self, count: u8) {
-        self.count = Variants::new(self.seed, count).count();
-        self.index = 0;
-    }
-
-    fn rng(&self) -> StdRng {
-        self.variants().rng(self.index)
-    }
-}
+/// Ghost notes Random places over the whole pattern until the user picks
+/// another count.
+pub const GHOST_RANDOM_COUNT: u8 = 4;
 
 /// The most variants Random remembers to step back through.
 pub const HISTORY: usize = 32;
 
-/// Random's variants heard, oldest first, each kept by its seed, and the
-/// one playing: Random adds a fresh one, back and forward step through
-/// them. Empty until Random is first pressed.
+/// A part's Random: whether it plays, the variants heard - oldest first,
+/// each kept by its seed - and the one playing. A press adds a fresh one;
+/// back and forward step through them.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct History {
+pub struct Random {
+    pub(crate) on: bool,
     pub(crate) seeds: Vec<u64>,
     pub(crate) index: usize,
 }
 
-impl History {
+impl Random {
+    /// Whether Random plays rather than the part's other rule.
+    pub fn on(&self) -> bool {
+        self.on
+    }
+
     /// How many variants it holds.
     pub fn len(&self) -> usize {
         self.seeds.len()
     }
 
-    /// Whether Random was never pressed.
+    /// Whether it was never pressed.
     pub fn is_empty(&self) -> bool {
         self.seeds.is_empty()
     }
@@ -93,29 +56,52 @@ impl History {
         self.index
     }
 
-    /// A fresh variant, played now; past [`HISTORY`] the oldest goes.
-    fn fresh(&mut self, seed: u64) {
-        if self.seeds.len() == HISTORY {
-            self.seeds.remove(0);
+    /// Steps as the buttons ask: a fresh variant from `rng`, past
+    /// [`HISTORY`] the oldest going, or one back or on. It plays at once.
+    fn step(&mut self, step: RandomStep, rng: &mut impl Rng) {
+        match step {
+            RandomStep::Fresh => {
+                if self.seeds.len() == HISTORY {
+                    self.seeds.remove(0);
+                }
+                self.seeds.push(rng.random());
+                self.index = self.seeds.len() - 1;
+            }
+            RandomStep::Back => self.index = self.index.saturating_sub(1),
+            RandomStep::Forward => self.index = (self.index + 1).min(self.len().saturating_sub(1)),
         }
-        self.seeds.push(seed);
-        self.index = self.seeds.len() - 1;
+        self.on = !self.is_empty();
     }
 
-    fn back(&mut self) {
-        self.index = self.index.saturating_sub(1);
-    }
-
-    fn forward(&mut self) {
-        self.index = (self.index + 1).min(self.len().saturating_sub(1));
-    }
-
-    /// The playing variant's random source; `None` while empty.
+    /// The playing variant's random source; `None` while off.
     fn rng(&self) -> Option<StdRng> {
-        self.seeds
-            .get(self.index)
-            .map(|&s| StdRng::seed_from_u64(s))
+        let seed = self.seeds.get(self.index).filter(|_| self.on)?;
+        Some(StdRng::seed_from_u64(*seed))
     }
+}
+
+/// A part with a Random.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RandomPart {
+    /// Hi-hats on the pulse's grid.
+    HiHat,
+    /// Snare accents, each bar its own.
+    Accents,
+    /// Ghost notes, a count for the whole pattern.
+    Ghosts,
+}
+
+/// A press of Random's buttons.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum RandomStep {
+    /// Random itself: a fresh variant.
+    Fresh,
+    /// ◀: the variant heard before.
+    Back,
+    /// ▶: the variant heard after.
+    Forward,
 }
 
 /// Generate's ladder: a count a bar, and a level each press raises.
@@ -157,19 +143,21 @@ pub struct Parts {
     pub(crate) time: TimeSignature,
     pub(crate) bars: u8,
     pub(crate) pulse: NoteValue,
-    pub(crate) hi_hat_random: bool,
     pub(crate) density: u8,
     pub(crate) hi_hat_accents: HiHatAccents,
-    pub(crate) hi_hat_history: History,
+    pub(crate) hi_hat_random: Random,
     pub(crate) feel: Feel,
     pub(crate) accents: u8,
     pub(crate) snare_seed: u64,
+    pub(crate) accent_random: Random,
     pub(crate) base_kicks: u8,
     pub(crate) base_kick_seed: u64,
     pub(crate) extra_kicks: Ladder,
     pub(crate) extra_kick_seed: u64,
     pub(crate) ghosts: Ladder,
-    pub(crate) ghost_set: Set,
+    pub(crate) ghost_seed: u64,
+    pub(crate) ghost_random_count: u8,
+    pub(crate) ghost_random: Random,
 }
 
 impl Parts {
@@ -180,19 +168,21 @@ impl Parts {
             time: TimeSignature::FOUR_FOUR,
             bars: 1,
             pulse: NoteValue::Eighth,
-            hi_hat_random: false,
             density: HI_HAT_DENSITY,
             hi_hat_accents: HiHatAccents::Beats,
-            hi_hat_history: History::default(),
+            hi_hat_random: Random::default(),
             feel: Feel::Basic,
             accents: 0,
             snare_seed: rng.random(),
+            accent_random: Random::default(),
             base_kicks: 2,
             base_kick_seed: rng.random(),
             extra_kicks: Ladder::new(0),
             extra_kick_seed: rng.random(),
             ghosts: Ladder::new(0),
-            ghost_set: Set::new(rng.random()),
+            ghost_seed: rng.random(),
+            ghost_random_count: GHOST_RANDOM_COUNT,
+            ghost_random: Random::default(),
         }
     }
 
@@ -204,26 +194,17 @@ impl Parts {
     /// A pulse plays in full: choosing one turns Random off.
     pub fn set_pulse(&mut self, pulse: NoteValue) {
         self.pulse = pulse;
-        self.hi_hat_random = false;
+        self.hi_hat_random.on = false;
     }
 
-    /// The hi-hat's Random: a fresh variant, played at once - Random
-    /// turns on if it was off.
-    pub fn hi_hat_random(&mut self, rng: &mut impl Rng) {
-        self.hi_hat_history.fresh(rng.random());
-        self.hi_hat_random = true;
-    }
-
-    /// The variant heard before the one playing, Random on.
-    pub fn hi_hat_random_back(&mut self) {
-        self.hi_hat_history.back();
-        self.hi_hat_random = !self.hi_hat_history.is_empty();
-    }
-
-    /// The variant heard after the one playing, Random on.
-    pub fn hi_hat_random_forward(&mut self) {
-        self.hi_hat_history.forward();
-        self.hi_hat_random = !self.hi_hat_history.is_empty();
+    /// A press of a part's Random buttons.
+    pub fn random(&mut self, part: RandomPart, step: RandomStep, rng: &mut impl Rng) {
+        let random = match part {
+            RandomPart::HiHat => &mut self.hi_hat_random,
+            RandomPart::Accents => &mut self.accent_random,
+            RandomPart::Ghosts => &mut self.ghost_random,
+        };
+        random.step(step, rng);
     }
 
     /// The share of Random's off-beat hits kept, in percent.
@@ -236,35 +217,37 @@ impl Parts {
         self.feel = feel;
     }
 
-    /// Accents a bar, placed afresh even when the count is the same - so
-    /// choosing a count again is how to hear other accents.
-    pub fn set_accents(&mut self, count: u8, rng: &mut impl Rng) {
+    /// Accents a bar, where they were as far as the count allows - by
+    /// Generate's rule or Random's, whichever plays.
+    pub fn set_accents(&mut self, count: u8) {
         self.accents = count.min(MAX_COUNT);
-        self.snare_seed = rng.random();
     }
 
-    /// Ghost notes a bar, from the easiest level again.
+    /// Generate: one bar's accents placed afresh, repeated in every bar;
+    /// Random off.
+    pub fn generate_accents(&mut self, rng: &mut impl Rng) {
+        self.snare_seed = rng.random();
+        self.accent_random.on = false;
+    }
+
+    /// Ghost notes a bar, from the easiest level again; Random off.
     pub fn set_ghosts(&mut self, count: u8) {
         self.ghosts.set_count(count);
+        self.ghost_random.on = false;
     }
 
-    /// Generate: ghost notes a level harder, a new set of variants.
+    /// Generate: one bar's ghost notes a level harder, placed afresh and
+    /// repeated in every bar; Random off.
     pub fn generate_ghosts(&mut self, rng: &mut impl Rng) {
         self.ghosts.raise(GHOST_LEVELS);
-        self.ghost_set = Set {
-            count: self.ghost_set.count,
-            ..Set::new(rng.random())
-        };
+        self.ghost_seed = rng.random();
+        self.ghost_random.on = false;
     }
 
-    /// The ghost notes' Random: the next variant at the same level.
-    pub fn ghost_random(&mut self) {
-        self.ghost_set.step();
-    }
-
-    /// How many variants the ghost notes' Random holds; back to the first.
+    /// Ghost notes Random spreads over the whole pattern, 1 to
+    /// [`MAX_COUNT`].
     pub fn set_ghost_random_count(&mut self, count: u8) {
-        self.ghost_set.set_count(count);
+        self.ghost_random_count = count.clamp(1, MAX_COUNT);
     }
 
     /// Base kicks a bar, where they were as far as the count allows.
@@ -288,18 +271,18 @@ impl Parts {
         self.extra_kick_seed = rng.random();
     }
 
-    /// The pattern, built in the generator's order: snare, base kicks,
-    /// extra kicks, ghost notes, hi-hat, each fitting around those before
-    /// it.
+    /// The pattern, built in the generator's order: snare and its
+    /// accents, base kicks, extra kicks, ghost notes, hi-hat, each fitting
+    /// around those before it. Where a part's Random is on, its variant
+    /// plays instead of the part's other rule.
     pub fn build(&self) -> Pattern {
         let seeded = StdRng::seed_from_u64;
         let mut pattern = Pattern::new(self.time, self.bars).expect("bars are kept in range");
-        snare(
-            &mut pattern,
-            self.feel,
-            self.accents,
-            &mut seeded(self.snare_seed),
-        );
+        snare(&mut pattern, self.feel);
+        match self.accent_random.rng() {
+            Some(mut rng) => snare_accents_random(&mut pattern, self.accents, &mut rng),
+            None => snare_accents(&mut pattern, self.accents, &mut seeded(self.snare_seed)),
+        }
         base_kicks(
             &mut pattern,
             self.base_kicks,
@@ -311,18 +294,19 @@ impl Parts {
             self.extra_kicks.level,
             &mut seeded(self.extra_kick_seed),
         );
-        ghost_notes(
-            &mut pattern,
-            self.ghosts.count,
-            self.ghosts.level,
-            &mut self.ghost_set.rng(),
-        );
-
-        match self.hi_hat_history.rng() {
-            Some(mut rng) if self.hi_hat_random => {
-                hi_hat_random(&mut pattern, self.pulse, self.density, &mut rng);
+        let level = self.ghosts.level;
+        match self.ghost_random.rng() {
+            Some(mut rng) => {
+                ghost_notes_random(&mut pattern, self.ghost_random_count, level, &mut rng);
             }
-            _ => hi_hat_pulse(&mut pattern, self.pulse),
+            None => {
+                let count = self.ghosts.count;
+                ghost_notes(&mut pattern, count, level, &mut seeded(self.ghost_seed));
+            }
+        }
+        match self.hi_hat_random.rng() {
+            Some(mut rng) => hi_hat_random(&mut pattern, self.pulse, self.density, &mut rng),
+            None => hi_hat_pulse(&mut pattern, self.pulse),
         }
         hi_hat_accents(&mut pattern, self.hi_hat_accents);
         pattern

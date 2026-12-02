@@ -6,6 +6,7 @@ use crate::names::{
     ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
     PulseName, SubdivisionName,
 };
+use crate::parts::{RandomPart, RandomStep};
 use crate::test_util::{TempDir, wav};
 
 /// A session over an engine that is never played - the remote's settings
@@ -180,7 +181,7 @@ fn pattern_commands_change_the_pattern() {
 }
 
 #[test]
-fn ghost_notes_show_their_level_and_variant() {
+fn ghost_notes_show_their_level_and_random() {
     let (mut session, _engine) = session();
     let s = apply(
         &mut session,
@@ -188,15 +189,19 @@ fn ghost_notes_show_their_level_and_variant() {
             Command::Ghosts { count: 2 },
             Command::GenerateGhosts,
             Command::GhostRandomCount { count: 5 },
-            Command::GhostRandom,
+            Command::Random {
+                part: RandomPart::Ghosts,
+                step: RandomStep::Fresh,
+            },
         ],
     );
     assert_eq!(s.snare.ghosts, 2);
     assert_eq!(s.snare.ghost_level, 2);
     assert_eq!(s.snare.ghost_random_count, 5);
-    assert_eq!(s.snare.ghost_random_index, 1);
+    let random = s.snare.ghost_random;
+    assert_eq!((random.on, random.heard, random.index), (true, 1, 0));
     let ghosts = s.hits.iter().filter(|h| h.kind == KindName::Ghost);
-    assert_eq!(ghosts.count(), 2);
+    assert_eq!(ghosts.count(), 5, "Random's count, not Generate's");
 }
 
 #[test]
@@ -236,11 +241,11 @@ fn the_snapshot_reads_as_the_ui_expects() {
     assert_eq!(json["snare"]["feel"], "basic");
     assert_eq!(json["ticksPerBar"], 48);
     assert_eq!(json["crash"], "once");
+    assert_eq!(json["snare"]["ghostRandom"]["on"], false);
     assert_eq!(json["hits"][0]["instrument"], "hiHat");
     let first = &json["notation"]["bars"][0][0];
     assert_eq!(first["events"][0]["label"], "8");
     assert_eq!(first["tuplet"], serde_json::Value::Null);
-    assert_eq!(json["limits"]["variants"], 24);
     assert_eq!(json["limits"]["ghostLevels"], 4);
 }
 

@@ -10,6 +10,7 @@ use crate::names::{
     PulseName, SubdivisionName,
 };
 use crate::notation::Notation;
+use crate::parts::Random;
 use crate::session::{Language, Rotation, Theme, View};
 
 /// The whole screen's state.
@@ -81,8 +82,6 @@ pub struct Snapshot {
 pub struct Limits {
     /// Most ghost notes, accents or kicks a bar.
     pub count: u8,
-    /// Most variants Random holds.
-    pub variants: u8,
     /// Ghost notes' top level.
     pub ghost_levels: u8,
     /// Extra kicks' top level.
@@ -92,7 +91,6 @@ pub struct Limits {
 /// The ranges `dpg-session` and `drum-patterns` keep to.
 pub const LIMITS: Limits = Limits {
     count: crate::parts::MAX_COUNT,
-    variants: drum_patterns::Variants::MAX,
     ghost_levels: drum_patterns::GHOST_LEVELS,
     extra_kick_levels: drum_patterns::EXTRA_KICK_LEVELS,
 };
@@ -112,12 +110,8 @@ pub struct BarSkipView {
 pub struct HiHatView {
     /// The pulse.
     pub pulse: PulseName,
-    /// Whether Random plays instead of the full pulse.
-    pub random: bool,
-    /// Random's variants heard, the most it remembers.
-    pub random_heard: u8,
-    /// Random's variant playing, from 0.
-    pub random_index: u8,
+    /// Random, playing instead of the full pulse while on.
+    pub random: RandomView,
     /// Off-beat hits Random keeps, in percent.
     pub density: u8,
     /// Where the hits are accented.
@@ -136,10 +130,34 @@ pub struct SnareView {
     pub ghosts: u8,
     /// The ghost notes' level, from 1.
     pub ghost_level: u8,
-    /// The ghost notes' Random variants.
+    /// Accents' Random.
+    pub accent_random: RandomView,
+    /// Ghost notes Random spreads over the whole pattern.
     pub ghost_random_count: u8,
-    /// The ghost notes' variant playing, from 0.
-    pub ghost_random_index: u8,
+    /// Ghost notes' Random.
+    pub ghost_random: RandomView,
+}
+
+/// A part's Random, as its buttons show it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RandomView {
+    /// Whether Random plays rather than the part's other rule.
+    pub on: bool,
+    /// Variants heard, the most it remembers.
+    pub heard: u8,
+    /// The one playing, from 0.
+    pub index: u8,
+}
+
+impl From<&Random> for RandomView {
+    fn from(r: &Random) -> Self {
+        Self {
+            on: r.on(),
+            heard: r.len() as u8,
+            index: r.index() as u8,
+        }
+    }
 }
 
 /// The Kick submenu's state.

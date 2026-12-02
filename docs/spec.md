@@ -150,22 +150,26 @@ the start** (the default), **every квадрат** (4 bars), **every 2
 
 ## Random
 
-Hi-hat and ghost notes each have **Random**, within the chosen
-settings.
+Hi-hat, extra accents and ghost notes each have **Random**, within
+the chosen settings, all working alike (the author, 2026-11-30): each
+press plays a fresh variant, without end; **◀** and **▶** beside it
+step back and forward through those heard - the last 32 - and the
+button shows which, as **Random 3/7**. Keeping one for good is saving
+the groove. Choosing the part's other rule (a pulse, Generate) turns
+Random off; **◀** brings it back.
 
-- **Hi-hat** (the author, 2026-11-30): each press of **Random** plays
-  a fresh variant, without end; **◀** and **▶** beside it step back
-  and forward through those heard - the last 32 - and the button
-  shows which, as **Random 3/7**. Keeping one for good is saving the
-  groove. A variant puts hi-hats at random places on the chosen
+- **Hi-hat:** a variant puts hi-hats at random places on the chosen
   pulse's grid: the beats (1, 2, 3, 4 in 4/4) always keep their
   hi-hat, where the pulse lands on them; each other hit stays with the
   chance the **Density** setting gives - by default a coin toss, about
   half. No bar is left empty.
-- **Ghost notes:** a count N of variants from 1 to 24, 4 to start
-  with: the ghost notes for the chosen count and level, placed afresh
-  for each; each press steps to the next one, and after the last back
-  to the first.
+- **Extra accents:** the chosen count in every bar, each bar placed
+  its own way, by the same rules as Generate.
+- **Ghost notes:** a count for the whole pattern, 1 to 16, 4 to start
+  with, set apart from Generate's count a bar. It is spread over the
+  bars as evenly as it goes - 6 over 4 bars is 2, 2, 1, 1, the bars
+  with one more chosen at random - each placed by the rules of the
+  level Generate reached.
 
 ## Hi-hat submenu
 
@@ -199,13 +203,15 @@ settings.
 - **Extra accents** (Russian **Доп. акценты**) a bar: **None** (a groove starts with none), 1, 2, 3 or 4
   accented snare hits on the 8ths
   (`и 2 и 3 и 4 и`), added on top of the feel's main hits - never on
-  a main hit or a kick, and never on the 1, which is the kick's. Each
-  bar gets its own; a 1-bar pattern repeats them. Choosing the same
-  count again places them afresh.
+  a main hit or a kick, and never on the 1, which is the kick's.
+  **Generate** places them afresh, one bar's way repeated in every bar
+  (on 8ths free in all of them); **Random** (see above) gives each bar
+  its own. Choosing a count keeps the rule and the placement.
 
 - **Ghost notes** (Russian **Призрачные ноты**; the author, 2026-11-30,
-  not гоуст-ноты): a count a bar, and **Generate**. Each press gives a
-  harder variant than the last - there's no separate difficulty
+  not гоуст-ноты): a count a bar, and **Generate**, one bar's ghost
+  notes repeated in every bar (on 16ths allowed in all of them). Each
+  press gives a harder variant than the last - there's no separate difficulty
   setting, but the menu shows the level reached, as **Difficulty 2/4**.
   Choosing a count again starts again at level 1. Each level opens new positions, and a variant uses at least
   one of them:
@@ -218,7 +224,9 @@ settings.
   | 4 | on any free 16th, on a kick too |
 
   After the top level, Generate keeps giving new variants at the top.
-- **Random** (see above).
+- **Random** (see above), in a frame of its own, **Random, over the
+  whole pattern**: its count, then the buttons. It plays at the level
+  shown.
 
 ## Kick submenu
 
