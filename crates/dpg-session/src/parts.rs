@@ -5,7 +5,7 @@
 use drum_patterns::{
     EXTRA_KICK_LEVELS, Feel, GHOST_LEVELS, HI_HAT_DENSITY, HiHatAccents, MAX_BARS, NoteValue,
     Pattern, TimeSignature, Variants, base_kicks, extra_kicks, ghost_notes, hi_hat_accents,
-    hi_hat_laps, hi_hat_pulse, hi_hat_random, snare,
+    hi_hat_pulse, hi_hat_random, snare,
 };
 use rand::rngs::StdRng;
 use rand::{Rng, RngExt, SeedableRng};
@@ -98,7 +98,7 @@ impl Ladder {
 }
 
 /// Every part's settings and seed. The same parts always build the same
-/// laps.
+/// pattern.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Parts {
     pub(crate) time: TimeSignature,
@@ -231,46 +231,47 @@ impl Parts {
         self.extra_kick_seed = rng.random();
     }
 
-    /// The pattern on each time through until the hi-hat lines up again -
-    /// one for most pulses, up to three for a dotted one. Built in the
-    /// generator's order: snare, base kicks, extra kicks, ghost notes,
-    /// hi-hat, each fitting around those before it.
-    pub fn build_laps(&self) -> Vec<Pattern> {
+    /// The pattern, built in the generator's order: snare, base kicks,
+    /// extra kicks, ghost notes, hi-hat, each fitting around those before
+    /// it.
+    pub fn build(&self) -> Pattern {
         let seeded = StdRng::seed_from_u64;
-        let mut base = Pattern::new(self.time, self.bars).expect("bars are kept in range");
+        let mut pattern = Pattern::new(self.time, self.bars).expect("bars are kept in range");
         snare(
-            &mut base,
+            &mut pattern,
             self.feel,
             self.accents,
             &mut seeded(self.snare_seed),
         );
-        base_kicks(&mut base, self.base_kicks, &mut seeded(self.base_kick_seed));
+        base_kicks(
+            &mut pattern,
+            self.base_kicks,
+            &mut seeded(self.base_kick_seed),
+        );
         extra_kicks(
-            &mut base,
+            &mut pattern,
             self.extra_kicks.count,
             self.extra_kicks.level,
             &mut seeded(self.extra_kick_seed),
         );
         ghost_notes(
-            &mut base,
+            &mut pattern,
             self.ghosts.count,
             self.ghosts.level,
             &mut self.ghost_set.rng(),
         );
 
-        // One variant's laps draw in turn from one source.
-        let mut rng = self.hi_hat_set.rng();
-        (0..hi_hat_laps(&base, self.pulse))
-            .map(|lap| {
-                let mut pattern = base.clone();
-                if self.hi_hat_random {
-                    hi_hat_random(&mut pattern, self.pulse, self.density, lap, &mut rng);
-                } else {
-                    hi_hat_pulse(&mut pattern, self.pulse, lap);
-                }
-                hi_hat_accents(&mut pattern, self.hi_hat_accents);
-                pattern
-            })
-            .collect()
+        if self.hi_hat_random {
+            hi_hat_random(
+                &mut pattern,
+                self.pulse,
+                self.density,
+                &mut self.hi_hat_set.rng(),
+            );
+        } else {
+            hi_hat_pulse(&mut pattern, self.pulse);
+        }
+        hi_hat_accents(&mut pattern, self.hi_hat_accents);
+        pattern
     }
 }

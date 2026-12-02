@@ -19,21 +19,19 @@ fn a_bar_of_eighths_reads_one_column_an_eighth() {
                     HH  |xxxxxxxx|\n\
                     SN  |--xg----|\n\
                     BD  |X-------|";
-    assert_eq!(grid(&[p]), expected);
+    assert_eq!(grid(&p), expected);
 }
 
 #[test]
-fn a_dotted_hi_hat_shows_each_lap() {
+fn a_dotted_hi_hat_starts_over_each_bar() {
     let groove = Groove {
         hi_hat: NoteValue::DottedEighth,
         base_kicks: 0,
         ..Groove::default()
     };
-    let text = grid(&groove.build_laps().unwrap());
+    let text = grid(&groove.build().unwrap());
     let expected = "     1   2   3   4\n\
-                    HH1 |x--x--x--x--x--x|\n\
-                    HH2 |--x--x--x--x--x-|\n\
-                    HH3 |-x--x--x--x--x--|\n\
+                    HH  |x--x--x--x--x--x|\n\
                     SN  |----x-------x---|\n\
                     BD  |----------------|";
     assert_eq!(text, expected);
@@ -42,5 +40,5 @@ fn a_dotted_hi_hat_shows_each_lap() {
 #[test]
 fn bars_are_marked_off() {
     let p = Pattern::new(TimeSignature::FOUR_FOUR, 2).unwrap();
-    assert!(grid(&[p]).ends_with("BD  |----|----|"));
+    assert!(grid(&p).ends_with("BD  |----|----|"));
 }

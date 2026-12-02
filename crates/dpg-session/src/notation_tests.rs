@@ -13,7 +13,7 @@ fn bar(ticks: &[u32]) -> Pattern {
 
 fn pulse(value: NoteValue) -> Pattern {
     let mut p = bar(&[]);
-    hi_hat_pulse(&mut p, value, 0);
+    hi_hat_pulse(&mut p, value);
     p
 }
 
@@ -233,20 +233,19 @@ fn any_groove_spells_every_note_once_and_fills_its_time() {
                 seed,
                 ..Groove::default()
             };
-            for lap in groove.build_laps().unwrap() {
-                let n = notation(&lap);
-                let groups = n.bars.iter().flatten();
-                let mut written = Vec::new();
-                for group in groups {
-                    let sum: u32 = group.events.iter().map(|e| e.ticks).sum();
-                    assert_eq!(sum, group.ticks, "{seed} {value:?}");
-                    let notes = group.events.iter().filter(|e| !e.rest);
-                    written.extend(notes.map(|e| e.tick));
-                }
-                let mut struck: Vec<u32> = lap.hits().iter().map(|h| h.tick).collect();
-                struck.dedup();
-                assert_eq!(written, struck, "{seed} {value:?}");
+            let pattern = groove.build().unwrap();
+            let n = notation(&pattern);
+            let groups = n.bars.iter().flatten();
+            let mut written = Vec::new();
+            for group in groups {
+                let sum: u32 = group.events.iter().map(|e| e.ticks).sum();
+                assert_eq!(sum, group.ticks, "{seed} {value:?}");
+                let notes = group.events.iter().filter(|e| !e.rest);
+                written.extend(notes.map(|e| e.tick));
             }
+            let mut struck: Vec<u32> = pattern.hits().iter().map(|h| h.tick).collect();
+            struck.dedup();
+            assert_eq!(written, struck, "{seed} {value:?}");
         }
     }
 }

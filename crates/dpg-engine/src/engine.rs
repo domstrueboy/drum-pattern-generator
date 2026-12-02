@@ -1,4 +1,4 @@
-//! The audio thread's side: plays the pattern's laps on the clock through the
+//! The audio thread's side: plays the pattern on the clock through the
 //! kit, mixes the voices and publishes where playback is. Patterns and
 //! kits arrive whole through queues, and the ones replaced go back the
 //! same way to be freed off the audio thread.
@@ -60,7 +60,7 @@ pub(crate) struct Shared {
 #[derive(Debug)]
 #[expect(dead_code, reason = "held only to be dropped on the UI thread")]
 pub(crate) enum Garbage {
-    Laps(Vec<Pattern>),
+    Pattern(Pattern),
     Kit(Kit),
 }
 
@@ -70,12 +70,11 @@ pub(crate) enum Garbage {
 pub struct Engine {
     rate: u32,
     shared: Arc<Shared>,
-    new_laps: Consumer<Vec<Pattern>>,
+    new_patterns: Consumer<Pattern>,
     new_kits: Consumer<Kit>,
     garbage: Producer<Garbage>,
-    /// The pattern on each time through, in turn: one, or up to three for
-    /// a dotted hi-hat. Never empty, all the same length.
-    laps: Vec<Pattern>,
+    /// The pattern, looping.
+    pattern: Pattern,
     /// `kits[current]` plays new hits; the others ring out.
     kits: [Option<Kit>; KIT_SLOTS],
     current: usize,
@@ -111,10 +110,10 @@ impl Engine {
         let engine = Self {
             rate,
             shared: shared.clone(),
-            new_laps: pattern_rx,
+            new_patterns: pattern_rx,
             new_kits: kit_rx,
             garbage: garbage_tx,
-            laps: vec![Pattern::new(time, 1).expect("one bar is in range")],
+            pattern: Pattern::new(time, 1).expect("one bar is in range"),
             kits: [Some(Kit::new(rate)), None, None, None],
             current: 0,
             clock: Clock::new(rate, time, DEFAULT_BPM),
@@ -129,16 +128,16 @@ impl Engine {
     }
 
     /// Swaps in the newest of what the UI sent; anything older goes
-    /// straight back. New laps play at once from the same tick; laps of
-    /// another time signature start their bar over.
+    /// straight back. A new pattern plays at once from the same tick; one
+    /// of another time signature starts its bar over.
     fn receive(&mut self) {
         while self.garbage.slots() > 0
-            && let Ok(laps) = self.new_laps.pop()
+            && let Ok(pattern) = self.new_patterns.pop()
         {
-            let old = std::mem::replace(&mut self.laps, laps);
-            self.throw(Garbage::Laps(old));
+            let old = std::mem::replace(&mut self.pattern, pattern);
+            self.throw(Garbage::Pattern(old));
         }
-        let time = self.laps[0].time();
+        let time = self.pattern.time();
         if time != self.clock.time() {
             self.clock = Clock::new(self.rate, time, self.clock.bpm());
         }
@@ -157,7 +156,7 @@ impl Engine {
         let bpm = f64::from_bits(self.shared.bpm.load(Ordering::Relaxed));
         if play && starts != self.starts {
             self.voices.release_all();
-            self.clock = Clock::new(self.rate, self.laps[0].time(), bpm);
+            self.clock = Clock::new(self.rate, self.pattern.time(), bpm);
             self.playing = true;
         } else if !play && self.playing {
             self.voices.release_all();
@@ -184,8 +183,7 @@ impl Engine {
     }
 
     /// Starts a voice for every hit and click on a tick in the next
-    /// `frames`. The laps take turns, and bar skip and the crash go by
-    /// the bar of playback.
+    /// `frames`. Bar skip and the crash go by the bar of playback.
     fn schedule(&mut self, frames: usize) {
         let shared = &self.shared;
         let metronome = shared
@@ -197,7 +195,7 @@ impl Engine {
         let crash = CrashRule::unpack(shared.crash.load(Ordering::Relaxed));
         let Self {
             clock,
-            laps,
+            pattern,
             kits,
             current,
             voices,
@@ -217,7 +215,7 @@ impl Engine {
             })
         };
         clock.advance(frames, |t| {
-            hits_at(laps, t.tick, per_bar, skip, crash, |instrument, kind| {
+            hits_at(pattern, t.tick, per_bar, skip, crash, |instrument, kind| {
                 if let Some(trigger) = drum(instrument, kind, t.offset) {
                     voices.trigger(trigger);
                 }

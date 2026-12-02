@@ -67,11 +67,10 @@ pub struct Snapshot {
     pub ticks_per_beat: u32,
     /// Ticks a bar (48 in 4/4).
     pub ticks_per_bar: u32,
-    /// The pattern on each time through: one lap for most grooves, up to
-    /// three while a dotted hi-hat drifts.
-    pub laps: Vec<Vec<HitView>>,
-    /// Each lap spelled as notation, ready to draw.
-    pub notation: Vec<Notation>,
+    /// The pattern's hits, in tick order.
+    pub hits: Vec<HitView>,
+    /// The pattern spelled as notation, ready to draw.
+    pub notation: Notation,
     /// How far the menus' counts and levels go.
     pub limits: Limits,
 }

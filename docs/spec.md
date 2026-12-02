@@ -167,11 +167,10 @@ the next one, and after the last back to the first.
 - **Pulse:** column 1: 4, 8, 16. Column 2: 4т, 8т, 16т. Column 3: 4., 8.
   The chosen one is highlighted and the notation changes with it. A
   pulse that doesn't divide the bar (4. and 8. in 4/4) runs on across
-  the barline, landing somewhere new in each bar until it lines up
-  again - after 3 bars in 4/4. The drift carries on across loops of
-  the pattern too, counted in bars of playback like the crash, so a
-  1-bar pattern still hears the full cycle. The notation redraws the
-  hi-hat each loop to show what is played.
+  the barline, landing somewhere new in each bar of the pattern, and
+  starts over with each loop of it (the author, 2026-11-30): 1 bar
+  repeats every bar; 2 bars drift for 2 bars, then start again. The
+  last gap before the loop is shorter: in 1 bar of 8., a 16th.
 - **Accents:** off, on the beats (`1 2 3 4`, the default), or on the
   `и` between them, as in disco or funk - on the hits the pulse lands
   there; a pulse that never lands on the `и` (8th triplets) gets none.

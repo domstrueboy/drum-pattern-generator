@@ -69,7 +69,7 @@ fn a_launch_comes_back_where_the_last_left_off() {
     after.restore(&file);
     assert_eq!(after.state(), before.state());
     let (a, b) = (before.snapshot(), after.snapshot());
-    assert_eq!(b.laps, a.laps);
+    assert_eq!(b.hits, a.hits);
     assert_eq!(b.mixer, a.mixer);
     assert_eq!(
         (b.bpm, b.metronome, b.subdivision, b.metronome_sound),

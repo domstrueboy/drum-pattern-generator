@@ -17,7 +17,7 @@ use crate::kits::{KitEntry, Layer, Library, Sample, UserKit};
 use crate::names::InstrumentName;
 use crate::notation::notation;
 use crate::parts::Parts;
-use crate::playhead::{Glide, Playhead, blink, lights, locate};
+use crate::playhead::{Glide, Playhead, blink, lights};
 use crate::snapshot::{
     BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, HitView, KickView, KitError,
     KitView, LIMITS, MixerView, Snapshot, SnareView,
@@ -112,7 +112,7 @@ struct Editor {
 pub struct Session {
     remote: Remote,
     parts: Parts,
-    laps: Vec<Pattern>,
+    pattern: Pattern,
     view: View,
     theme: Theme,
     rng: StdRng,
@@ -153,15 +153,15 @@ impl Session {
     pub fn new(mut remote: Remote, seed: u64) -> Self {
         let mut rng = StdRng::seed_from_u64(seed);
         let parts = Parts::new(&mut rng);
-        let laps = parts.build_laps();
-        remote.set_laps(laps.clone());
+        let pattern = parts.build();
+        remote.set_pattern(pattern.clone());
         let kit = preset_kit(Preset::default(), remote.rate());
         send_kit(&mut remote, &kit);
         remote.set_metronome(true);
         Self {
             remote,
             parts,
-            laps,
+            pattern,
             view: View::default(),
             theme: Theme::default(),
             rng,
@@ -234,7 +234,7 @@ impl Session {
             remote.mix().set_solo(channel, bit(mix.solo, channel));
             remote.mix().set_mute(channel, bit(mix.mute, channel));
         }
-        remote.set_laps(self.laps.clone());
+        remote.set_pattern(self.pattern.clone());
         // The new output may run at another rate: the kit is made afresh.
         self.kit = self.make_kit(remote.rate());
         send_kit(&mut remote, &self.kit);
@@ -416,21 +416,17 @@ impl Session {
             },
             ticks_per_beat: parts.time.ticks_per_beat(),
             ticks_per_bar: parts.time.ticks_per_bar(),
-            laps: self
-                .laps
+            hits: self
+                .pattern
+                .hits()
                 .iter()
-                .map(|lap| {
-                    lap.hits()
-                        .iter()
-                        .map(|h| HitView {
-                            tick: h.tick,
-                            instrument: h.instrument.into(),
-                            kind: h.kind.into(),
-                        })
-                        .collect()
+                .map(|h| HitView {
+                    tick: h.tick,
+                    instrument: h.instrument.into(),
+                    kind: h.kind.into(),
                 })
                 .collect(),
-            notation: self.laps.iter().map(notation).collect(),
+            notation: notation(&self.pattern),
             limits: LIMITS,
         }
     }
@@ -443,7 +439,7 @@ impl Session {
             self.remote.bar_skip(),
             self.remote.crash().into(),
             &self.parts,
-            &self.laps,
+            &self.pattern,
         )
     }
 
@@ -453,8 +449,8 @@ impl Session {
     pub fn open_groove(&mut self, file: &GrooveFile) -> Result<(), GrooveError> {
         let opened = file.unpack()?;
         self.parts = opened.parts;
-        self.laps = opened.laps;
-        self.remote.set_laps(self.laps.clone());
+        self.pattern = opened.pattern;
+        self.remote.set_pattern(self.pattern.clone());
         self.remote.set_bpm(opened.bpm);
         self.remote.set_bar_skip(opened.bar_skip);
         self.remote.set_crash(opened.crash.into());
@@ -520,21 +516,22 @@ impl Session {
     /// screen frame.
     pub fn playhead(&mut self, now: f64) -> Option<Playhead> {
         let remote = &self.remote;
-        let lap = &self.laps[0];
-        let per_second = remote.bpm() / 60.0 * f64::from(lap.time().ticks_per_beat());
+        let time = self.pattern.time();
+        let per_second = remote.bpm() / 60.0 * f64::from(time.ticks_per_beat());
         let tick = self.glide.at(remote.position(), now, per_second)?;
-        let mut playhead = locate(tick, lap.len_ticks(), self.laps.len());
         let heard = gains(&remote.mix().snapshot());
-        playhead.lit = lights(
-            &self.laps,
-            tick,
-            per_second,
-            remote.bar_skip(),
-            remote.crash(),
-            &heard,
-        );
-        playhead.blink = blink(tick, per_second, lap.time(), remote.subdivision());
-        Some(playhead)
+        Some(Playhead {
+            tick: tick % f64::from(self.pattern.len_ticks()),
+            lit: lights(
+                &self.pattern,
+                tick,
+                per_second,
+                remote.bar_skip(),
+                remote.crash(),
+                &heard,
+            ),
+            blink: blink(tick, per_second, time, remote.subdivision()),
+        })
     }
 
     /// Gives the editor's kit a picked file, which plays at once. Without
@@ -778,11 +775,11 @@ impl Session {
         self.rebuild();
     }
 
-    /// Builds the laps again and sends them; the engine plays them from
+    /// Builds the pattern again and sends it; the engine plays it from
     /// the same place in the bar.
     fn rebuild(&mut self) {
-        self.laps = self.parts.build_laps();
-        self.remote.set_laps(self.laps.clone());
+        self.pattern = self.parts.build();
+        self.remote.set_pattern(self.pattern.clone());
     }
 }
 

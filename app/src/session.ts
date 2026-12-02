@@ -107,9 +107,8 @@ export interface Notation {
 /** Each drum's light, 0 (dark) to 1, from what was just heard. */
 export type Lit = Record<DrumInstrument | "crash", number>;
 
-/** Where the sound is: the lap playing and the tick in it, and the kit's lights. */
+/** Where the sound is: the tick in the pattern, and the kit's lights. */
 export interface Playhead {
-  lap: number;
   tick: number;
   lit: Lit;
   /** Tap tempo's blink, 0 to 1: bright on beats, dim on subdivisions. */
@@ -216,8 +215,9 @@ export interface SessionState {
   };
   ticksPerBeat: number;
   ticksPerBar: number;
-  laps: Hit[][];
-  notation: Notation[];
+  /** The pattern's hits, in tick order. */
+  hits: Hit[];
+  notation: Notation;
   limits: { count: number; variants: number; ghostLevels: number; extraKickLevels: number };
 }
 

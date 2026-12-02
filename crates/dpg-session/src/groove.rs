@@ -33,7 +33,8 @@ pub struct GrooveFile {
     pub crash: CrashName,
     /// The menus' choices and seeds.
     pub parts: PartsFile,
-    /// The hits of each lap, in the order they take turns.
+    /// The pattern's hits, as one lap: a file from before dotted pulses
+    /// started over each loop may hold more, of which the first is kept.
     pub laps: Vec<Vec<HitFile>>,
 }
 
@@ -125,7 +126,7 @@ impl GrooveFile {
         Ok(file)
     }
 
-    /// The parts and laps it holds, every value checked.
+    /// The parts and the pattern it holds, every value checked.
     pub(crate) fn unpack(&self) -> Result<Opened, GrooveError> {
         use GrooveError::Invalid;
         if !(BPM_MIN..=BPM_MAX).contains(&self.bpm) {
@@ -136,33 +137,25 @@ impl GrooveFile {
             Some((play, skip)) => Some(BarSkip::new(play, skip).ok_or(Invalid("bar skip"))?),
         };
         let parts = self.parts.unpack()?;
-        if self.laps.is_empty() {
-            return Err(Invalid("laps"));
+        // The first lap is what a dotted pulse plays now that it starts
+        // over each loop.
+        let hits = self.laps.first().ok_or(Invalid("laps"))?;
+        let mut pattern = Pattern::new(parts.time, parts.bars).map_err(|_| Invalid("bars"))?;
+        for h in hits {
+            pattern
+                .set(Hit {
+                    tick: h.tick,
+                    instrument: h.instrument.into(),
+                    kind: h.kind.into(),
+                })
+                .map_err(|_| Invalid("hit"))?;
         }
-        let laps = self
-            .laps
-            .iter()
-            .map(|hits| {
-                let mut pattern =
-                    Pattern::new(parts.time, parts.bars).map_err(|_| Invalid("bars"))?;
-                for h in hits {
-                    pattern
-                        .set(Hit {
-                            tick: h.tick,
-                            instrument: h.instrument.into(),
-                            kind: h.kind.into(),
-                        })
-                        .map_err(|_| Invalid("hit"))?;
-                }
-                Ok(pattern)
-            })
-            .collect::<Result<Vec<_>, GrooveError>>()?;
         Ok(Opened {
             bpm: self.bpm,
             bar_skip,
             crash: self.crash,
             parts,
-            laps,
+            pattern,
         })
     }
 }
@@ -174,7 +167,7 @@ pub(crate) struct Opened {
     pub bar_skip: Option<BarSkip>,
     pub crash: CrashName,
     pub parts: Parts,
-    pub laps: Vec<Pattern>,
+    pub pattern: Pattern,
 }
 
 /// The groove playing, as a file.
@@ -183,7 +176,7 @@ pub(crate) fn pack(
     bar_skip: Option<BarSkip>,
     crash: CrashName,
     parts: &Parts,
-    laps: &[Pattern],
+    pattern: &Pattern,
 ) -> GrooveFile {
     GrooveFile {
         version: GROOVE_VERSION,
@@ -191,19 +184,17 @@ pub(crate) fn pack(
         bar_skip: bar_skip.map(|s| (s.play(), s.skip())),
         crash,
         parts: PartsFile::pack(parts),
-        laps: laps
-            .iter()
-            .map(|lap| {
-                lap.hits()
-                    .iter()
-                    .map(|h| HitFile {
-                        tick: h.tick,
-                        instrument: h.instrument.into(),
-                        kind: h.kind.into(),
-                    })
-                    .collect()
-            })
-            .collect(),
+        laps: vec![
+            pattern
+                .hits()
+                .iter()
+                .map(|h| HitFile {
+                    tick: h.tick,
+                    instrument: h.instrument.into(),
+                    kind: h.kind.into(),
+                })
+                .collect(),
+        ],
     }
 }
 

@@ -100,7 +100,7 @@ Ordered. One step at a time, each a commit.
 ### Next session - start here
 
 1. **Step 9's agreed items**, in the order under its table, one commit
-   each - 9.1 and 9.2 are done, 9.3 next; the plan for each is under the table.
+   each - 9.1 to 9.3 are done, 9.4 next; the plan for each is under the table.
    Meanwhile the user takes the spec's *Open questions* (9k, 9l, 9n,
    9p) to the author.
 2. **Step 10: the code review** - the whole codebase, before it grows
@@ -558,6 +558,12 @@ for 9.5 and 9.6's Randoms too), 9.2 (the padlock: `Rotation` and
 from before it is held upright; `MainActivity.kt` holds one of the four
 ways or turns with the sensor; a launch keeps the lock, as the user
 let stand, 2026-12-02).
+
+9.3 (a pulse starts at the pattern's start every loop; laps are gone
+from every layer - `Remote::set_pattern`, one pattern in the engine,
+the playhead and the snapshot (`hits`, `notation`); the groove file is
+still v1, written with one lap, and a file of several opens with the
+first, which is what 9f plays).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of

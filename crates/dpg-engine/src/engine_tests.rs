@@ -328,31 +328,24 @@ fn bar_skip_silences_the_drums_but_not_the_metronome() {
 }
 
 #[test]
-fn laps_take_turns() {
-    let (mut engine, mut remote) = ready(kit(100, 1.0), pattern(1, &[]));
-    let laps = [Kick, Snare, HiHat].map(|i| pattern(1, &[(0, i)]));
-    remote.set_laps(laps.to_vec());
-    remote.play();
-    let expected = [(0, 400), (BAR, 300), (2 * BAR, 200), (3 * BAR, 400)];
-    assert_eq!(onsets(&render(&mut engine, 4 * BAR)), expected);
-}
-
-#[test]
-fn a_dotted_hi_hat_runs_on_across_loops() {
+fn a_dotted_hi_hat_starts_over_with_each_loop() {
     let groove = Groove {
         hi_hat: NoteValue::DottedEighth,
         ..Groove::default()
     };
     let (mut engine, mut remote) = ready(kit(100, 1.0), pattern(1, &[]));
-    remote.set_laps(groove.build_laps().unwrap());
+    remote.set_pattern(groove.build().unwrap());
     remote.mix().set_solo(Channel::HiHat, true);
     remote.play();
-    let at: Vec<_> = onsets(&render(&mut engine, 4 * BAR))
+    let at: Vec<_> = onsets(&render(&mut engine, 3 * BAR))
         .into_iter()
         .map(|(at, _)| at)
         .collect();
-    let steady: Vec<_> = (0..4 * BAR).step_by(9 * TICK).collect();
-    assert_eq!(at, steady);
+    let each_bar: Vec<_> = (0..3 * BAR)
+        .step_by(BAR)
+        .flat_map(|bar| (0..BAR).step_by(9 * TICK).map(move |t| bar + t))
+        .collect();
+    assert_eq!(at, each_bar);
 }
 
 #[test]
@@ -393,7 +386,7 @@ fn the_audio_thread_never_allocates_or_frees() {
     // The busy pattern, and the busy kit once its long sounds ended - so
     // handing a kit back was watched too.
     assert_eq!(remote.poll(), 2);
-    remote.set_laps((0..3).map(|n| pattern(1, &[(n * 9, HiHat)])).collect());
+    remote.set_pattern(pattern(3, &[(9, HiHat)]));
     remote.stop();
     seen += play(&mut engine, 100);
     remote.play();

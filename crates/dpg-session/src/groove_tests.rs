@@ -41,7 +41,7 @@ fn a_saved_groove_opens_as_it_was_in_another_session() {
     other.open_groove(&file).unwrap();
     assert_eq!(other.groove(), saved.groove());
     let (a, b) = (saved.snapshot(), other.snapshot());
-    assert_eq!(b.laps, a.laps);
+    assert_eq!(b.hits, a.hits);
     assert_eq!(b.notation, a.notation);
     assert_eq!(
         (b.bpm, b.bars, b.bar_skip, b.crash),
@@ -60,6 +60,21 @@ fn the_hits_come_from_the_file_not_from_the_seeds() {
     let (mut other, _b) = session(2);
     other.open_groove(&file).unwrap();
     assert_eq!(other.groove().laps, saved.groove().laps);
+}
+
+#[test]
+fn a_file_of_several_laps_opens_with_the_first() {
+    // Saved while a dotted pulse ran on across loops: lap 0 is what plays
+    // now that it starts over each loop.
+    let (saved, _a) = worked_groove();
+    let mut file = saved.groove();
+    let mut later = file.laps[0].clone();
+    later.retain(|h| h.instrument != InstrumentName::HiHat);
+    file.laps.push(later);
+    let (mut other, _b) = session(4);
+    other.open_groove(&file).unwrap();
+    assert_eq!(other.snapshot().hits, saved.snapshot().hits);
+    assert_eq!(other.groove().laps.len(), 1);
 }
 
 #[test]

@@ -57,14 +57,14 @@ fn the_crash_survives_an_atomic() {
 
 /// The hits [`hits_at`] hands out at each tick in `ticks`.
 fn hits(
-    laps: &[Pattern],
+    pattern: &Pattern,
     ticks: std::ops::Range<u64>,
     skip: Option<BarSkip>,
     crash: CrashRule,
 ) -> Vec<(u64, Instrument)> {
     let mut out = Vec::new();
     for tick in ticks {
-        hits_at(laps, tick, 48, skip, crash, |i, _| out.push((tick, i)));
+        hits_at(pattern, tick, 48, skip, crash, |i, _| out.push((tick, i)));
     }
     out
 }
@@ -83,17 +83,14 @@ fn bar_with(hits: &[(u32, Instrument)]) -> Pattern {
 }
 
 #[test]
-fn laps_take_turns_and_the_crash_rule_marks_bars() {
-    let laps = [
-        bar_with(&[(24, Instrument::Snare)]),
-        bar_with(&[(12, Instrument::Kick)]),
-    ];
+fn the_pattern_loops_and_the_crash_rule_marks_bars() {
+    let bar = bar_with(&[(24, Instrument::Snare)]);
     assert_eq!(
-        hits(&laps, 0..144, None, CrashRule::Every(2)),
+        hits(&bar, 0..144, None, CrashRule::Every(2)),
         [
             (0, Instrument::Crash),
             (24, Instrument::Snare),
-            (60, Instrument::Kick),
+            (72, Instrument::Snare),
             (96, Instrument::Crash),
             (120, Instrument::Snare),
         ]
@@ -102,9 +99,9 @@ fn laps_take_turns_and_the_crash_rule_marks_bars() {
 
 #[test]
 fn a_silent_bar_has_no_hits_and_a_pattern_crash_isnt_doubled() {
-    let laps = [bar_with(&[(0, Instrument::Crash), (24, Instrument::Snare)])];
+    let bar = bar_with(&[(0, Instrument::Crash), (24, Instrument::Snare)]);
     assert_eq!(
-        hits(&laps, 0..96, BarSkip::new(1, 1), CrashRule::Every(1)),
+        hits(&bar, 0..96, BarSkip::new(1, 1), CrashRule::Every(1)),
         [(0, Instrument::Crash), (24, Instrument::Snare)]
     );
 }

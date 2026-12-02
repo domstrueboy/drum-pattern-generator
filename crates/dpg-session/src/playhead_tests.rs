@@ -60,18 +60,6 @@ fn a_start_after_an_unseen_stop_begins_again() {
     assert_eq!(glide.at(Some(3.0), 3.04, SPEED), Some(3.0));
 }
 
-#[test]
-fn laps_take_turns_one_a_pass() {
-    let at = |tick, lap| Playhead {
-        lap,
-        tick,
-        ..Playhead::default()
-    };
-    assert_eq!(locate(10.5, 48, 3), at(10.5, 0));
-    assert_eq!(locate(48.0, 48, 3), at(0.0, 1));
-    assert_eq!(locate(3.0 * 48.0 + 1.0, 48, 3), at(1.0, 0));
-}
-
 /// One bar of 4/4: an accented snare on 2, a ghost just after, a kick on 3.
 fn bar() -> Pattern {
     let mut p = Pattern::new(drum_patterns::TimeSignature::FOUR_FOUR, 1).unwrap();
@@ -93,7 +81,7 @@ fn bar() -> Pattern {
 const ALL_HEARD: [f32; CHANNELS] = [1.0; CHANNELS];
 
 fn lit_at(tick: f64, gains: &[f32; CHANNELS]) -> Lit {
-    lights(&[bar()], tick, SPEED, None, CrashRule::Once, gains)
+    lights(&bar(), tick, SPEED, None, CrashRule::Once, gains)
 }
 
 #[test]
@@ -120,7 +108,7 @@ fn the_crash_rule_lights_the_crash_and_a_silenced_drum_stays_dark() {
     gains[Channel::Kick.index()] = 0.0;
     assert_eq!(lit_at(24.0, &gains).kick, 0.0);
     let skipped = lights(
-        &[bar()],
+        &bar(),
         48.0 + 24.0,
         SPEED,
         BarSkip::new(1, 1),

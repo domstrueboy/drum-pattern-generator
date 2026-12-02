@@ -16,9 +16,7 @@ mod tests;
 /// Where the sound is in the notation, and the kit's lights.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
 pub struct Playhead {
-    /// Which lap of the pattern is playing.
-    pub lap: usize,
-    /// The tick within it, between whole ticks while gliding.
+    /// The tick within the pattern, between whole ticks while gliding.
     pub tick: f64,
     /// How brightly each drum is lit.
     pub lit: Lit,
@@ -92,7 +90,7 @@ pub fn blink(
 /// with age. A drum the mix silences - muted, soloed out, fader down -
 /// stays dark.
 pub fn lights(
-    laps: &[Pattern],
+    pattern: &Pattern,
     tick: f64,
     ticks_per_second: f64,
     skip: Option<BarSkip>,
@@ -101,11 +99,11 @@ pub fn lights(
 ) -> Lit {
     let mut lit = Lit::default();
     let window = LIGHT_SECONDS * ticks_per_second;
-    let per_bar = u64::from(laps[0].time().ticks_per_bar());
+    let per_bar = u64::from(pattern.time().ticks_per_bar());
     let first = (tick - window).ceil().max(0.0) as u64;
     for t in first..=tick.max(0.0).floor() as u64 {
         let fade = (1.0 - (tick - t as f64) / window) as f32;
-        hits_at(laps, t, per_bar, skip, crash, |instrument, kind| {
+        hits_at(pattern, t, per_bar, skip, crash, |instrument, kind| {
             if gains[Channel::from(instrument).index()] > 0.0 {
                 let slot = lit.slot(instrument);
                 *slot = slot.max(brightness(kind) * fade);
@@ -155,18 +153,5 @@ impl Glide {
         let tick = heard + since.clamp(0.0, MAX_GLIDE) * ticks_per_second;
         self.shown = tick.max(self.shown);
         Some(self.shown)
-    }
-}
-
-/// Splits `tick`, counted from Start, into the lap playing and the tick
-/// within it, as the engine picks laps: in turn, one a pass.
-pub fn locate(tick: f64, len: u32, laps: usize) -> Playhead {
-    let len = f64::from(len);
-    let pass = (tick / len).floor();
-    Playhead {
-        lap: pass as usize % laps,
-        tick: tick - pass * len,
-        lit: Lit::default(),
-        blink: 0.0,
     }
 }

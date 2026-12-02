@@ -51,10 +51,10 @@ impl std::error::Error for WrongRate {}
 pub struct Remote {
     rate: u32,
     shared: Arc<Shared>,
-    laps: Producer<Vec<Pattern>>,
+    patterns: Producer<Pattern>,
     kits: Producer<Kit>,
     garbage: Consumer<Garbage>,
-    waiting_laps: Option<Vec<Pattern>>,
+    waiting_pattern: Option<Pattern>,
     kit: Option<Kit>,
     tap: TapTempo,
 }
@@ -63,17 +63,17 @@ impl Remote {
     pub(crate) fn new(
         rate: u32,
         shared: Arc<Shared>,
-        laps: Producer<Vec<Pattern>>,
+        patterns: Producer<Pattern>,
         kits: Producer<Kit>,
         garbage: Consumer<Garbage>,
     ) -> Self {
         Self {
             rate,
             shared,
-            laps,
+            patterns,
             kits,
             garbage,
-            waiting_laps: None,
+            waiting_pattern: None,
             kit: None,
             tap: TapTempo::new(),
         }
@@ -159,24 +159,7 @@ impl Remote {
     /// Plays `pattern` from the next block on, at the same place in the
     /// bar.
     pub fn set_pattern(&mut self, pattern: Pattern) {
-        self.set_laps(vec![pattern]);
-    }
-
-    /// Plays `laps` in turn, one each time through, from the next block
-    /// on: what [`drum_patterns::Groove::build_laps`] makes for a dotted
-    /// hi-hat. Lap `n` of playback is `laps[n % laps.len()]`.
-    ///
-    /// # Panics
-    ///
-    /// If `laps` is empty or they differ in length or time signature.
-    pub fn set_laps(&mut self, laps: Vec<Pattern>) {
-        let first = laps.first().expect("at least one lap");
-        assert!(
-            laps.iter()
-                .all(|l| l.len_ticks() == first.len_ticks() && l.time() == first.time()),
-            "every lap the same length"
-        );
-        self.waiting_laps = Some(laps);
+        self.waiting_pattern = Some(pattern);
         self.poll();
     }
 
@@ -231,13 +214,13 @@ impl Remote {
     }
 
     /// Frees what the audio thread handed back and sends what waits.
-    /// Returns how many sets of laps and kits it freed.
+    /// Returns how many patterns and kits it freed.
     pub fn poll(&mut self) -> usize {
         let mut freed = 0;
         while self.garbage.pop().is_ok() {
             freed += 1;
         }
-        send(&mut self.laps, &mut self.waiting_laps);
+        send(&mut self.patterns, &mut self.waiting_pattern);
         send(&mut self.kits, &mut self.kit);
         freed
     }

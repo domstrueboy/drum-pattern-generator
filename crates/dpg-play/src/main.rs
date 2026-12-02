@@ -165,9 +165,9 @@ fn apply(command: Command, groove: &mut Groove, remote: &mut Remote, started: In
 
 /// Builds the groove, prints it and hands it to the engine.
 fn send(remote: &mut Remote, groove: &Groove) -> Result<(), String> {
-    let laps = groove.build_laps().map_err(|e| e.to_string())?;
-    println!("\nseed {}\n{}\n", groove.seed, grid::grid(&laps));
-    remote.set_laps(laps);
+    let pattern = groove.build().map_err(|e| e.to_string())?;
+    println!("\nseed {}\n{}\n", groove.seed, grid::grid(&pattern));
+    remote.set_pattern(pattern);
     Ok(())
 }
 

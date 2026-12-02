@@ -1,8 +1,7 @@
 <script setup lang="ts">
-// The notation: the lap playing, a bar a row (stacked) or all bars in one
-// row (scrolled), with the count above, the note values over the notes,
-// the konnakol under them, and the playhead. The lap follows the
-// playhead, so a dotted hi-hat is redrawn as each lap comes round.
+// The notation: a bar a row (stacked) or all bars in one row (scrolled),
+// with the count above, the note values over the notes, the konnakol
+// under them, and the playhead.
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { useLabels } from "../labels";
 import { drawBar, type BarLayout } from "../notation/drawBar";
@@ -29,10 +28,7 @@ sideways.addEventListener("change", onTurn);
 const TEXT_LINES = 59;
 const layouts = shallowRef<BarLayout[]>([]);
 
-const lap = computed(() => {
-  const n = playhead.value?.lap ?? 0;
-  return props.s.notation[n < props.s.notation.length ? n : 0];
-});
+const notation = computed(() => props.s.notation);
 const barWidth = computed(() => width.value);
 
 // Bravura is bundled; VexFlow measures with it, so it must load first.
@@ -59,17 +55,16 @@ const staffHeight = computed(() =>
 // when what's drawn would change - its ink follows the theme.
 const light = computed(() => LOOKS[props.s.theme].light);
 const drawn = computed(() =>
-  JSON.stringify([lap.value, barWidth.value, props.s.view, staffHeight.value, light.value]),
+  JSON.stringify([notation.value, barWidth.value, props.s.view, staffHeight.value, light.value]),
 );
 watch(
   drawn,
   async () => {
     await fonts;
     await nextTick();
-    const notation = lap.value;
-    if (!notation || barWidth.value === 0) return;
+    if (barWidth.value === 0) return;
     const { ticksPerBar, ticksPerBeat } = props.s;
-    layouts.value = notation.bars.map((groups, i) =>
+    layouts.value = notation.value.bars.map((groups, i) =>
       drawBar(
         staffs.value[i],
         groups,
@@ -90,7 +85,7 @@ function inBar(tick: number, bar: number) {
 
 const countRows = computed(() =>
   layouts.value.map((layout, bar) =>
-    lap.value.count
+    notation.value.count
       .filter((c) => inBar(c.tick, bar))
       .map((c) => ({
         x: layout.xAt(c.tick),
@@ -127,7 +122,7 @@ function value(label: string) {
   <section ref="root" class="notation" :class="s.view" :aria-label="t.notation">
     <div class="bars">
       <div
-        v-for="(_, bar) in lap?.bars ?? []"
+        v-for="(_, bar) in notation.bars"
         :key="bar"
         class="bar"
         :style="{ width: `${barWidth}px` }"

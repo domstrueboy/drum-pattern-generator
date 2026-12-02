@@ -109,13 +109,12 @@ impl CrashRule {
 }
 
 /// Every drum hit at `tick` of playback, counted from Start, handed to
-/// `hit`: the laps take turns, a bar bar skip silences has none, and the
+/// `hit`: the pattern looping, a bar bar skip silences has none, and the
 /// crash rule adds a crash on a bar's first tick unless the pattern has
 /// its own there. What the engine plays, and what the kit lights up for.
-/// `laps` is never empty; `per_bar` is the ticks in a bar. Allocates
-/// nothing.
+/// `per_bar` is the ticks in a bar. Allocates nothing.
 pub fn hits_at(
-    laps: &[Pattern],
+    pattern: &Pattern,
     tick: u64,
     per_bar: u64,
     skip: Option<BarSkip>,
@@ -126,10 +125,8 @@ pub fn hits_at(
     if !BarSkip::allows(skip, bar) {
         return;
     }
-    let len = u64::from(laps[0].len_ticks());
-    let lap = &laps[(tick / len % laps.len() as u64) as usize];
-    let at = (tick % len) as u32;
-    let hits = lap.hits();
+    let at = (tick % u64::from(pattern.len_ticks())) as u32;
+    let hits = pattern.hits();
     let on_tick = &hits[hits.partition_point(|h| h.tick < at)..];
     let mut crashed = false;
     for h in on_tick.iter().take_while(|h| h.tick == at) {

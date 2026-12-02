@@ -63,14 +63,6 @@ fn the_click_sound_starts_as_the_click_and_can_change() {
 }
 
 #[test]
-#[should_panic(expected = "every lap the same length")]
-fn laps_must_match() {
-    let (_engine, mut remote) = Engine::new(48_000);
-    let bars = |n| Pattern::new(drum_patterns::TimeSignature::FOUR_FOUR, n).unwrap();
-    remote.set_laps(vec![bars(1), bars(2)]);
-}
-
-#[test]
 fn bar_skip_and_crash_start_off_and_once() {
     let (_engine, remote) = Engine::new(48_000);
     assert_eq!((remote.bar_skip(), remote.crash()), (None, CrashRule::Once));

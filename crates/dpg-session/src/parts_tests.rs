@@ -22,9 +22,7 @@ fn ghosts(pattern: &Pattern) -> Vec<u32> {
 #[test]
 fn new_parts_play_the_default_groove() {
     let (parts, _) = parts();
-    let laps = parts.build_laps();
-    assert_eq!(laps.len(), 1);
-    let p = &laps[0];
+    let p = &parts.build();
     assert_eq!(
         ticks(p, Instrument::HiHat, None),
         [0, 6, 12, 18, 24, 30, 36, 42]
@@ -34,9 +32,9 @@ fn new_parts_play_the_default_groove() {
 }
 
 #[test]
-fn the_same_parts_build_the_same_laps() {
+fn the_same_parts_build_the_same_pattern() {
     let (parts, _) = parts();
-    assert_eq!(parts.build_laps(), parts.clone().build_laps());
+    assert_eq!(parts.build(), parts.clone().build());
 }
 
 #[test]
@@ -47,7 +45,7 @@ fn bars_stay_in_range() {
     parts.set_bars(0);
     assert_eq!(parts.bars, 1);
     parts.set_bars(2);
-    assert_eq!(parts.build_laps()[0].bars(), 2);
+    assert_eq!(parts.build().bars(), 2);
 }
 
 #[test]
@@ -74,9 +72,9 @@ fn a_new_ghost_count_starts_the_ladder_again() {
 fn ghost_notes_move_only_the_ghost_notes() {
     let (mut parts, mut rng) = parts();
     parts.set_ghosts(2);
-    let before = parts.build_laps().remove(0);
+    let before = parts.build();
     parts.generate_ghosts(&mut rng);
-    let after = parts.build_laps().remove(0);
+    let after = parts.build();
     assert_ne!(ghosts(&before), ghosts(&after));
     let others = |p: &Pattern| {
         p.hits()
@@ -93,15 +91,15 @@ fn ghost_random_steps_through_its_set_and_back() {
     let (mut parts, _) = parts();
     parts.set_ghosts(2);
     parts.set_ghost_random_count(3);
-    let first = ghosts(&parts.build_laps()[0]);
+    let first = ghosts(&parts.build());
     let mut seen = vec![first.clone()];
     for _ in 0..2 {
         parts.ghost_random();
-        seen.push(ghosts(&parts.build_laps()[0]));
+        seen.push(ghosts(&parts.build()));
     }
     parts.ghost_random();
     assert_eq!(parts.ghost_set.index(), 0);
-    assert_eq!(ghosts(&parts.build_laps()[0]), first);
+    assert_eq!(ghosts(&parts.build()), first);
     assert!(seen[1..].iter().any(|g| *g != first));
 }
 
@@ -131,39 +129,25 @@ fn choosing_a_pulse_turns_random_off() {
     parts.hi_hat_random();
     parts.set_pulse(NoteValue::Sixteenth);
     assert!(!parts.hi_hat_random);
-    assert_eq!(
-        ticks(&parts.build_laps()[0], Instrument::HiHat, None).len(),
-        16
-    );
+    assert_eq!(ticks(&parts.build(), Instrument::HiHat, None).len(), 16);
 }
 
 #[test]
-fn a_dotted_pulse_builds_its_laps_and_random_draws_each() {
+fn a_dotted_pulse_starts_on_the_one_and_random_keeps_to_it() {
     let (mut parts, _) = parts();
     parts.set_pulse(NoteValue::DottedEighth);
-    assert_eq!(parts.build_laps().len(), 3);
+    let hats = |parts: &Parts| ticks(&parts.build(), Instrument::HiHat, None);
+    assert_eq!(hats(&parts), [0, 9, 18, 27, 36, 45]);
     parts.hi_hat_random();
     parts.set_density(0);
-    let laps = parts.build_laps();
-    assert_eq!(laps.len(), 3);
-    let hats: Vec<_> = laps
-        .iter()
-        .map(|p| ticks(p, Instrument::HiHat, None))
-        .collect();
-    assert_ne!(hats[0], hats[1]);
+    assert_eq!(hats(&parts), [0, 36], "only the beats it lands on");
 }
 
 #[test]
 fn choosing_accents_again_places_them_afresh() {
     let (mut parts, mut rng) = parts();
     parts.set_base_kicks(0);
-    let accents = |parts: &Parts| {
-        ticks(
-            &parts.build_laps()[0],
-            Instrument::Snare,
-            Some(HitKind::Accent),
-        )
-    };
+    let accents = |parts: &Parts| ticks(&parts.build(), Instrument::Snare, Some(HitKind::Accent));
     parts.set_accents(2, &mut rng);
     let first = accents(&parts);
     assert_eq!(first.len(), 2);
@@ -178,7 +162,7 @@ fn choosing_accents_again_places_them_afresh() {
 fn generate_moves_base_kicks_but_keeps_their_count() {
     let (mut parts, mut rng) = parts();
     parts.set_base_kicks(3);
-    let kicks = |parts: &Parts| ticks(&parts.build_laps()[0], Instrument::Kick, None);
+    let kicks = |parts: &Parts| ticks(&parts.build(), Instrument::Kick, None);
     let first = kicks(&parts);
     assert_eq!(first.len(), 3);
     let moved = (0..8).any(|_| {
@@ -197,7 +181,7 @@ fn extra_kicks_climb_their_own_ladder() {
         parts.generate_extra_kicks(&mut rng);
         assert_eq!(parts.extra_kicks.level(), expected);
     }
-    let kicks = ticks(&parts.build_laps()[0], Instrument::Kick, None);
+    let kicks = ticks(&parts.build(), Instrument::Kick, None);
     assert!(kicks.iter().any(|t| t % 6 != 0), "{kicks:?}");
 }
 
