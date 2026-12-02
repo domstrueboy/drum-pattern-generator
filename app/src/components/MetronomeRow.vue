@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Metronome: on/off, BPM by 5 or by 1 - held, each keeps stepping - clicks
-// a beat, and its sound - each press of the sound button steps to the
-// next.
+// Metronome: on/off and BPM by 5 or by 1 - held, each keeps stepping -
+// then clicks a beat and its sound, each press of the sound button
+// stepping to the next.
 import { useLabels } from "../labels";
 import type { SessionState, Subdivision } from "../session";
 import { useHold } from "../useHold";
@@ -19,49 +19,80 @@ function nudge(by: number) {
 </script>
 
 <template>
-  <div class="row">
-    <button
-      class="wide"
-      :class="{ on: s.metronome }"
-      @click="send({ type: 'metronome' })"
-    >
-      {{ t.metronome }}
-    </button>
-    <div class="group bpm">
-      <button class="square" :aria-label="t.muchLess" v-bind="nudge(-5)">–5</button>
-      <button class="square" :aria-label="t.less" v-bind="nudge(-1)">–</button>
-      <span class="value">{{ Math.round(s.bpm) }}</span>
-      <button class="square" :aria-label="t.more" v-bind="nudge(1)">+</button>
-      <button class="square" :aria-label="t.muchMore" v-bind="nudge(5)">+5</button>
-      <span class="caption">{{ t.bpm }}</span>
-    </div>
-    <div class="group">
+  <div class="row metronome">
+    <div class="line">
       <button
-        v-for="value in subdivisions"
-        :key="value"
-        class="square"
-        :class="{ on: s.subdivision === value }"
-        @click="send({ type: 'subdivision', value })"
+        class="wide"
+        :class="{ on: s.metronome }"
+        @click="send({ type: 'metronome' })"
       >
-        {{ t.subdivisions[value] }}
+        {{ t.metronome }}
+      </button>
+      <div class="group bpm">
+        <button class="square" :aria-label="t.muchLess" v-bind="nudge(-5)">–5</button>
+        <button class="square" :aria-label="t.less" v-bind="nudge(-1)">–</button>
+        <span class="value">
+          <span class="number">{{ Math.round(s.bpm) }}</span>
+          <span class="caption">{{ t.bpm }}</span>
+        </span>
+        <button class="square" :aria-label="t.more" v-bind="nudge(1)">+</button>
+        <button class="square" :aria-label="t.muchMore" v-bind="nudge(5)">+5</button>
+      </div>
+    </div>
+    <div class="line">
+      <div class="group">
+        <button
+          v-for="value in subdivisions"
+          :key="value"
+          class="square"
+          :class="{ on: s.subdivision === value }"
+          @click="send({ type: 'subdivision', value })"
+        >
+          {{ t.subdivisions[value] }}
+        </button>
+      </div>
+      <button class="wide" @click="send({ type: 'metronomeSound' })">
+        🔊 {{ t.clickSounds[s.metronomeSound] }}
       </button>
     </div>
-    <button class="wide" @click="send({ type: 'metronomeSound' })">
-      🔊 {{ t.clickSounds[s.metronomeSound] }}
-    </button>
   </div>
 </template>
 
 <style scoped>
+/* A band in the metronome's colour, apart from the rows around it. */
+.metronome {
+  background: color-mix(in srgb, var(--on) 8%, var(--row));
+  border-top: 1px solid color-mix(in srgb, var(--on) 40%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--on) 40%, transparent);
+}
+
+/* The row breaks only between its halves: on/off with the tempo, then
+   the clicks - two lines on a phone, one where there's room. */
+.line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 /* A held finger repeats; a drag is a scroll, which ends the hold. */
 .bpm button {
   touch-action: manipulation;
 }
 
 .value {
-  width: 48px;
-  text-align: center;
+  width: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.05;
+}
+
+.number {
   font-family: ui-monospace, monospace;
   font-size: 20px;
+}
+
+.value .caption {
+  font-size: 10px;
 }
 </style>

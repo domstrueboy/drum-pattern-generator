@@ -17,7 +17,7 @@ Every label starts with a capital letter.
 | Area | What's there |
 |---|---|
 | Bars | Length 1 / 2 / 3 / 4 bars, then **Bar skip**. At the right edge, apart from the length: the view, stacked (all bars visible) or scrolled left-right. |
-| Metronome | **Metronome** toggle, BPM -5 / - / + / +5, subdivision 4 / 8 / 8т / 16, sound button. |
+| Metronome | **Metronome** toggle, BPM -5 / - / + / +5, subdivision 4 / 8 / 8т / 16, sound button - in a band of the metronome's colour, apart from the rows around it. On a phone, two lines: the toggle with the BPM, then subdivision and sound (the user, 2026-12-02). |
 | Transport | **Tap tempo** in the centre, **Start/Stop** under it. Left: **Sound**, **Grooves**, **Settings**, one under another. Right: **Drums** and **Metronome** faders, one above the other. |
 | Notation | Full width. |
 | Kit | The kit, whole, on the left: hi-hat, snare, kick and crash - the drums the app plays. Right of it a row for each: the **Hi-hat**, **Snare**, **Kick** and **Crash** buttons, then a volume fader and **S** (solo) / **M** (mute) - for the crash, where it plays. |

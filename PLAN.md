@@ -90,6 +90,7 @@ merged). They constrain steps 4, 5 and 10.
 | Output latency is reported per callback (`playback - callback` timestamps) | The playhead and kit highlights subtract it, so they match what's heard on any output, Bluetooth included |
 | Picking a file: the dialog plugin returns a `content://` URI; the fs plugin reads it from Rust | No storage permission needed; no JS file access |
 | Screen off worked without a foreground service on the test phone | The spec wants it on by default, with a setting to turn it off. Other vendors' battery savers may still stop it - revisit in step 11 |
+| The test phone's screen is 1200 px at 520 dpi: 369 CSS px wide, about 353 inside a row's padding | Lay rows out for it: a row's line breaks where its groups don't fit, so count the widths |
 | `tauri android build/dev` symlinks the library into `jniLibs`, which Windows refuses without Developer Mode | Turn on Developer Mode, or copy the `.so` and run `gradlew assembleArm64Debug -x rustBuildArm64Debug` |
 
 ## Roadmap
