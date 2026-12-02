@@ -739,3 +739,18 @@ fn a_language_is_chosen_and_kept() {
     );
     assert_eq!(s.language, Language::Russian);
 }
+
+#[test]
+fn the_screen_starts_held_upright_and_the_padlock_frees_it() {
+    let (mut session, _engine) = session();
+    assert_eq!(session.snapshot().rotation_lock, Some(Rotation::Portrait));
+    let s = apply(&mut session, &[Command::RotationLock { rotation: None }]);
+    assert_eq!(s.rotation_lock, None);
+    let s = apply(
+        &mut session,
+        &[Command::RotationLock {
+            rotation: Some(Rotation::ReversePortrait),
+        }],
+    );
+    assert_eq!(s.rotation_lock, Some(Rotation::ReversePortrait));
+}

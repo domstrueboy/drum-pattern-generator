@@ -1,5 +1,5 @@
 //! Where the last launch left off: the groove and everything around it -
-//! metronome, mixer, kit, theme, view, settings - as one file the shell writes as
+//! metronome, mixer, kit, theme, view, settings, the rotation lock - as one file the shell writes as
 //! things change and reads at launch. Only playing isn't kept.
 
 use dpg_engine::{CHANNELS, Channel, MixSettings};
@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::groove::{GROOVE_VERSION, GrooveFile};
 use crate::names::{ClickSoundName, InstrumentName, SubdivisionName};
-use crate::session::{Language, Theme, View};
+use crate::session::{Language, Rotation, Theme, View};
 use crate::snapshot::KitView;
 
 #[cfg(test)]
@@ -42,10 +42,18 @@ pub struct StateFile {
     /// The screen's language.
     #[serde(default)]
     pub language: Language,
+    /// Where the screen is held, `null` turning with the phone; portrait
+    /// in a state from before it existed.
+    #[serde(default = "portrait")]
+    pub rotation_lock: Option<Rotation>,
 }
 
 fn on() -> bool {
     true
+}
+
+fn portrait() -> Option<Rotation> {
+    Some(Rotation::Portrait)
 }
 
 /// The metronome's settings.

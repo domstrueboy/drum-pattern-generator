@@ -2,7 +2,7 @@
 // The one screen. Portrait: top to bottom as the spec lists it.
 // Landscape: the notation and the kit on the left, the other controls on
 // the right.
-import { computed, watchEffect } from "vue";
+import { computed, watch, watchEffect } from "vue";
 import BarsRow from "./components/BarsRow.vue";
 import KitPanel from "./components/KitPanel.vue";
 import MetronomeRow from "./components/MetronomeRow.vue";
@@ -10,7 +10,7 @@ import NotationView from "./components/NotationView.vue";
 import TransportRow from "./components/TransportRow.vue";
 import { setLanguage } from "./labels";
 import { LOOKS } from "./look";
-import type { SessionState } from "./session";
+import { ROTATIONS, type SessionState } from "./session";
 import { usePlayhead, useRefresh, useSession } from "./useSession";
 
 const { state } = useSession();
@@ -32,6 +32,15 @@ watchEffect(() => {
 
 // Settings' language, every label at once.
 watchEffect(() => setLanguage(s.value?.language ?? "phone"));
+
+// The padlock's hold on the screen, the last launch's from the start.
+watch(
+  () => s.value?.rotationLock,
+  (lock) => {
+    if (lock === undefined) return;
+    window.DpgOrientation?.hold(lock === null ? -1 : ROTATIONS.indexOf(lock));
+  },
+);
 
 // One playhead for the notation's line, the kit's lights and Tap
 // tempo's blink.

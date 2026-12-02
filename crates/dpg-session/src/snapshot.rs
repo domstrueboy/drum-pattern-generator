@@ -10,7 +10,7 @@ use crate::names::{
     PulseName, SubdivisionName,
 };
 use crate::notation::Notation;
-use crate::session::{Language, Theme, View};
+use crate::session::{Language, Rotation, Theme, View};
 
 /// The whole screen's state.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -49,6 +49,8 @@ pub struct Snapshot {
     pub screen_off: bool,
     /// Settings' language.
     pub language: Language,
+    /// Where the screen is held; `None` while it turns with the phone.
+    pub rotation_lock: Option<Rotation>,
     /// Bar skip, when on.
     pub bar_skip: Option<BarSkipView>,
     /// Where the crash plays.

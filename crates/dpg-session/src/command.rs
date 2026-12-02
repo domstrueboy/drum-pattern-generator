@@ -7,7 +7,7 @@ use crate::kits::Layer;
 use crate::names::{
     CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName, SubdivisionName,
 };
-use crate::session::{Language, Theme, View};
+use crate::session::{Language, Rotation, Theme, View};
 
 #[cfg(test)]
 #[path = "command_tests.rs"]
@@ -210,6 +210,12 @@ pub enum Command {
     Language {
         /// The phone's, or one chosen.
         language: Language,
+    },
+    /// The padlock in the corner: holds the screen where it is, or lets
+    /// it turn with the phone.
+    RotationLock {
+        /// Where to hold it; `None` lets it turn.
+        rotation: Option<Rotation>,
     },
     /// Settings' theme.
     Theme {

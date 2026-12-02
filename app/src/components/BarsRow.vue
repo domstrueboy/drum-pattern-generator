@@ -1,11 +1,11 @@
 <script setup lang="ts">
 // Bars: the pattern's length and Bar skip, then - apart from the count,
 // at the right edge - stacked or scrolled. Bar skip is a toggle: off, it
-// opens its menu; on, it turns off. On a phone the arrow in the corner
-// turns the screen a quarter each press.
+// opens its menu; on, it turns off. On a phone the padlock in the corner
+// holds the screen which way up it is, or lets it turn with the phone.
 import { computed } from "vue";
 import { useLabels } from "../labels";
-import type { SessionState } from "../session";
+import { ROTATIONS, type SessionState } from "../session";
 import { useMenu } from "../useMenu";
 import { useSession } from "../useSession";
 
@@ -13,10 +13,12 @@ const props = defineProps<{ s: SessionState }>();
 const { send } = useSession();
 const t = useLabels();
 const { menu, open } = useMenu();
-const canTurn = window.DpgOrientation !== undefined;
+const orientation = window.DpgOrientation;
 
-function turn() {
-  window.DpgOrientation?.next();
+// Held: let it turn. Free: hold it the way up it is now.
+function padlock() {
+  const now = ROTATIONS[orientation?.rotation() ?? 0] ?? "portrait";
+  send({ type: "rotationLock", rotation: props.s.rotationLock ? null : now });
 }
 
 // The button names the chosen variant once Bar skip is on.
@@ -33,13 +35,13 @@ function barSkipPressed() {
 <template>
   <div class="row">
     <button
-      v-if="canTurn"
+      v-if="orientation"
       class="square turn"
-      :aria-label="t.rotate"
-      :title="t.rotate"
-      @click="turn"
+      :aria-label="s.rotationLock ? t.freeRotation : t.holdRotation"
+      :title="s.rotationLock ? t.freeRotation : t.holdRotation"
+      @click="padlock"
     >
-      ↻
+      {{ s.rotationLock ? "🔒" : "🔓" }}
     </button>
     <span class="caption">{{ t.bars }}</span>
     <div class="group">

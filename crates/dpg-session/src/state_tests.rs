@@ -51,6 +51,9 @@ fn worked() -> (Session, Engine) {
         Command::Language {
             language: Language::English,
         },
+        Command::RotationLock {
+            rotation: Some(Rotation::Landscape),
+        },
     ] {
         s.apply(command, 0.0);
     }
@@ -76,6 +79,7 @@ fn a_launch_comes_back_where_the_last_left_off() {
         (a.kit, Theme::Rose, View::Scrolled)
     );
     assert_eq!((b.screen_off, b.language), (false, Language::English));
+    assert_eq!(b.rotation_lock, Some(Rotation::Landscape));
     assert!(!b.playing, "a launch never starts playing");
 }
 
@@ -128,7 +132,17 @@ fn a_state_from_before_the_settings_gets_their_defaults() {
     let object = json.as_object_mut().unwrap();
     object.remove("screenOff");
     object.remove("language");
+    object.remove("rotationLock");
     let file = StateFile::from_json(&json.to_string()).unwrap();
     assert!(file.screen_off);
     assert_eq!(file.language, Language::Phone);
+    assert_eq!(file.rotation_lock, Some(Rotation::Portrait));
+}
+
+#[test]
+fn a_screen_turning_with_the_phone_comes_back_turning() {
+    let (mut before, _a) = worked();
+    before.apply(Command::RotationLock { rotation: None }, 0.0);
+    let file = StateFile::from_json(&before.state().to_json()).unwrap();
+    assert_eq!(file.rotation_lock, None);
 }

@@ -80,7 +80,8 @@ export interface Labels {
   language: string;
   /** Each language in itself, so it's found whatever the screen reads. */
   languages: Record<Language, string>;
-  rotate: string;
+  holdRotation: string;
+  freeRotation: string;
   fewer: string;
   plenty: string;
   themeRows: { dark: string; light: string };
@@ -182,7 +183,8 @@ const en: Labels = {
   on: "On",
   language: "Language",
   languages: { phone: "As the phone", english: "English", russian: "Русский" },
-  rotate: "Turn the screen",
+  holdRotation: "Hold the screen this way up",
+  freeRotation: "Let the screen turn",
   fewer: "Fewer",
   plenty: "More",
   themeRows: { dark: "Dark", light: "Light" },
@@ -291,7 +293,8 @@ const ru: Labels = {
   on: "Вкл.",
   language: "Язык",
   languages: { phone: "Как в телефоне", english: "English", russian: "Русский" },
-  rotate: "Повернуть экран",
+  holdRotation: "Зафиксировать поворот",
+  freeRotation: "Разрешить поворот",
   fewer: "Меньше",
   plenty: "Больше",
   themeRows: { dark: "Тёмные", light: "Светлые" },

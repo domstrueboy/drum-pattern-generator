@@ -99,7 +99,7 @@ Ordered. One step at a time, each a commit.
 ### Next session - start here
 
 1. **Step 9's agreed items**, in the order under its table, one commit
-   each - 9.1 is done, 9.2 next; the plan for each is under the table.
+   each - 9.1 and 9.2 are done, 9.3 next; the plan for each is under the table.
    Meanwhile the user takes the spec's *Open questions* (9k, 9l, 9n,
    9p) to the author.
 2. **Step 10: the code review** - the whole codebase, before it grows
@@ -544,8 +544,7 @@ Within v2 a field is only added (with a default) or dropped (ignored
 on reading), never changed in meaning: grooves the phone saves between
 9.4 and 9.6 keep opening, without a v3.
 
-Recommended, for the user to confirm: the orientation lock survives a
-restart (9.2); every Random - hi-hat, accents, ghosts, kick - works as
+Recommended, for the user to confirm: every Random - hi-hat, accents, ghosts, kick - works as
 9g's, one component (9.4-9.6); ghost Random at the level Generate
 reached (9.5); kick Random keeps each bar's 1, as base kicks do (9.6 -
 or ask the author, who said "anywhere").
@@ -553,7 +552,11 @@ or ask the author, who said "anywhere").
 Done: 9.1 (Stacked / Scrolled at the Bars row's right edge; BPM -5 / -
 / + / +5, each repeating while held - `useHold.ts`, input only; a frame
 round Random and Density, in the menu's colour - `MenuPanel`'s `.frame`,
-for 9.5 and 9.6's Randoms too).
+for 9.5 and 9.6's Randoms too), 9.2 (the padlock: `Rotation` and
+`rotation_lock` in the session, its snapshot and `state.json` - a state
+from before it is held upright; `MainActivity.kt` holds one of the four
+ways or turns with the sensor; a launch keeps the lock, as the user
+let stand, 2026-12-02).
 
 ### 10. A code review
 

@@ -76,6 +76,21 @@ pub enum Language {
     Russian,
 }
 
+/// Which way up the screen is, a quarter turn at a time from the
+/// phone's own portrait.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Rotation {
+    /// Upright: the screen's first look.
+    Portrait,
+    /// On its side, a quarter turn left.
+    Landscape,
+    /// Upside down.
+    ReversePortrait,
+    /// On its other side.
+    ReverseLandscape,
+}
+
 /// The kit chosen in the Sound menu.
 #[derive(Debug, Clone, PartialEq)]
 enum Choice {
@@ -118,6 +133,8 @@ pub struct Session {
     /// Play with the screen off: playing goes on in the background.
     screen_off: bool,
     language: Language,
+    /// Where the screen is held; `None` turns it with the phone.
+    rotation_lock: Option<Rotation>,
 }
 
 /// The whole kit in one style, made at `rate` off the audio thread and
@@ -159,6 +176,7 @@ impl Session {
             grooves_error: None,
             screen_off: true,
             language: Language::default(),
+            rotation_lock: Some(Rotation::Portrait),
         }
     }
 
@@ -260,6 +278,7 @@ impl Session {
             Command::Theme { theme } => self.theme = theme,
             Command::ScreenOff { on } => self.screen_off = on,
             Command::Language { language } => self.language = language,
+            Command::RotationLock { rotation } => self.rotation_lock = rotation,
             Command::SaveGroove { name } => self.save_groove(&name),
             Command::OpenGroove { id } => self.open_saved(id),
             Command::DeleteGroove { id } => self.delete_groove(id),
@@ -354,6 +373,7 @@ impl Session {
             theme: self.theme,
             screen_off: self.screen_off,
             language: self.language,
+            rotation_lock: self.rotation_lock,
             bar_skip: remote.bar_skip().map(|s| BarSkipView {
                 play: s.play(),
                 skip: s.skip(),
@@ -452,6 +472,7 @@ impl Session {
             view: self.view,
             screen_off: self.screen_off,
             language: self.language,
+            rotation_lock: self.rotation_lock,
         }
     }
 
@@ -483,6 +504,7 @@ impl Session {
         self.view = state.view;
         self.screen_off = state.screen_off;
         self.language = state.language;
+        self.rotation_lock = state.rotation_lock;
     }
 
     /// Where the notation shows the sound at `now`, a steady clock in

@@ -29,10 +29,11 @@ width, and has **Back** at the top. A submenu opens under the notation
 and the transport without covering them. (The user, 2026-11-30: the
 author's layout had a half-visible photo right of the buttons.)
 
-**Orientation:** a small arrow button in the top-left corner steps
-through the four orientations, a quarter turn each press - portrait,
-landscape, portrait upside down, landscape the other way. The screen
-never rotates on its own.
+**Orientation:** a padlock in the top-left corner, as Android's own
+rotation lock (the author, 2026-11-30). Locked, the screen stays which
+way up it is; pressed, it turns with the phone - all four ways,
+upside down too; pressed again, it stays where it is now. First
+launch: locked, portrait. A launch keeps the last one's lock.
 
 **Landscape:** the notation and the kit share the left half, notation
 above; Bars, Metronome and the transport stack on the right. The

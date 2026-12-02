@@ -17,6 +17,9 @@ export type View = "stacked" | "scrolled";
 export type Fader = "drums" | "metronome" | Instrument;
 export type Layer = "normal" | "ghost";
 export type Language = "phone" | "english" | "russian";
+/** Which way up the screen is, in the order Android numbers them. */
+export const ROTATIONS = ["portrait", "landscape", "reversePortrait", "reverseLandscape"] as const;
+export type Rotation = (typeof ROTATIONS)[number];
 
 export type Command =
   | { type: "startStop" }
@@ -40,6 +43,7 @@ export type Command =
   | { type: "theme"; theme: Theme }
   | { type: "screenOff"; on: boolean }
   | { type: "language"; language: Language }
+  | { type: "rotationLock"; rotation: Rotation | null }
   | { type: "saveGroove"; name: string }
   | { type: "openGroove"; id: number }
   | { type: "deleteGroove"; id: number }
@@ -179,6 +183,8 @@ export interface SessionState {
   screenOff: boolean;
   /** Settings' language. */
   language: Language;
+  /** Where the screen is held; `null` while it turns with the phone. */
+  rotationLock: Rotation | null;
   barSkip: { play: number; skip: number } | null;
   crash: Crash;
   hiHat: {

@@ -117,4 +117,14 @@ fn grooves_and_settings_read_from_the_ui_json() {
             language: Language::Russian
         }
     );
+    assert_eq!(
+        parse(r#"{"type":"rotationLock","rotation":"reverseLandscape"}"#),
+        Command::RotationLock {
+            rotation: Some(Rotation::ReverseLandscape)
+        }
+    );
+    assert_eq!(
+        parse(r#"{"type":"rotationLock","rotation":null}"#),
+        Command::RotationLock { rotation: None }
+    );
 }

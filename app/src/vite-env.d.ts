@@ -6,7 +6,10 @@ declare module "*.vue" {
   export default component;
 }
 
-/** Android's orientation call (MainActivity.kt); absent on the desktop. */
+/**
+ * Android's orientation calls (MainActivity.kt); absent on the desktop.
+ * A rotation is an index into `ROTATIONS`; `hold(-1)` lets the screen turn.
+ */
 interface Window {
-  DpgOrientation?: { next(): void };
+  DpgOrientation?: { rotation(): number; hold(rotation: number): void };
 }
