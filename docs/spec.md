@@ -150,17 +150,22 @@ the start** (the default), **every квадрат** (4 bars), **every 2
 
 ## Random
 
-Hi-hat and ghost notes each have **Random** with a count N from 1 to
-24, 4 to start with: a set of N variants, within the chosen settings; each press steps to
-the next one, and after the last back to the first.
+Hi-hat and ghost notes each have **Random**, within the chosen
+settings.
 
-- **Hi-hat:** hi-hats at random places on the chosen pulse's grid. The
-  beats (1, 2, 3, 4 in 4/4) always keep their hi-hat, where the pulse
-  lands on them; each other hit stays with the chance the **Density**
-  setting gives - by default a coin toss, about half. No bar is left
-  empty.
-- **Ghost notes:** the ghost notes for the chosen count and level,
-  placed afresh for each variant.
+- **Hi-hat** (the author, 2026-11-30): each press of **Random** plays
+  a fresh variant, without end; **◀** and **▶** beside it step back
+  and forward through those heard - the last 32 - and the button
+  shows which, as **Random 3/7**. Keeping one for good is saving the
+  groove. A variant puts hi-hats at random places on the chosen
+  pulse's grid: the beats (1, 2, 3, 4 in 4/4) always keep their
+  hi-hat, where the pulse lands on them; each other hit stays with the
+  chance the **Density** setting gives - by default a coin toss, about
+  half. No bar is left empty.
+- **Ghost notes:** a count N of variants from 1 to 24, 4 to start
+  with: the ghost notes for the chosen count and level, placed afresh
+  for each; each press steps to the next one, and after the last back
+  to the first.
 
 ## Hi-hat submenu
 

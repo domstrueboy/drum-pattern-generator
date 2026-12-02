@@ -19,7 +19,7 @@ mod state;
 mod test_util;
 
 pub use command::{Command, Fader};
-pub use groove::{GROOVE_VERSION, GrooveError, GrooveFile, HitFile, PartsFile};
+pub use groove::{GROOVE_VERSION, GrooveError, GrooveFile, HistoryFile, HitFile, PartsFile};
 pub use grooves::{GrooveEntry, Grooves};
 pub use kits::{KitEntry, Layer, Library, NeedsNormal, Sample, Samples, UserKit};
 pub use names::{
@@ -27,7 +27,7 @@ pub use names::{
     PulseName, SubdivisionName,
 };
 pub use notation::{CountView, Event, Group, Notation, NoteHit, Tuplet, notation};
-pub use parts::{Ladder, MAX_COUNT, Parts, RANDOM_COUNT, Set};
+pub use parts::{HISTORY, History, Ladder, MAX_COUNT, Parts, RANDOM_COUNT, Set};
 pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, blink, lights};
 pub use session::{Language, Rotation, Session, Theme, View};
 pub use snapshot::{

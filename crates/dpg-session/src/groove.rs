@@ -1,23 +1,25 @@
 //! A groove as a file: the hits exactly as they play, every menu choice
 //! behind them, and how it's played - bars, Bar skip, the crash, the
 //! tempo. The hits are kept, not just the seeds: a later `rand` may draw
-//! differently, and the groove must come back as it was.
+//! differently, and the groove must come back as it was. An older
+//! version is brought up to this one as it's read.
 
 use dpg_engine::{BPM_MAX, BPM_MIN, BarSkip};
 use drum_patterns::{
     EXTRA_KICK_LEVELS, GHOST_LEVELS, Hit, MAX_BARS, Pattern, TimeSignature, Variants,
 };
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 
 use crate::names::{CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PulseName};
-use crate::parts::{Ladder, MAX_COUNT, Parts, Set};
+use crate::parts::{HISTORY, History, Ladder, MAX_COUNT, Parts, Set};
 
 #[cfg(test)]
 #[path = "groove_tests.rs"]
 mod tests;
 
-/// The format this build writes, and the only one it reads.
-pub const GROOVE_VERSION: u32 = 1;
+/// The format this build writes. It reads version 1 too.
+pub const GROOVE_VERSION: u32 = 2;
 
 /// A whole groove, as JSON.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -33,9 +35,8 @@ pub struct GrooveFile {
     pub crash: CrashName,
     /// The menus' choices and seeds.
     pub parts: PartsFile,
-    /// The pattern's hits, as one lap: a file from before dotted pulses
-    /// started over each loop may hold more, of which the first is kept.
-    pub laps: Vec<Vec<HitFile>>,
+    /// The pattern's hits.
+    pub hits: Vec<HitFile>,
 }
 
 /// One hit.
@@ -65,8 +66,8 @@ pub struct PartsFile {
     pub density: u8,
     /// Where the hi-hat is accented.
     pub hi_hat_accents: HiHatAccentsName,
-    /// The hi-hat Random's seed, variants and the one playing.
-    pub hi_hat_set: (u64, u8, u8),
+    /// The hi-hat Random's variants heard and the one playing.
+    pub hi_hat_variants: HistoryFile,
     /// The snare's time feel.
     pub feel: FeelName,
     /// Snare accents a bar.
@@ -87,6 +88,15 @@ pub struct PartsFile {
     pub ghost_set: (u64, u8, u8),
 }
 
+/// Random's variants heard, oldest first, and the one playing.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HistoryFile {
+    /// Each variant's seed.
+    pub seeds: Vec<u64>,
+    /// The one playing, from 0.
+    pub index: usize,
+}
+
 /// Why a file isn't a groove this build can open.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GrooveError {
@@ -102,7 +112,7 @@ impl std::fmt::Display for GrooveError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::Unreadable(why) => write!(f, "not a groove file: {why}"),
-            Self::Version(v) => write!(f, "a groove file of version {v}, not {GROOVE_VERSION}"),
+            Self::Version(v) => write!(f, "a groove file of version {v}, newer than this app"),
             Self::Invalid(what) => write!(f, "a groove file with a bad {what}"),
         }
     }
@@ -116,14 +126,12 @@ impl GrooveFile {
         serde_json::to_string_pretty(self).expect("a groove always serializes")
     }
 
-    /// Read from JSON; checked when opened.
+    /// Read from JSON of this version or an older one; checked when
+    /// opened.
     pub fn from_json(json: &str) -> Result<Self, GrooveError> {
-        let file: Self =
-            serde_json::from_str(json).map_err(|e| GrooveError::Unreadable(e.to_string()))?;
-        if file.version != GROOVE_VERSION {
-            return Err(GrooveError::Version(file.version));
-        }
-        Ok(file)
+        let mut value: Value = serde_json::from_str(json).map_err(unreadable)?;
+        upgrade(&mut value)?;
+        serde_json::from_value(value).map_err(unreadable)
     }
 
     /// The parts and the pattern it holds, every value checked.
@@ -137,11 +145,8 @@ impl GrooveFile {
             Some((play, skip)) => Some(BarSkip::new(play, skip).ok_or(Invalid("bar skip"))?),
         };
         let parts = self.parts.unpack()?;
-        // The first lap is what a dotted pulse plays now that it starts
-        // over each loop.
-        let hits = self.laps.first().ok_or(Invalid("laps"))?;
         let mut pattern = Pattern::new(parts.time, parts.bars).map_err(|_| Invalid("bars"))?;
-        for h in hits {
+        for h in &self.hits {
             pattern
                 .set(Hit {
                     tick: h.tick,
@@ -158,6 +163,51 @@ impl GrooveFile {
             pattern,
         })
     }
+}
+
+fn unreadable(e: serde_json::Error) -> GrooveError {
+    GrooveError::Unreadable(e.to_string())
+}
+
+/// Brings a groove's JSON of an older version up to this one, in place.
+pub(crate) fn upgrade(json: &mut Value) -> Result<(), GrooveError> {
+    match json.get("version").and_then(Value::as_u64) {
+        Some(1) => upgrade_v1(json),
+        Some(v) if v == u64::from(GROOVE_VERSION) => Ok(()),
+        Some(v) => Err(GrooveError::Version(v.try_into().unwrap_or(u32::MAX))),
+        None => Err(GrooveError::Unreadable("no version".into())),
+    }
+}
+
+/// Version 1 kept a lap for each time through a dotted pulse, and the
+/// hi-hat's Random as a set of variants. Version 2 keeps the first lap -
+/// what a dotted pulse plays now that it starts over each loop - and the
+/// set's variants as the ones heard, at their exact seeds, the one
+/// playing still playing.
+fn upgrade_v1(json: &mut Value) -> Result<(), GrooveError> {
+    use GrooveError::Invalid;
+    let shape = || GrooveError::Unreadable("not a version 1 groove".into());
+    let file = json.as_object_mut().ok_or_else(shape)?;
+    let laps = file.remove("laps").ok_or_else(shape)?;
+    let first = laps.get(0).cloned().ok_or(Invalid("laps"))?;
+    file.insert("hits".into(), first);
+    let parts = file
+        .get_mut("parts")
+        .and_then(Value::as_object_mut)
+        .ok_or_else(shape)?;
+    let set = parts.remove("hiHatSet").ok_or_else(shape)?;
+    let (seed, count, index): (u64, u8, u8) = serde_json::from_value(set).map_err(unreadable)?;
+    let variants = Variants::new(seed, count);
+    if variants.count() != count || index >= count {
+        return Err(Invalid("hi-hat variants"));
+    }
+    let seeds: Vec<u64> = (0..count).map(|i| variants.seed(i)).collect();
+    parts.insert(
+        "hiHatVariants".into(),
+        json!({ "seeds": seeds, "index": index }),
+    );
+    file.insert("version".into(), GROOVE_VERSION.into());
+    Ok(())
 }
 
 /// A groove opened: what the session takes from it.
@@ -184,17 +234,15 @@ pub(crate) fn pack(
         bar_skip: bar_skip.map(|s| (s.play(), s.skip())),
         crash,
         parts: PartsFile::pack(parts),
-        laps: vec![
-            pattern
-                .hits()
-                .iter()
-                .map(|h| HitFile {
-                    tick: h.tick,
-                    instrument: h.instrument.into(),
-                    kind: h.kind.into(),
-                })
-                .collect(),
-        ],
+        hits: pattern
+            .hits()
+            .iter()
+            .map(|h| HitFile {
+                tick: h.tick,
+                instrument: h.instrument.into(),
+                kind: h.kind.into(),
+            })
+            .collect(),
     }
 }
 
@@ -209,7 +257,10 @@ impl PartsFile {
             hi_hat_random: p.hi_hat_random,
             density: p.density,
             hi_hat_accents: p.hi_hat_accents.into(),
-            hi_hat_set: set(&p.hi_hat_set),
+            hi_hat_variants: HistoryFile {
+                seeds: p.hi_hat_history.seeds.clone(),
+                index: p.hi_hat_history.index,
+            },
             feel: p.feel.into(),
             accents: p.accents,
             snare_seed: p.snare_seed,
@@ -251,6 +302,12 @@ impl PartsFile {
         if self.density > 100 {
             return Err(Invalid("density"));
         }
+        let HistoryFile { seeds, index } = &self.hi_hat_variants;
+        let heard = !seeds.is_empty() && *index < seeds.len();
+        let unheard = seeds.is_empty() && *index == 0 && !self.hi_hat_random;
+        if seeds.len() > HISTORY || !(heard || unheard) {
+            return Err(Invalid("hi-hat variants"));
+        }
         Ok(Parts {
             time,
             bars: self.bars,
@@ -258,7 +315,10 @@ impl PartsFile {
             hi_hat_random: self.hi_hat_random,
             density: self.density,
             hi_hat_accents: self.hi_hat_accents.into(),
-            hi_hat_set: set(self.hi_hat_set, "hi-hat variants")?,
+            hi_hat_history: History {
+                seeds: seeds.clone(),
+                index: *index,
+            },
             feel: self.feel.into(),
             accents: count(self.accents, "accents")?,
             snare_seed: self.snare_seed,

@@ -133,13 +133,12 @@ pub enum Command {
         /// `4`, `8`, `16`, `4t`, `8t`, `16t`, `4.` or `8.`.
         value: PulseName,
     },
-    /// The hi-hat's Random.
+    /// The hi-hat's Random: a fresh variant.
     HiHatRandom,
-    /// How many variants the hi-hat's Random holds.
-    HiHatRandomCount {
-        /// 1 to 24.
-        count: u8,
-    },
+    /// The hi-hat's Random: back to the variant heard before.
+    HiHatRandomBack,
+    /// The hi-hat's Random: on to the variant heard after.
+    HiHatRandomForward,
     /// The hi-hat's Density.
     Density {
         /// Off-beat hits kept, in percent.

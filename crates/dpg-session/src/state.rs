@@ -6,7 +6,7 @@ use dpg_engine::{CHANNELS, Channel, MixSettings};
 use drum_patterns::Instrument;
 use serde::{Deserialize, Serialize};
 
-use crate::groove::{GROOVE_VERSION, GrooveFile};
+use crate::groove::{GrooveFile, upgrade};
 use crate::names::{ClickSoundName, InstrumentName, SubdivisionName};
 use crate::session::{Language, Rotation, Theme, View};
 use crate::snapshot::KitView;
@@ -91,12 +91,14 @@ impl StateFile {
         serde_json::to_string_pretty(self).expect("a state always serializes")
     }
 
-    /// Read from JSON; `None` if it isn't this version's state, so the
-    /// launch starts fresh.
+    /// Read from JSON, its groove brought up to this version; `None` if
+    /// it isn't this version's state, so the launch starts fresh.
     pub fn from_json(json: &str) -> Option<Self> {
-        serde_json::from_str::<Self>(json)
+        let mut value: serde_json::Value = serde_json::from_str(json).ok()?;
+        upgrade(value.get_mut("groove")?).ok()?;
+        serde_json::from_value::<Self>(value)
             .ok()
-            .filter(|s| s.version == STATE_VERSION && s.groove.version == GROOVE_VERSION)
+            .filter(|s| s.version == STATE_VERSION)
     }
 }
 

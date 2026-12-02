@@ -5,7 +5,7 @@ use crate::command::{Command, Fader};
 use crate::kits::{Layer, Library, Sample, UserKit};
 use crate::names::{PresetName, PulseName};
 use crate::session::Session;
-use crate::test_util::{TempDir, wav};
+use crate::test_util::{TempDir, as_version_1, wav};
 
 fn session(seed: u64) -> (Session, Engine) {
     let (engine, remote) = Engine::new(48_000);
@@ -117,6 +117,20 @@ fn a_saved_kit_comes_back_and_a_lost_one_leaves_the_preset() {
     let s = gone.snapshot();
     assert_eq!(s.kit, KitView::Preset(PresetName::Rock));
     assert_eq!(s.kit_error, None, "a lost kit isn't an error on launch");
+}
+
+#[test]
+fn a_state_from_the_0_2_0_draft_comes_back() {
+    let (before, _a) = worked();
+    let mut json: serde_json::Value = serde_json::from_str(&before.state().to_json()).unwrap();
+    as_version_1(&mut json["groove"], 3, serde_json::json!([]));
+    let file = StateFile::from_json(&json.to_string()).unwrap();
+    let (mut after, _b) = session(42);
+    after.restore(&file);
+    let (a, b) = (before.snapshot(), after.snapshot());
+    assert_eq!(b.hits, a.hits);
+    assert_eq!((b.hi_hat.random_heard, b.hi_hat.random_index), (4, 2));
+    assert_eq!(b.theme, a.theme);
 }
 
 #[test]

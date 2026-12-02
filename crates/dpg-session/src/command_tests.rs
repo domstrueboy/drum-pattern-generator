@@ -45,8 +45,8 @@ fn commands_read_from_the_ui_json() {
         Command::Theme { theme: Theme::Rose }
     );
     assert_eq!(
-        parse(r#"{"type":"hiHatRandomCount","count":8}"#),
-        Command::HiHatRandomCount { count: 8 }
+        parse(r#"{"type":"hiHatRandomBack"}"#),
+        Command::HiHatRandomBack
     );
     assert_eq!(
         parse(r#"{"type":"view","view":"scrolled"}"#),

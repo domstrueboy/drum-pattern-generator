@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // Hi-hat: the pulse in three columns (straight, triplet, dotted), accents
-// on the beats or the и, and in one frame Random with its count of
-// variants and Density, which only Random uses.
+// on the beats or the и, and in one frame Random - a fresh variant each
+// press, back and forward through those heard - and Density, which only
+// Random uses.
 import { useLabels } from "../labels";
 import type { HiHatAccents, Pulse, SessionState } from "../session";
 import { useSession } from "../useSession";
-import CountStepper from "./CountStepper.vue";
 import MenuPanel from "./MenuPanel.vue";
+import RandomStepper from "./RandomStepper.vue";
 
 defineProps<{ s: SessionState }>();
 const { send } = useSession();
@@ -55,25 +56,14 @@ function density(event: Event) {
     <div class="frame">
       <div class="field">
         <span class="caption">{{ t.random }}</span>
-        <div class="options">
-          <button
-            class="wide"
-            :class="{ on: s.hiHat.random }"
-            @click="send({ type: 'hiHatRandom' })"
-          >
-            {{ t.random }}
-            <template v-if="s.hiHat.random">
-              {{ s.hiHat.randomIndex + 1 }}/{{ s.hiHat.randomCount }}
-            </template>
-          </button>
-          <CountStepper
-            :value="s.hiHat.randomCount"
-            :min="1"
-            :max="s.limits.variants"
-            :label="t.variants"
-            @change="(count) => send({ type: 'hiHatRandomCount', count })"
-          />
-        </div>
+        <RandomStepper
+          :on="s.hiHat.random"
+          :index="s.hiHat.randomIndex"
+          :heard="s.hiHat.randomHeard"
+          @fresh="send({ type: 'hiHatRandom' })"
+          @back="send({ type: 'hiHatRandomBack' })"
+          @forward="send({ type: 'hiHatRandomForward' })"
+        />
       </div>
       <label class="field">
         <span class="caption">{{ t.density }} {{ s.hiHat.density }}%</span>

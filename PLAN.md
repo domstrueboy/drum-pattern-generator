@@ -100,7 +100,7 @@ Ordered. One step at a time, each a commit.
 ### Next session - start here
 
 1. **Step 9's agreed items**, in the order under its table, one commit
-   each - 9.1 to 9.3 are done, 9.4 next; the plan for each is under the table.
+   each - 9.1 to 9.4 are done, 9.5 next; the plan for each is under the table.
    Meanwhile the user takes the spec's *Open questions* (9k, 9l, 9n,
    9p) to the author.
 2. **Step 10: the code review** - the whole codebase, before it grows
@@ -545,8 +545,7 @@ Within v2 a field is only added (with a default) or dropped (ignored
 on reading), never changed in meaning: grooves the phone saves between
 9.4 and 9.6 keep opening, without a v3.
 
-Recommended, for the user to confirm: every Random - hi-hat, accents, ghosts, kick - works as
-9g's, one component (9.4-9.6); ghost Random at the level Generate
+Recommended, for the user to confirm: ghost Random at the level Generate
 reached (9.5); kick Random keeps each bar's 1, as base kicks do (9.6 -
 or ask the author, who said "anywhere").
 
@@ -563,7 +562,13 @@ let stand, 2026-12-02).
 from every layer - `Remote::set_pattern`, one pattern in the engine,
 the playhead and the snapshot (`hits`, `notation`); the groove file is
 still v1, written with one lap, and a file of several opens with the
-first, which is what 9f plays).
+first, which is what 9f plays), 9.4 (hi-hat Random: `History` in `parts.rs`,
+a fresh variant a press, back and forward, the last 32; one
+`RandomStepper.vue` for every Random to come. Groove file v2 - `hits`,
+`hiHatVariants` - and v1 upgraded on reading, as JSON, before it's
+parsed: the first lap, the set's variants at their exact seeds
+(`Variants::seed`); `state.json` goes the same way. Every Random
+working alike stands, the user not objecting, 2026-12-02).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of

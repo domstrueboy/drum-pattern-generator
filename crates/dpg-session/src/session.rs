@@ -306,10 +306,12 @@ impl Session {
             }
             Command::Bars { count } => self.change(|p| p.set_bars(count)),
             Command::Pulse { value } => self.change(|p| p.set_pulse(value.into())),
-            Command::HiHatRandom => self.change(Parts::hi_hat_random),
-            Command::HiHatRandomCount { count } => {
-                self.change(|p| p.set_hi_hat_random_count(count));
+            Command::HiHatRandom => {
+                parts.hi_hat_random(rng);
+                self.rebuild();
             }
+            Command::HiHatRandomBack => self.change(Parts::hi_hat_random_back),
+            Command::HiHatRandomForward => self.change(Parts::hi_hat_random_forward),
             Command::Density { percent } => self.change(|p| p.set_density(percent)),
             Command::HiHatAccents { accents } => {
                 self.change(|p| p.hi_hat_accents = accents.into());
@@ -388,8 +390,8 @@ impl Session {
             hi_hat: HiHatView {
                 pulse: parts.pulse.into(),
                 random: parts.hi_hat_random,
-                random_count: parts.hi_hat_set.count(),
-                random_index: parts.hi_hat_set.index(),
+                random_heard: parts.hi_hat_history.len() as u8,
+                random_index: parts.hi_hat_history.index() as u8,
                 density: parts.density,
                 accents: parts.hi_hat_accents.into(),
             },

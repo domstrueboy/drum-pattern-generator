@@ -1,4 +1,5 @@
-//! Generated audio files and throwaway folders shared by the tests.
+//! Generated audio files, throwaway folders and old file formats shared
+//! by the tests.
 
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
@@ -56,4 +57,18 @@ impl Drop for TempDir {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
+}
+
+/// A groove's JSON turned back into version 1, as the 0.2.0 draft wrote
+/// it: `laps` - the hits, then a lap holding only `later` - and the
+/// hi-hat's Random as a set of 4 variants, `seed`, the third playing.
+pub fn as_version_1(groove: &mut serde_json::Value, seed: u64, later: serde_json::Value) {
+    let file = groove.as_object_mut().unwrap();
+    file.insert("version".into(), 1.into());
+    let hits = file.remove("hits").unwrap();
+    file.insert("laps".into(), serde_json::json!([hits, later]));
+    let parts = file["parts"].as_object_mut().unwrap();
+    parts.remove("hiHatVariants");
+    parts.insert("hiHatSet".into(), serde_json::json!([seed, 4, 2]));
+    parts.insert("hiHatRandom".into(), true.into());
 }

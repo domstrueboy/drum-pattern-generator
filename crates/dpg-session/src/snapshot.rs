@@ -114,8 +114,8 @@ pub struct HiHatView {
     pub pulse: PulseName,
     /// Whether Random plays instead of the full pulse.
     pub random: bool,
-    /// Random's variants.
-    pub random_count: u8,
+    /// Random's variants heard, the most it remembers.
+    pub random_heard: u8,
     /// Random's variant playing, from 0.
     pub random_index: u8,
     /// Off-beat hits Random keeps, in percent.

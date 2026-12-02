@@ -96,6 +96,8 @@ export interface Labels {
   pulse: string;
   pulses: Record<Pulse, string>;
   random: string;
+  previousVariant: string;
+  nextVariant: string;
   variants: string;
   density: string;
   feel: string;
@@ -207,6 +209,8 @@ const en: Labels = {
   pulse: "Pulse",
   pulses: { "4": "4", "8": "8", "16": "16", "4t": "4t", "8t": "8t", "16t": "16t", "4.": "4.", "8.": "8." },
   random: "Random",
+  previousVariant: "The variant before",
+  nextVariant: "The variant after",
   variants: "Variants",
   density: "Density",
   feel: "Time feel",
@@ -318,6 +322,8 @@ const ru: Labels = {
   pulse: "Пульсация",
   pulses: { "4": "4", "8": "8", "16": "16", "4t": "4т", "8t": "8т", "16t": "16т", "4.": "4.", "8.": "8." },
   random: "Случайно",
+  previousVariant: "Предыдущий вариант",
+  nextVariant: "Следующий вариант",
   variants: "Вариантов",
   density: "Плотность",
   feel: "Время",

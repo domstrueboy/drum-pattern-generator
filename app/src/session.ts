@@ -53,7 +53,8 @@ export type Command =
   | { type: "crash"; rule: Crash }
   | { type: "pulse"; value: Pulse }
   | { type: "hiHatRandom" }
-  | { type: "hiHatRandomCount"; count: number }
+  | { type: "hiHatRandomBack" }
+  | { type: "hiHatRandomForward" }
   | { type: "density"; percent: number }
   | { type: "hiHatAccents"; accents: HiHatAccents }
   | { type: "feel"; feel: Feel }
@@ -190,7 +191,8 @@ export interface SessionState {
   hiHat: {
     pulse: Pulse;
     random: boolean;
-    randomCount: number;
+    /** Random's variants heard, the most it remembers. */
+    randomHeard: number;
     randomIndex: number;
     density: number;
     accents: HiHatAccents;

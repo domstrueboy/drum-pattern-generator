@@ -65,6 +65,59 @@ impl Set {
     }
 }
 
+/// The most variants Random remembers to step back through.
+pub const HISTORY: usize = 32;
+
+/// Random's variants heard, oldest first, each kept by its seed, and the
+/// one playing: Random adds a fresh one, back and forward step through
+/// them. Empty until Random is first pressed.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct History {
+    pub(crate) seeds: Vec<u64>,
+    pub(crate) index: usize,
+}
+
+impl History {
+    /// How many variants it holds.
+    pub fn len(&self) -> usize {
+        self.seeds.len()
+    }
+
+    /// Whether Random was never pressed.
+    pub fn is_empty(&self) -> bool {
+        self.seeds.is_empty()
+    }
+
+    /// The variant playing, from 0.
+    pub fn index(&self) -> usize {
+        self.index
+    }
+
+    /// A fresh variant, played now; past [`HISTORY`] the oldest goes.
+    fn fresh(&mut self, seed: u64) {
+        if self.seeds.len() == HISTORY {
+            self.seeds.remove(0);
+        }
+        self.seeds.push(seed);
+        self.index = self.seeds.len() - 1;
+    }
+
+    fn back(&mut self) {
+        self.index = self.index.saturating_sub(1);
+    }
+
+    fn forward(&mut self) {
+        self.index = (self.index + 1).min(self.len().saturating_sub(1));
+    }
+
+    /// The playing variant's random source; `None` while empty.
+    fn rng(&self) -> Option<StdRng> {
+        self.seeds
+            .get(self.index)
+            .map(|&s| StdRng::seed_from_u64(s))
+    }
+}
+
 /// Generate's ladder: a count a bar, and a level each press raises.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Ladder {
@@ -107,7 +160,7 @@ pub struct Parts {
     pub(crate) hi_hat_random: bool,
     pub(crate) density: u8,
     pub(crate) hi_hat_accents: HiHatAccents,
-    pub(crate) hi_hat_set: Set,
+    pub(crate) hi_hat_history: History,
     pub(crate) feel: Feel,
     pub(crate) accents: u8,
     pub(crate) snare_seed: u64,
@@ -130,7 +183,7 @@ impl Parts {
             hi_hat_random: false,
             density: HI_HAT_DENSITY,
             hi_hat_accents: HiHatAccents::Beats,
-            hi_hat_set: Set::new(rng.random()),
+            hi_hat_history: History::default(),
             feel: Feel::Basic,
             accents: 0,
             snare_seed: rng.random(),
@@ -154,19 +207,23 @@ impl Parts {
         self.hi_hat_random = false;
     }
 
-    /// The hi-hat's Random: the first press turns it on, each after steps
-    /// to the next variant.
-    pub fn hi_hat_random(&mut self) {
-        if self.hi_hat_random {
-            self.hi_hat_set.step();
-        } else {
-            self.hi_hat_random = true;
-        }
+    /// The hi-hat's Random: a fresh variant, played at once - Random
+    /// turns on if it was off.
+    pub fn hi_hat_random(&mut self, rng: &mut impl Rng) {
+        self.hi_hat_history.fresh(rng.random());
+        self.hi_hat_random = true;
     }
 
-    /// How many variants the hi-hat's Random holds; back to the first.
-    pub fn set_hi_hat_random_count(&mut self, count: u8) {
-        self.hi_hat_set.set_count(count);
+    /// The variant heard before the one playing, Random on.
+    pub fn hi_hat_random_back(&mut self) {
+        self.hi_hat_history.back();
+        self.hi_hat_random = !self.hi_hat_history.is_empty();
+    }
+
+    /// The variant heard after the one playing, Random on.
+    pub fn hi_hat_random_forward(&mut self) {
+        self.hi_hat_history.forward();
+        self.hi_hat_random = !self.hi_hat_history.is_empty();
     }
 
     /// The share of Random's off-beat hits kept, in percent.
@@ -261,15 +318,11 @@ impl Parts {
             &mut self.ghost_set.rng(),
         );
 
-        if self.hi_hat_random {
-            hi_hat_random(
-                &mut pattern,
-                self.pulse,
-                self.density,
-                &mut self.hi_hat_set.rng(),
-            );
-        } else {
-            hi_hat_pulse(&mut pattern, self.pulse);
+        match self.hi_hat_history.rng() {
+            Some(mut rng) if self.hi_hat_random => {
+                hi_hat_random(&mut pattern, self.pulse, self.density, &mut rng);
+            }
+            _ => hi_hat_pulse(&mut pattern, self.pulse),
         }
         hi_hat_accents(&mut pattern, self.hi_hat_accents);
         pattern

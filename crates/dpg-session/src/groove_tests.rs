@@ -3,6 +3,7 @@ use dpg_engine::Engine;
 use super::*;
 use crate::command::Command;
 use crate::session::Session;
+use crate::test_util::as_version_1;
 
 fn session(seed: u64) -> (Session, Engine) {
     let (engine, remote) = Engine::new(48_000);
@@ -59,22 +60,41 @@ fn the_hits_come_from_the_file_not_from_the_seeds() {
     file.parts.base_kick_seed ^= 0xdead_beef;
     let (mut other, _b) = session(2);
     other.open_groove(&file).unwrap();
-    assert_eq!(other.groove().laps, saved.groove().laps);
+    assert_eq!(other.groove().hits, saved.groove().hits);
 }
 
 #[test]
-fn a_file_of_several_laps_opens_with_the_first() {
-    // Saved while a dotted pulse ran on across loops: lap 0 is what plays
-    // now that it starts over each loop.
+fn a_version_1_file_opens_with_its_first_lap_and_its_variants_heard() {
     let (saved, _a) = worked_groove();
-    let mut file = saved.groove();
-    let mut later = file.laps[0].clone();
-    later.retain(|h| h.instrument != InstrumentName::HiHat);
-    file.laps.push(later);
+    let mut json = serde_json::to_value(saved.groove()).unwrap();
+    as_version_1(&mut json, 11, serde_json::json!([]));
+    let file = GrooveFile::from_json(&json.to_string()).unwrap();
+    assert_eq!(file.version, GROOVE_VERSION);
+    assert_eq!(file.hits, saved.groove().hits, "the first lap");
+    let set = Variants::new(11, 4);
+    let seeds: Vec<u64> = (0..4).map(|i| set.seed(i)).collect();
+    assert_eq!(
+        file.parts.hi_hat_variants,
+        HistoryFile { seeds, index: 2 },
+        "each variant at its exact seed, the third still playing"
+    );
     let (mut other, _b) = session(4);
     other.open_groove(&file).unwrap();
     assert_eq!(other.snapshot().hits, saved.snapshot().hits);
-    assert_eq!(other.groove().laps.len(), 1);
+    let hi_hat = other.snapshot().hi_hat;
+    assert_eq!((hi_hat.random_heard, hi_hat.random_index), (4, 2));
+}
+
+#[test]
+fn a_version_1_set_out_of_range_is_refused() {
+    let (saved, _a) = worked_groove();
+    let mut json = serde_json::to_value(saved.groove()).unwrap();
+    as_version_1(&mut json, 11, serde_json::json!([]));
+    json["parts"]["hiHatSet"] = serde_json::json!([11, 4, 4]);
+    assert_eq!(
+        GrooveFile::from_json(&json.to_string()),
+        Err(GrooveError::Invalid("hi-hat variants"))
+    );
 }
 
 #[test]
@@ -88,12 +108,19 @@ fn a_bad_file_is_refused_and_changes_nothing() {
     assert_eq!(other.open_groove(&slow), Err(GrooveError::Invalid("tempo")));
 
     let mut late = saved.groove();
-    late.laps[0].push(HitFile {
+    late.hits.push(HitFile {
         tick: 10_000,
         instrument: InstrumentName::Kick,
         kind: KindName::Normal,
     });
     assert_eq!(other.open_groove(&late), Err(GrooveError::Invalid("hit")));
+
+    let mut lost = saved.groove();
+    lost.parts.hi_hat_variants.index = 5;
+    assert_eq!(
+        other.open_groove(&lost),
+        Err(GrooveError::Invalid("hi-hat variants"))
+    );
 
     let mut hard = saved.groove();
     hard.parts.ghosts.1 = GHOST_LEVELS + 1;
@@ -105,13 +132,13 @@ fn a_bad_file_is_refused_and_changes_nothing() {
 }
 
 #[test]
-fn only_this_version_and_real_json_are_read() {
+fn a_newer_version_and_broken_json_are_refused() {
     let (saved, _a) = worked_groove();
     let json = saved
         .groove()
         .to_json()
-        .replace("\"version\": 1", "\"version\": 2");
-    assert_eq!(GrooveFile::from_json(&json), Err(GrooveError::Version(2)));
+        .replace("\"version\": 2", "\"version\": 9");
+    assert_eq!(GrooveFile::from_json(&json), Err(GrooveError::Version(9)));
     assert!(matches!(
         GrooveFile::from_json("{"),
         Err(GrooveError::Unreadable(_))

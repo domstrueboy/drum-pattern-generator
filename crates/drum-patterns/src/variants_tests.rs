@@ -54,3 +54,12 @@ fn an_index_past_the_count_wraps() {
     let v = Variants::new(7, 5);
     assert_eq!(first_draw(&v, 6), first_draw(&v, 1));
 }
+
+#[test]
+fn a_variant_s_seed_gives_its_random_source() {
+    let v = Variants::new(5, 4);
+    for index in 0..4 {
+        let alone: u64 = StdRng::seed_from_u64(v.seed(index)).random();
+        assert_eq!(alone, first_draw(&v, index));
+    }
+}

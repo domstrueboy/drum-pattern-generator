@@ -114,19 +114,65 @@ fn generate_keeps_the_random_count() {
 }
 
 #[test]
-fn hi_hat_random_turns_on_then_steps() {
-    let (mut parts, _) = parts();
-    parts.hi_hat_random();
+fn hi_hat_random_plays_a_fresh_variant_and_steps_back_and_forward() {
+    let (mut parts, mut rng) = parts();
+    let hats = |p: &Parts| ticks(&p.build(), Instrument::HiHat, None);
+    parts.set_pulse(NoteValue::Sixteenth);
+    parts.hi_hat_random(&mut rng);
     assert!(parts.hi_hat_random);
-    assert_eq!(parts.hi_hat_set.index(), 0);
-    parts.hi_hat_random();
-    assert_eq!(parts.hi_hat_set.index(), 1);
+    let first = hats(&parts);
+    parts.hi_hat_random(&mut rng);
+    let second = hats(&parts);
+    assert_ne!(first, second);
+    let at = |p: &Parts| (p.hi_hat_history.len(), p.hi_hat_history.index());
+    assert_eq!(at(&parts), (2, 1));
+    parts.hi_hat_random_back();
+    assert_eq!(hats(&parts), first);
+    parts.hi_hat_random_back();
+    assert_eq!(at(&parts), (2, 0), "the oldest is as far back as it goes");
+    parts.hi_hat_random_forward();
+    parts.hi_hat_random_forward();
+    assert_eq!(hats(&parts), second, "the newest is as far on");
+}
+
+#[test]
+fn random_remembers_the_latest_variants() {
+    let (mut parts, mut rng) = parts();
+    let seeds: Vec<u64> = (0..HISTORY + 8)
+        .map(|_| {
+            parts.hi_hat_random(&mut rng);
+            parts.hi_hat_history.seeds[parts.hi_hat_history.index()]
+        })
+        .collect();
+    assert_eq!(parts.hi_hat_history.seeds, seeds[8..]);
+    assert_eq!(parts.hi_hat_history.index(), HISTORY - 1);
+}
+
+#[test]
+fn back_after_a_pulse_plays_random_again() {
+    let (mut parts, mut rng) = parts();
+    parts.hi_hat_random(&mut rng);
+    parts.hi_hat_random(&mut rng);
+    parts.set_pulse(NoteValue::Eighth);
+    parts.hi_hat_random_back();
+    assert!(parts.hi_hat_random);
+    assert_eq!(parts.hi_hat_history.index(), 0);
+}
+
+#[test]
+fn back_and_forward_do_nothing_before_random() {
+    let (mut parts, _) = parts();
+    let before = parts.build();
+    parts.hi_hat_random_back();
+    parts.hi_hat_random_forward();
+    assert!(!parts.hi_hat_random);
+    assert_eq!(parts.build(), before);
 }
 
 #[test]
 fn choosing_a_pulse_turns_random_off() {
-    let (mut parts, _) = parts();
-    parts.hi_hat_random();
+    let (mut parts, mut rng) = parts();
+    parts.hi_hat_random(&mut rng);
     parts.set_pulse(NoteValue::Sixteenth);
     assert!(!parts.hi_hat_random);
     assert_eq!(ticks(&parts.build(), Instrument::HiHat, None).len(), 16);
@@ -134,11 +180,11 @@ fn choosing_a_pulse_turns_random_off() {
 
 #[test]
 fn a_dotted_pulse_starts_on_the_one_and_random_keeps_to_it() {
-    let (mut parts, _) = parts();
+    let (mut parts, mut rng) = parts();
     parts.set_pulse(NoteValue::DottedEighth);
     let hats = |parts: &Parts| ticks(&parts.build(), Instrument::HiHat, None);
     assert_eq!(hats(&parts), [0, 9, 18, 27, 36, 45]);
-    parts.hi_hat_random();
+    parts.hi_hat_random(&mut rng);
     parts.set_density(0);
     assert_eq!(hats(&parts), [0, 36], "only the beats it lands on");
 }

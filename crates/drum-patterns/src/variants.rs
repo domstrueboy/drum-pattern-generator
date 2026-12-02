@@ -43,7 +43,13 @@ impl Variants {
     /// always the same for the same set and index, different between
     /// variants.
     pub fn rng<R: SeedableRng>(&self, index: u8) -> R {
-        R::seed_from_u64(mix(self.seed, u64::from(index % self.count)))
+        R::seed_from_u64(self.seed(index))
+    }
+
+    /// The seed behind [`Variants::rng`]`(index)`: a variant kept by its
+    /// seed alone builds again exactly.
+    pub fn seed(&self, index: u8) -> u64 {
+        mix(self.seed, u64::from(index % self.count))
     }
 }
 
