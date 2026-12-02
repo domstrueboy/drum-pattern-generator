@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Metronome: on/off and BPM by 5 or by 1 - held, each keeps stepping -
+// Metronome: its title and BPM by 5 or by 1 - held, each keeps stepping -
 // then clicks a beat and its sound, each press of the sound button
-// stepping to the next.
+// stepping to the next. It's turned on and off by Start.
 import { useLabels } from "../labels";
 import type { SessionState, Subdivision } from "../session";
 import { useHold } from "../useHold";
@@ -21,13 +21,7 @@ function nudge(by: number) {
 <template>
   <div class="row metronome">
     <div class="line">
-      <button
-        class="wide"
-        :class="{ on: s.metronome }"
-        @click="send({ type: 'metronome' })"
-      >
-        {{ t.metronome }}
-      </button>
+      <span class="title">{{ t.metronome }}</span>
       <div class="group bpm">
         <button class="square" :aria-label="t.muchLess" v-bind="nudge(-5)">–5</button>
         <button class="square" :aria-label="t.less" v-bind="nudge(-1)">–</button>
@@ -72,6 +66,12 @@ function nudge(by: number) {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.title {
+  min-width: 80px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 /* A held finger repeats; a drag is a scroll, which ends the hold. */

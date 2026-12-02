@@ -22,6 +22,7 @@ fn worked() -> (Session, Engine) {
         },
         Command::Bpm { bpm: 140.0 },
         Command::Metronome,
+        Command::Drums,
         Command::Subdivision {
             value: SubdivisionName::Triplet,
         },
@@ -72,8 +73,9 @@ fn a_launch_comes_back_where_the_last_left_off() {
     assert_eq!(b.mixer, a.mixer);
     assert_eq!(
         (b.bpm, b.metronome, b.subdivision, b.metronome_sound),
-        (140.0, true, SubdivisionName::Triplet, a.metronome_sound)
+        (140.0, false, SubdivisionName::Triplet, a.metronome_sound)
     );
+    assert!(!b.mixer.drums_on);
     assert_eq!(
         (b.kit, b.theme, b.view),
         (a.kit, Theme::Rose, View::Scrolled)
@@ -133,10 +135,12 @@ fn a_state_from_before_the_settings_gets_their_defaults() {
     object.remove("screenOff");
     object.remove("language");
     object.remove("rotationLock");
+    object["mixer"].as_object_mut().unwrap().remove("drumsOn");
     let file = StateFile::from_json(&json.to_string()).unwrap();
     assert!(file.screen_off);
     assert_eq!(file.language, Language::Phone);
     assert_eq!(file.rotation_lock, Some(Rotation::Portrait));
+    assert!(file.mixer.drums_on);
 }
 
 #[test]

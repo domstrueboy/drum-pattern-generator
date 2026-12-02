@@ -157,6 +157,7 @@ impl Session {
         remote.set_laps(laps.clone());
         let kit = preset_kit(Preset::default(), remote.rate());
         send_kit(&mut remote, &kit);
+        remote.set_metronome(true);
         Self {
             remote,
             parts,
@@ -227,6 +228,7 @@ impl Session {
         remote.set_crash(old.crash());
         let mix = old.mix().snapshot();
         remote.mix().set_drums(mix.drums);
+        remote.mix().set_drums_on(mix.drums_on);
         for channel in Channel::ALL {
             remote.mix().set_level(channel, mix.levels[channel.index()]);
             remote.mix().set_solo(channel, bit(mix.solo, channel));
@@ -258,6 +260,10 @@ impl Session {
                 self.remote.tap(now);
             }
             Command::Metronome => remote.set_metronome(!remote.metronome()),
+            Command::Drums => {
+                let mix = remote.mix();
+                mix.set_drums_on(!mix.snapshot().drums_on);
+            }
             Command::MetronomeSound => remote.set_click_sound(remote.click_sound().next()),
             Command::SoundPreset { preset } => self.choose_preset(preset.into()),
             Command::SoundKit { id } => self.choose_saved(id),
@@ -402,6 +408,7 @@ impl Session {
             },
             mixer: MixerView {
                 drums: mix.drums,
+                drums_on: mix.drums_on,
                 metronome: mix.levels[Channel::Metronome.index()],
                 hi_hat: channel(Channel::HiHat),
                 snare: channel(Channel::Snare),
@@ -490,6 +497,7 @@ impl Session {
             mix.set_level(channel, state.mixer.levels[channel.index()].clamp(0.0, 1.0));
         }
         mix.set_drums(state.mixer.drums.clamp(0.0, 1.0));
+        mix.set_drums_on(state.mixer.drums_on);
         for instrument in Instrument::ALL {
             let named = InstrumentName::from(instrument);
             mix.set_solo(instrument.into(), state.mixer.solo.contains(&named));

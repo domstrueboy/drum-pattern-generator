@@ -7,6 +7,7 @@ fn parse(json: &str) -> Command {
 #[test]
 fn commands_read_from_the_ui_json() {
     assert_eq!(parse(r#"{"type":"startStop"}"#), Command::StartStop);
+    assert_eq!(parse(r#"{"type":"drums"}"#), Command::Drums);
     assert_eq!(
         parse(r#"{"type":"nudgeBpm","by":-1}"#),
         Command::NudgeBpm { by: -1.0 }

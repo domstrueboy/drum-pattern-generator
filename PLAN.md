@@ -559,6 +559,12 @@ from before it is held upright; `MainActivity.kt` holds one of the four
 ways or turns with the sensor; a launch keeps the lock, as the user
 let stand, 2026-12-02).
 
+Also done, from the user's try of 9.1 (2026-12-02): the metronome row
+in two lines inside an amber band, its on/off moved to a pair of
+toggles under Start - **Drums** and **Metronome**, both on at first,
+kept across launches - so the metronome can play alone (`drums_on` in
+the engine's mix, the Drums fader keeping its place).
+
 ### 10. A code review
 
 Asked for by the user (2026-12-01), after weeks of fast building: keep

@@ -2,7 +2,7 @@
 //! Drums and Metronome faders. The UI writes them as atomics; the audio
 //! thread reads a snapshot each block and turns it into channel gains.
 
-use std::sync::atomic::{AtomicU8, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU32, Ordering};
 
 use drum_patterns::Instrument;
 
@@ -73,6 +73,9 @@ pub struct MixSettings {
     pub levels: [f32; CHANNELS],
     /// The Drums fader, over every drum channel.
     pub drums: f32,
+    /// The Drums toggle by Start: off silences every drum, the fader
+    /// keeping its place, so the metronome can play alone.
+    pub drums_on: bool,
     /// Soloed channels, one bit each by index.
     pub solo: u8,
     /// Muted channels, one bit each by index.
@@ -85,6 +88,7 @@ impl MixSettings {
     pub const DEFAULT: Self = Self {
         levels: [1.0, 1.0, 1.0, 1.0, 0.8],
         drums: 0.8,
+        drums_on: true,
         solo: 0,
         mute: 0,
     };
@@ -97,8 +101,8 @@ impl Default for MixSettings {
 }
 
 /// Each channel's gain for `settings`. A muted channel is silent; while
-/// anything is soloed, only soloed channels play - the crash too - and the
-/// metronome keeps going either way.
+/// anything is soloed, only soloed channels play - the crash too; with
+/// the drums off, none does. The metronome keeps going either way.
 pub fn gains(settings: &MixSettings) -> [f32; CHANNELS] {
     let any_solo = settings.solo & !Channel::Metronome.bit() != 0;
     Channel::ALL.map(|channel| {
@@ -108,7 +112,7 @@ pub fn gains(settings: &MixSettings) -> [f32; CHANNELS] {
         }
         let muted = settings.mute & channel.bit() != 0;
         let soloed_out = any_solo && settings.solo & channel.bit() == 0;
-        if muted || soloed_out {
+        if muted || soloed_out || !settings.drums_on {
             0.0
         } else {
             level * taper(settings.drums)
@@ -122,6 +126,7 @@ pub fn gains(settings: &MixSettings) -> [f32; CHANNELS] {
 pub struct MixControls {
     levels: [AtomicU32; CHANNELS],
     drums: AtomicU32,
+    drums_on: AtomicBool,
     solo: AtomicU8,
     mute: AtomicU8,
 }
@@ -132,6 +137,7 @@ impl Default for MixControls {
         Self {
             levels: d.levels.map(|l| AtomicU32::new(l.to_bits())),
             drums: AtomicU32::new(d.drums.to_bits()),
+            drums_on: AtomicBool::new(d.drums_on),
             solo: AtomicU8::new(d.solo),
             mute: AtomicU8::new(d.mute),
         }
@@ -150,6 +156,11 @@ impl MixControls {
             .store(position.clamp(0.0, 1.0).to_bits(), Ordering::Relaxed);
     }
 
+    /// Turns every drum on or off, the Drums fader left where it is.
+    pub fn set_drums_on(&self, on: bool) {
+        self.drums_on.store(on, Ordering::Relaxed);
+    }
+
     /// Solos a channel, or un-solos it.
     pub fn set_solo(&self, channel: Channel, on: bool) {
         Self::set_bit(&self.solo, channel, on);
@@ -165,6 +176,7 @@ impl MixControls {
         MixSettings {
             levels: std::array::from_fn(|i| f32::from_bits(self.levels[i].load(Ordering::Relaxed))),
             drums: f32::from_bits(self.drums.load(Ordering::Relaxed)),
+            drums_on: self.drums_on.load(Ordering::Relaxed),
             solo: self.solo.load(Ordering::Relaxed),
             mute: self.mute.load(Ordering::Relaxed),
         }

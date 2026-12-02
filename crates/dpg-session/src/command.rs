@@ -50,6 +50,8 @@ pub enum Command {
     Tap,
     /// Turns the metronome on or off.
     Metronome,
+    /// Turns every drum on or off, so the metronome can play alone.
+    Drums,
     /// The metronome's clicks a beat.
     Subdivision {
         /// `4`, `8`, `8t` or `16`.

@@ -4,6 +4,7 @@ fn settings() -> MixSettings {
     MixSettings {
         levels: [1.0; CHANNELS],
         drums: 1.0,
+        drums_on: true,
         solo: 0,
         mute: 0,
     }
@@ -72,6 +73,15 @@ fn solo_leaves_only_the_soloed_and_the_metronome() {
     };
     // The crash has no solo button: a solo silences it.
     assert_eq!(gains(&s), [0.0, 1.0, 0.0, 1.0, 1.0]);
+}
+
+#[test]
+fn drums_off_leave_only_the_metronome() {
+    let s = MixSettings {
+        drums_on: false,
+        ..settings()
+    };
+    assert_eq!(gains(&s), [0.0, 0.0, 0.0, 0.0, 1.0]);
 }
 
 #[test]

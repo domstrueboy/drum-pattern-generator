@@ -17,8 +17,8 @@ Every label starts with a capital letter.
 | Area | What's there |
 |---|---|
 | Bars | Length 1 / 2 / 3 / 4 bars, then **Bar skip**. At the right edge, apart from the length: the view, stacked (all bars visible) or scrolled left-right. |
-| Metronome | **Metronome** toggle, BPM -5 / - / + / +5, subdivision 4 / 8 / 8т / 16, sound button - in a band of the metronome's colour, apart from the rows around it. On a phone, two lines: the toggle with the BPM, then subdivision and sound (the user, 2026-12-02). |
-| Transport | **Tap tempo** in the centre, **Start/Stop** under it. Left: **Sound**, **Grooves**, **Settings**, one under another. Right: **Drums** and **Metronome** faders, one above the other. |
+| Metronome | Its title, BPM -5 / - / + / +5, subdivision 4 / 8 / 8т / 16, sound button - in a band of the metronome's colour, apart from the rows around it. On a phone, two lines: the title with the BPM, then subdivision and sound (the user, 2026-12-02). |
+| Transport | **Tap tempo** in the centre, **Start/Stop** under it, and under Start the **Drums** and **Metronome** toggles, half its width each. Left: **Sound**, **Grooves**, **Settings**, one under another. Right: **Drums** and **Metronome** faders, one above the other. |
 | Notation | Full width. |
 | Kit | The kit, whole, on the left: hi-hat, snare, kick and crash - the drums the app plays. Right of it a row for each: the **Hi-hat**, **Snare**, **Kick** and **Crash** buttons, then a volume fader and **S** (solo) / **M** (mute) - for the crash, where it plays. |
 
@@ -95,10 +95,12 @@ holds every value the spec asks for. 4/4 first; other time signatures
 
 ## Metronome
 
-- Off: grey, labelled **Metronome**. On: yellow, label still readable.
+- Turned on and off by the **Metronome** toggle under Start (the user,
+  2026-12-02): off grey, on yellow, its label still readable.
 - It clicks only while playing, together with the pattern - never
   without Start.
-- First launch: 120 BPM, metronome off, subdivision 4. Later launches
+- First launch: 120 BPM, metronome on (the user, 2026-12-02),
+  subdivision 4. Later launches
   start where the last one left off - the whole screen, the groove
   included, as it was; only playing stops.
 - BPM changes by 1 with - and +, by 5 with -5 and +5. Holding any of
@@ -116,6 +118,12 @@ holds every value the spec asks for. 4/4 first; other time signatures
 ## Start/Stop
 
 One button, larger than the others: Start becomes Stop while playing.
+
+Under it two toggles, both on at first (the user, 2026-12-02):
+**Drums** and **Metronome**. Drums off silences every drum - the kit
+stays dark - while the metronome and the time go on, so the metronome
+can play alone; the Drums fader keeps its place. Like the mixer, a
+launch keeps both, a saved groove neither.
 
 ## Bar skip
 

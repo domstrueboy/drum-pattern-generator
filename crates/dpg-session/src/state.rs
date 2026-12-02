@@ -76,6 +76,9 @@ pub struct MixerFile {
     pub levels: [f32; CHANNELS],
     /// The Drums fader.
     pub drums: f32,
+    /// The Drums toggle; on in a state from before it existed.
+    #[serde(default = "on")]
+    pub drums_on: bool,
     /// The drums soloed.
     pub solo: Vec<InstrumentName>,
     /// The drums muted.
@@ -109,6 +112,7 @@ impl MixerFile {
         Self {
             levels: mix.levels,
             drums: mix.drums,
+            drums_on: mix.drums_on,
             solo: drums_in(mix.solo),
             mute: drums_in(mix.mute),
         }

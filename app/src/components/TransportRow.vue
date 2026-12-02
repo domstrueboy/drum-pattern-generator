@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // Transport: Sound, Grooves and Settings on the left, each opening its
-// menu, Tap tempo over Start/Stop in the centre, the Drums and Metronome
-// faders right. While playing, Tap tempo
-// blinks as brightly as Rust says: beats bright, subdivisions dim.
+// menu; in the centre Tap tempo, Start/Stop, and under it the Drums and
+// Metronome toggles - either can play alone; the Drums and Metronome
+// faders right. While playing, Tap tempo blinks as brightly as Rust says:
+// beats bright, subdivisions dim.
 import { useLabels } from "../labels";
 import type { SessionState } from "../session";
 import { useMenu } from "../useMenu";
@@ -48,6 +49,14 @@ const { menu, open } = useMenu();
       >
         {{ s.playing ? `■ ${t.stop}` : `▶ ${t.start}` }}
       </button>
+      <div class="toggles">
+        <button :class="{ on: s.mixer.drumsOn }" @click="send({ type: 'drums' })">
+          {{ t.drums }}
+        </button>
+        <button :class="{ on: s.metronome }" @click="send({ type: 'metronome' })">
+          {{ t.metronome }}
+        </button>
+      </div>
     </div>
     <div class="faders">
       <label>
@@ -130,6 +139,23 @@ const { menu, open } = useMenu();
 
 .start.playing {
   background: var(--stop);
+}
+
+/* Half Start's width each: on is the metronome's amber, off grey. */
+.toggles {
+  display: flex;
+  gap: 4px;
+  width: 100%;
+  max-width: 140px;
+}
+
+.toggles button {
+  flex: 1;
+  padding: 0 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .faders {

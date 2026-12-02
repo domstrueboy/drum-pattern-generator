@@ -27,6 +27,7 @@ export type Command =
   | { type: "nudgeBpm"; by: number }
   | { type: "tap" }
   | { type: "metronome" }
+  | { type: "drums" }
   | { type: "subdivision"; value: Subdivision }
   | { type: "metronomeSound" }
   | { type: "soundPreset"; preset: Preset }
@@ -206,6 +207,8 @@ export interface SessionState {
   kick: { base: number; extra: number; extraLevel: number };
   mixer: {
     drums: number;
+    /** The Drums toggle by Start. */
+    drumsOn: boolean;
     metronome: number;
     hiHat: ChannelState;
     snare: ChannelState;

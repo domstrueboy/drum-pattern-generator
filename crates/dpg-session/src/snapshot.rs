@@ -161,6 +161,8 @@ pub struct KickView {
 pub struct MixerView {
     /// The Drums fader, 0 to 1.
     pub drums: f32,
+    /// The Drums toggle by Start.
+    pub drums_on: bool,
     /// The Metronome fader, 0 to 1.
     pub metronome: f32,
     /// The hi-hat's fader and buttons.

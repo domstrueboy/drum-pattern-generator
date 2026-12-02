@@ -28,7 +28,8 @@ fn a_new_session_starts_as_the_spec_says() {
     let s = session.snapshot();
     assert!(!s.playing);
     assert_eq!(s.bpm, DEFAULT_BPM);
-    assert!(!s.metronome);
+    assert!(s.metronome, "on, the user's call of 2026-12-02");
+    assert!(s.mixer.drums_on);
     assert_eq!(s.subdivision, SubdivisionName::Quarter);
     assert_eq!(s.bars, 1);
     assert_eq!(s.bar_skip, None);
@@ -93,7 +94,7 @@ fn metronome_bar_skip_and_crash() {
             },
         ],
     );
-    assert!(s.metronome);
+    assert!(!s.metronome, "on at first, so a press turns it off");
     assert_eq!(s.subdivision, SubdivisionName::Triplet);
     assert_eq!(s.bar_skip, Some(BarSkipView { play: 2, skip: 1 }));
     assert_eq!(s.crash, CrashName::Every(4));
@@ -266,6 +267,7 @@ fn reconnecting_keeps_every_setting_but_stops() {
             Command::StartStop,
             Command::Bpm { bpm: 93.0 },
             Command::Metronome,
+            Command::Drums,
             Command::Subdivision {
                 value: SubdivisionName::Sixteenth,
             },
@@ -753,4 +755,24 @@ fn the_screen_starts_held_upright_and_the_padlock_frees_it() {
         }],
     );
     assert_eq!(s.rotation_lock, Some(Rotation::ReversePortrait));
+}
+
+#[test]
+fn drums_off_leave_the_metronome_and_keep_the_fader() {
+    let (mut session, _engine) = session();
+    let s = apply(
+        &mut session,
+        &[
+            Command::Fader {
+                fader: Fader::Drums,
+                position: 0.3,
+            },
+            Command::Drums,
+        ],
+    );
+    assert!(!s.mixer.drums_on);
+    assert_eq!(s.mixer.drums, 0.3, "the fader stays where it was");
+    assert!(s.metronome);
+    let s = apply(&mut session, &[Command::Drums]);
+    assert!(s.mixer.drums_on);
 }
