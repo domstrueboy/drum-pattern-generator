@@ -99,10 +99,9 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 9's agreed items**, in the order under its table, one commit
-   each - 9.1 to 9.5 are done, 9.6 next; the plan for each is under the table.
-   Meanwhile the user takes the spec's *Open questions* (9k, 9l, 9n,
-   9p) to the author.
+1. **Step 9.7** - 9.1 to 9.6 are done (see under its table); 9.7
+   waits on the author's answers to the spec's *Open questions* (9k,
+   9l, 9n, 9p), which the user takes to them.
 2. **Step 10: the code review** - the whole codebase, before it grows
    further.
 3. Step 11: the next build for the author.
@@ -545,10 +544,9 @@ Within v2 a field is only added (with a default) or dropped (ignored
 on reading), never changed in meaning: grooves the phone saves between
 9.4 and 9.6 keep opening, without a v3.
 
-Taken, the user not objecting: ghost Random at the level Generate
-reached (9.5). Recommended, for the user to confirm: kick Random keeps
-each bar's 1, as base kicks do (9.6 - or ask the author, who said
-"anywhere").
+Taken: ghost Random at the level Generate reached (9.5, the user not
+objecting); kick Random keeps each bar's 1, as base kicks do (9.6, the
+user, 2026-12-03).
 
 Done: 9.1 (Stacked / Scrolled at the Bars row's right edge; BPM -5 / -
 / + / +5, each repeating while held - `useHold.ts`, input only; a frame
@@ -575,7 +573,11 @@ every bar; Random - one `Random` in `parts.rs` for every part, one
 `random` command with a part and a step - gives each bar its own
 accents, or a count of ghost notes spread over the whole pattern, its
 own count apart from Generate's. The file stays v2, six fields added;
-a v2 file from before opens with them off).
+a v2 file from before opens with them off), 9.6 (kick Random:
+`kick_random` - each bar's 1 and a count for the whole pattern on any
+free 16th, in place of base and extra kicks, which turn it off; its
+spread shared with ghost Random in `spread.rs`. Three fields added to
+the v2 file).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of

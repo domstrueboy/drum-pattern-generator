@@ -10,10 +10,10 @@
 //! | 4 | any free 16th, on a kick too |
 
 use rand::Rng;
-use rand::seq::IndexedRandom;
 
 use crate::ladder;
 use crate::pattern::{Hit, HitKind, Instrument, Pattern};
+use crate::spread::spread;
 use crate::time::NoteValue;
 
 #[cfg(test)]
@@ -50,13 +50,8 @@ pub fn ghost_notes(pattern: &mut Pattern, count: u8, level: u8, rng: &mut impl R
 pub fn ghost_notes_random(pattern: &mut Pattern, count: u8, level: u8, rng: &mut impl Rng) {
     let rules = Rules::new(pattern, level);
     let (per_bar, bars) = (rules.per_bar, pattern.bars() as u32);
-    let each = u32::from(count) / bars;
-    let all: Vec<u32> = (0..bars).collect();
-    let more: Vec<u32> = all
-        .sample(rng, (u32::from(count) % bars) as usize)
-        .copied()
-        .collect();
-    for bar in 0..bars {
+    let shares = spread(count, bars, rng);
+    for (bar, &n) in (0..bars).zip(&shares) {
         let start = bar * per_bar;
         let in_bar = |level: u8| -> Vec<u32> {
             (start..start + per_bar)
@@ -64,8 +59,7 @@ pub fn ghost_notes_random(pattern: &mut Pattern, count: u8, level: u8, rng: &mut
                 .filter(|&t| rules.allows(level, t))
                 .collect()
         };
-        let n = each + u32::from(more.contains(&bar));
-        for tick in rules.pick(in_bar, n as usize, rng) {
+        for tick in rules.pick(in_bar, n, rng) {
             set(pattern, tick);
         }
     }

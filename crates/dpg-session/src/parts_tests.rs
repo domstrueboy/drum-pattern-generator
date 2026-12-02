@@ -156,6 +156,22 @@ fn accent_random_places_each_bar_its_own() {
 }
 
 #[test]
+fn kick_random_replaces_base_and_extra_kicks_until_either_is_chosen() {
+    let (mut parts, mut rng) = parts();
+    parts.set_bars(4);
+    parts.set_extra_kicks(2);
+    let kicks = |p: &Parts| ticks(&p.build(), Instrument::Kick, None);
+    let generated = kicks(&parts);
+    press(&mut parts, RandomPart::Kicks, RandomStep::Fresh, &mut rng);
+    let random = kicks(&parts);
+    assert_eq!(random.len(), 4 + usize::from(KICK_RANDOM_COUNT));
+    assert!((0..4).all(|bar| random.contains(&(bar * 48))), "{random:?}");
+    parts.set_extra_kicks(2);
+    assert!(!parts.kick_random.on());
+    assert_eq!(kicks(&parts), generated, "the same count, the same seed");
+}
+
+#[test]
 fn hi_hat_random_plays_a_fresh_variant_and_steps_back_and_forward() {
     let (mut parts, mut rng) = parts();
     let hats = |p: &Parts| ticks(&p.build(), Instrument::HiHat, None);
@@ -205,7 +221,13 @@ fn back_after_a_pulse_plays_random_again() {
 fn back_and_forward_do_nothing_before_random() {
     let (mut parts, mut rng) = parts();
     let before = parts.build();
-    for part in [RandomPart::HiHat, RandomPart::Accents, RandomPart::Ghosts] {
+    let all = [
+        RandomPart::HiHat,
+        RandomPart::Accents,
+        RandomPart::Ghosts,
+        RandomPart::Kicks,
+    ];
+    for part in all {
         press(&mut parts, part, RandomStep::Back, &mut rng);
         press(&mut parts, part, RandomStep::Forward, &mut rng);
     }
@@ -290,4 +312,6 @@ fn counts_are_capped() {
     assert_eq!(parts.ghost_random_count, MAX_COUNT);
     parts.set_ghost_random_count(0);
     assert_eq!(parts.ghost_random_count, 1);
+    parts.set_kick_random_count(200);
+    assert_eq!(parts.kick_random_count, MAX_COUNT);
 }

@@ -102,10 +102,23 @@ pub struct PartsFile {
     /// The ghost notes Random's variants heard and the one playing.
     #[serde(default)]
     pub ghost_variants: HistoryFile,
+    /// Kicks Random adds to each bar's 1 over the whole pattern.
+    #[serde(default = "kick_random_count")]
+    pub kick_random_count: u8,
+    /// Whether the kicks are Random's rather than base and extra kicks.
+    #[serde(default)]
+    pub kick_random: bool,
+    /// The kicks Random's variants heard and the one playing.
+    #[serde(default)]
+    pub kick_variants: HistoryFile,
 }
 
 fn ghost_random_count() -> u8 {
     crate::parts::GHOST_RANDOM_COUNT
+}
+
+fn kick_random_count() -> u8 {
+    crate::parts::KICK_RANDOM_COUNT
 }
 
 /// Random's variants heard, oldest first, and the one playing.
@@ -295,6 +308,9 @@ impl PartsFile {
             ghost_random_count: p.ghost_random_count,
             ghost_random: p.ghost_random.on,
             ghost_variants: history(&p.ghost_random),
+            kick_random_count: p.kick_random_count,
+            kick_random: p.kick_random.on,
+            kick_variants: history(&p.kick_random),
         }
     }
 
@@ -336,6 +352,9 @@ impl PartsFile {
         if !(1..=MAX_COUNT).contains(&self.ghost_random_count) {
             return Err(Invalid("ghost notes Random count"));
         }
+        if !(1..=MAX_COUNT).contains(&self.kick_random_count) {
+            return Err(Invalid("kicks Random count"));
+        }
         Ok(Parts {
             time,
             bars: self.bars,
@@ -355,6 +374,8 @@ impl PartsFile {
             ghost_seed: self.ghost_seed,
             ghost_random_count: self.ghost_random_count,
             ghost_random: random(self.ghost_random, &self.ghost_variants, "ghost variants")?,
+            kick_random_count: self.kick_random_count,
+            kick_random: random(self.kick_random, &self.kick_variants, "kick variants")?,
         })
     }
 }

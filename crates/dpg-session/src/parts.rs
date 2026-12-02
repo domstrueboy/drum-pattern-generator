@@ -5,7 +5,8 @@
 use drum_patterns::{
     EXTRA_KICK_LEVELS, Feel, GHOST_LEVELS, HI_HAT_DENSITY, HiHatAccents, MAX_BARS, NoteValue,
     Pattern, TimeSignature, base_kicks, extra_kicks, ghost_notes, ghost_notes_random,
-    hi_hat_accents, hi_hat_pulse, hi_hat_random, snare, snare_accents, snare_accents_random,
+    hi_hat_accents, hi_hat_pulse, hi_hat_random, kick_random, snare, snare_accents,
+    snare_accents_random,
 };
 use rand::rngs::StdRng;
 use rand::{Rng, RngExt, SeedableRng};
@@ -21,6 +22,10 @@ pub const MAX_COUNT: u8 = 16;
 /// Ghost notes Random places over the whole pattern until the user picks
 /// another count.
 pub const GHOST_RANDOM_COUNT: u8 = 4;
+
+/// Kicks Random adds to each bar's 1 over the whole pattern until the
+/// user picks another count.
+pub const KICK_RANDOM_COUNT: u8 = 4;
 
 /// The most variants Random remembers to step back through.
 pub const HISTORY: usize = 32;
@@ -90,6 +95,8 @@ pub enum RandomPart {
     Accents,
     /// Ghost notes, a count for the whole pattern.
     Ghosts,
+    /// Kicks: each bar's 1 and a count for the whole pattern.
+    Kicks,
 }
 
 /// A press of Random's buttons.
@@ -158,6 +165,8 @@ pub struct Parts {
     pub(crate) ghost_seed: u64,
     pub(crate) ghost_random_count: u8,
     pub(crate) ghost_random: Random,
+    pub(crate) kick_random_count: u8,
+    pub(crate) kick_random: Random,
 }
 
 impl Parts {
@@ -183,6 +192,8 @@ impl Parts {
             ghost_seed: rng.random(),
             ghost_random_count: GHOST_RANDOM_COUNT,
             ghost_random: Random::default(),
+            kick_random_count: KICK_RANDOM_COUNT,
+            kick_random: Random::default(),
         }
     }
 
@@ -203,6 +214,7 @@ impl Parts {
             RandomPart::HiHat => &mut self.hi_hat_random,
             RandomPart::Accents => &mut self.accent_random,
             RandomPart::Ghosts => &mut self.ghost_random,
+            RandomPart::Kicks => &mut self.kick_random,
         };
         random.step(step, rng);
     }
@@ -253,22 +265,32 @@ impl Parts {
     /// Base kicks a bar, where they were as far as the count allows.
     pub fn set_base_kicks(&mut self, count: u8) {
         self.base_kicks = count.min(MAX_COUNT);
+        self.kick_random.on = false;
     }
 
     /// Generate: the base kicks placed afresh.
     pub fn generate_base_kicks(&mut self, rng: &mut impl Rng) {
         self.base_kick_seed = rng.random();
+        self.kick_random.on = false;
     }
 
     /// Extra kicks a bar, from the easiest level again.
     pub fn set_extra_kicks(&mut self, count: u8) {
         self.extra_kicks.set_count(count);
+        self.kick_random.on = false;
     }
 
     /// Generate: extra kicks a level harder, placed afresh.
     pub fn generate_extra_kicks(&mut self, rng: &mut impl Rng) {
         self.extra_kicks.raise(EXTRA_KICK_LEVELS);
         self.extra_kick_seed = rng.random();
+        self.kick_random.on = false;
+    }
+
+    /// How many kicks Random adds to each bar's 1, over the whole
+    /// pattern.
+    pub fn set_kick_random_count(&mut self, count: u8) {
+        self.kick_random_count = count.clamp(1, MAX_COUNT);
     }
 
     /// The pattern, built in the generator's order: snare and its
@@ -283,17 +305,20 @@ impl Parts {
             Some(mut rng) => snare_accents_random(&mut pattern, self.accents, &mut rng),
             None => snare_accents(&mut pattern, self.accents, &mut seeded(self.snare_seed)),
         }
-        base_kicks(
-            &mut pattern,
-            self.base_kicks,
-            &mut seeded(self.base_kick_seed),
-        );
-        extra_kicks(
-            &mut pattern,
-            self.extra_kicks.count,
-            self.extra_kicks.level,
-            &mut seeded(self.extra_kick_seed),
-        );
+        match self.kick_random.rng() {
+            Some(mut rng) => kick_random(&mut pattern, self.kick_random_count, &mut rng),
+            None => {
+                let base = &mut seeded(self.base_kick_seed);
+                base_kicks(&mut pattern, self.base_kicks, base);
+                let (count, level) = (self.extra_kicks.count, self.extra_kicks.level);
+                extra_kicks(
+                    &mut pattern,
+                    count,
+                    level,
+                    &mut seeded(self.extra_kick_seed),
+                );
+            }
+        }
         let level = self.ghosts.level;
         match self.ghost_random.rng() {
             Some(mut rng) => {

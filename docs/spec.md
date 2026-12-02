@@ -150,7 +150,7 @@ the start** (the default), **every квадрат** (4 bars), **every 2
 
 ## Random
 
-Hi-hat, extra accents and ghost notes each have **Random**, within
+Hi-hat, extra accents, ghost notes and kicks each have **Random**, within
 the chosen settings, all working alike (the author, 2026-11-30): each
 press plays a fresh variant, without end; **◀** and **▶** beside it
 step back and forward through those heard - the last 32 - and the
@@ -170,6 +170,11 @@ Random off; **◀** brings it back.
   bars as evenly as it goes - 6 over 4 bars is 2, 2, 1, 1, the bars
   with one more chosen at random - each placed by the rules of the
   level Generate reached.
+- **Kicks** (the author, 2026-11-30: "anywhere"; the 1 kept, the user,
+  2026-12-03): in place of base and extra kicks, each bar's 1 and a
+  count for the whole pattern, 1 to 16, 4 to start with, spread over
+  the bars as the ghost notes are, on any 16th or 8th without a snare
+  hit - no levels.
 
 ## Hi-hat submenu
 
@@ -242,6 +247,10 @@ Random off; **◀** brings it back.
   | 1 | on the `a` before a beat, not next to an accent |
   | 2 | on any weak 16th (`e` too), not next to an accent |
   | 3 | next to accents too |
+
+- **Random** (see above), in a frame of its own, **Random, over the
+  whole pattern**: its count, then the buttons. A base or extra kicks
+  count, or either Generate, turns it off.
 
 ## Sound menu
 

@@ -28,7 +28,8 @@ pub use names::{
 };
 pub use notation::{CountView, Event, Group, Notation, NoteHit, Tuplet, notation};
 pub use parts::{
-    GHOST_RANDOM_COUNT, HISTORY, Ladder, MAX_COUNT, Parts, Random, RandomPart, RandomStep,
+    GHOST_RANDOM_COUNT, HISTORY, KICK_RANDOM_COUNT, Ladder, MAX_COUNT, Parts, Random, RandomPart,
+    RandomStep,
 };
 pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, blink, lights};
 pub use session::{Language, Rotation, Session, Theme, View};

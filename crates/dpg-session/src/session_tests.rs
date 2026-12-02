@@ -222,6 +222,31 @@ fn kicks_report_their_counts() {
 }
 
 #[test]
+fn kick_random_plays_its_count_on_top_of_each_ones() {
+    let (mut session, _engine) = session();
+    let s = apply(
+        &mut session,
+        &[
+            Command::Bars { count: 2 },
+            Command::KickRandomCount { count: 3 },
+            Command::Random {
+                part: RandomPart::Kicks,
+                step: RandomStep::Fresh,
+            },
+        ],
+    );
+    assert_eq!(s.kick.random_count, 3);
+    assert!(s.kick.random.on);
+    let kicks = s
+        .hits
+        .iter()
+        .filter(|h| h.instrument == InstrumentName::Kick);
+    assert_eq!(kicks.count(), 2 + 3);
+    let s = apply(&mut session, &[Command::GenerateBaseKicks]);
+    assert!(!s.kick.random.on, "Generate takes over");
+}
+
+#[test]
 fn the_view_is_kept() {
     let (mut session, _engine) = session();
     let s = apply(

@@ -61,6 +61,7 @@ export type Command =
   | { type: "ghosts"; count: number }
   | { type: "generateGhosts" }
   | { type: "ghostRandomCount"; count: number }
+  | { type: "kickRandomCount"; count: number }
   | { type: "baseKicks"; count: number }
   | { type: "generateBaseKicks" }
   | { type: "extraKicks"; count: number }
@@ -202,7 +203,14 @@ export interface SessionState {
     ghostRandomCount: number;
     ghostRandom: RandomView;
   };
-  kick: { base: number; extra: number; extraLevel: number };
+  kick: {
+    base: number;
+    extra: number;
+    extraLevel: number;
+    /** Kicks Random adds to each bar's 1 over the whole pattern. */
+    randomCount: number;
+    random: RandomView;
+  };
   mixer: {
     drums: number;
     /** The Drums toggle by Start. */
@@ -221,7 +229,7 @@ export interface SessionState {
 }
 
 /** The parts with a Random, and its buttons. */
-export type RandomPart = "hiHat" | "accents" | "ghosts";
+export type RandomPart = "hiHat" | "accents" | "ghosts" | "kicks";
 export type RandomStep = "fresh" | "back" | "forward";
 
 /** A part's Random: on rather than the part's other rule, the variants

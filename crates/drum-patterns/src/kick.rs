@@ -7,13 +7,16 @@
 //! | 2 | any weak 16th, not next to an accent |
 //! | 3 | next to accents too |
 //!
-//! A kick never shares a tick with a snare hit of any kind.
+//! Random replaces both: each bar's 1, and a count for the whole pattern
+//! on any free 16th. A kick never shares a tick with a snare hit of any
+//! kind.
 
 use rand::Rng;
 use rand::seq::IndexedRandom;
 
 use crate::ladder;
 use crate::pattern::{Hit, HitKind, Instrument, Pattern};
+use crate::spread::spread;
 use crate::time::NoteValue;
 
 #[cfg(test)]
@@ -97,6 +100,34 @@ pub fn extra_kicks(pattern: &mut Pattern, count: u8, level: u8, rng: &mut impl R
         };
         let easier = if level > 1 { at(level - 1) } else { Vec::new() };
         for tick in ladder::pick(&easier, &at(level), count as usize, rng) {
+            let hit = Hit::new(tick, Instrument::Kick, HitKind::Normal);
+            pattern.set(hit).expect("every tick is inside the pattern");
+        }
+    }
+}
+
+/// Random's kicks, in place of base and extra kicks: the 1 of every bar,
+/// as base kicks keep it, and `count` more for the whole pattern on any
+/// 16th without a snare hit - spread over the bars as evenly as it goes
+/// (the bars with one more chosen at random), each bar placed on its own.
+/// Other instruments are left alone.
+pub fn kick_random(pattern: &mut Pattern, count: u8, rng: &mut impl Rng) {
+    pattern.retain(|h| h.instrument != Instrument::Kick);
+    let per_bar = pattern.time().ticks_per_bar();
+    let bars = pattern.bars() as u32;
+    let shares = spread(count, bars, rng);
+    for (bar, &n) in (0..bars).zip(&shares) {
+        let start = bar * per_bar;
+        let free: Vec<u32> = (start..start + per_bar)
+            .step_by(NoteValue::Sixteenth.ticks() as usize)
+            .filter(|&t| pattern.get(t, Instrument::Snare).is_none())
+            .collect();
+        let (one, rest): (Vec<u32>, Vec<u32>) = free.iter().partition(|&&t| t == start);
+        let chosen: Vec<u32> = one
+            .into_iter()
+            .chain(rest.sample(rng, n).copied())
+            .collect();
+        for tick in chosen {
             let hit = Hit::new(tick, Instrument::Kick, HitKind::Normal);
             pattern.set(hit).expect("every tick is inside the pattern");
         }

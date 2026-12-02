@@ -175,6 +175,12 @@ pub enum Command {
         /// 1 to 16.
         count: u8,
     },
+    /// How many kicks Random adds to each bar's 1, over the whole
+    /// pattern.
+    KickRandomCount {
+        /// 1 to 16.
+        count: u8,
+    },
     /// Base kicks a bar.
     BaseKicks {
         /// Kicks a bar.

@@ -52,6 +52,10 @@ fn commands_read_from_the_ui_json() {
         }
     );
     assert_eq!(
+        parse(r#"{"type":"kickRandomCount","count":5}"#),
+        Command::KickRandomCount { count: 5 }
+    );
+    assert_eq!(
         parse(r#"{"type":"view","view":"scrolled"}"#),
         Command::View {
             view: View::Scrolled

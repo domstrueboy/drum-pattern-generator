@@ -263,3 +263,43 @@ fn extra_kick_levels_outside_the_ladder_are_clamped() {
         with_extras(1, 2, EXTRA_KICK_LEVELS, 3)
     );
 }
+
+#[test]
+fn random_keeps_every_bars_one_and_spreads_the_rest() {
+    for seed in 0..30 {
+        let mut p = groove(4, 3, seed);
+        kick_random(&mut p, 6, &mut rng(seed));
+        let kicks = kick_ticks(&p);
+        assert_eq!(kicks.len(), 4 + 6, "seed {seed}: {kicks:?}");
+        for bar in 0..4 {
+            let in_bar = kicks.iter().filter(|t| **t / 48 == bar).count();
+            assert!(
+                kicks.contains(&(bar * 48)),
+                "seed {seed}: no 1 in bar {bar}"
+            );
+            assert!((2..=3).contains(&in_bar), "seed {seed}: {kicks:?}");
+        }
+    }
+}
+
+#[test]
+fn random_kicks_go_on_any_free_16th_never_on_a_snare() {
+    let mut on_sixteenths = false;
+    for seed in 0..30 {
+        let mut p = groove(2, 2, seed);
+        kick_random(&mut p, 16, &mut rng(seed));
+        let snare: HashSet<u32> = p.hits_of(Instrument::Snare).map(|h| h.tick).collect();
+        let kicks = kick_ticks(&p);
+        assert!(kicks.iter().all(|t| !snare.contains(t)), "seed {seed}");
+        assert!(kicks.iter().all(|t| t % 3 == 0), "seed {seed}");
+        on_sixteenths |= kicks.iter().any(|t| t % 6 == 3);
+    }
+    assert!(on_sixteenths, "16ths between the 8ths are used too");
+}
+
+#[test]
+fn random_replaces_base_and_extra_kicks() {
+    let mut p = with_extras(1, 4, 3, 2);
+    kick_random(&mut p, 0, &mut rng(9));
+    assert_eq!(kick_ticks(&p), [0]);
+}

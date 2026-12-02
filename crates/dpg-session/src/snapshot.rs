@@ -170,6 +170,10 @@ pub struct KickView {
     pub extra: u8,
     /// The extra kicks' level, from 1.
     pub extra_level: u8,
+    /// Kicks Random adds to each bar's 1 over the whole pattern.
+    pub random_count: u8,
+    /// Random, playing instead of base and extra kicks while on.
+    pub random: RandomView,
 }
 
 /// The faders, solos and mutes.

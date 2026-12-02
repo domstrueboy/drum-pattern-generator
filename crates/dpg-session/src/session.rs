@@ -328,6 +328,9 @@ impl Session {
             Command::GhostRandomCount { count } => {
                 self.change(|p| p.set_ghost_random_count(count));
             }
+            Command::KickRandomCount { count } => {
+                self.change(|p| p.set_kick_random_count(count));
+            }
             Command::BaseKicks { count } => self.change(|p| p.set_base_kicks(count)),
             Command::GenerateBaseKicks => {
                 parts.generate_base_kicks(rng);
@@ -404,6 +407,8 @@ impl Session {
                 base: parts.base_kicks,
                 extra: parts.extra_kicks.count(),
                 extra_level: parts.extra_kicks.level(),
+                random_count: parts.kick_random_count,
+                random: (&parts.kick_random).into(),
             },
             mixer: MixerView {
                 drums: mix.drums,

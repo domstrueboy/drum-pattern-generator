@@ -77,6 +77,9 @@ fn a_version_2_file_from_before_snare_random_opens_with_it_off() {
         "ghostRandomCount",
         "ghostRandom",
         "ghostVariants",
+        "kickRandomCount",
+        "kickRandom",
+        "kickVariants",
     ] {
         parts.remove(field).unwrap();
     }
@@ -88,6 +91,26 @@ fn a_version_2_file_from_before_snare_random_opens_with_it_off() {
     assert_eq!(s.hits, saved.snapshot().hits);
     assert!(!s.snare.accent_random.on && !s.snare.ghost_random.on);
     assert_eq!(s.snare.ghost_random_count, crate::parts::GHOST_RANDOM_COUNT);
+    assert!(!s.kick.random.on);
+}
+
+#[test]
+fn kick_random_is_saved_and_opened() {
+    let (mut saved, _a) = worked_groove();
+    for command in [
+        Command::KickRandomCount { count: 7 },
+        Command::Random {
+            part: RandomPart::Kicks,
+            step: RandomStep::Fresh,
+        },
+    ] {
+        saved.apply(command, 0.0);
+    }
+    let file = GrooveFile::from_json(&saved.groove().to_json()).unwrap();
+    let (mut other, _b) = session(6);
+    other.open_groove(&file).unwrap();
+    assert_eq!(other.groove(), saved.groove());
+    assert_eq!(other.snapshot().kick, saved.snapshot().kick);
 }
 
 #[test]
@@ -174,6 +197,14 @@ fn a_bad_file_is_refused_and_changes_nothing() {
     assert_eq!(
         other.open_groove(&none),
         Err(GrooveError::Invalid("ghost notes Random count"))
+    );
+
+    let mut kicks = saved.groove();
+    kicks.parts.kick_random = true;
+    assert_eq!(
+        other.open_groove(&kicks),
+        Err(GrooveError::Invalid("kick variants")),
+        "Random on with nothing heard"
     );
 
     let mut hard = saved.groove();
