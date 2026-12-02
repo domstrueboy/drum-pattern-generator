@@ -16,8 +16,8 @@ Every label starts with a capital letter.
 
 | Area | What's there |
 |---|---|
-| Bars | Length 1 / 2 / 3 / 4 bars. View: stacked (all bars visible) or scrolled left-right. Then **Bar skip**. |
-| Metronome | **Metronome** toggle, BPM -/+ by 1, subdivision 4 / 8 / 8т / 16, sound button. |
+| Bars | Length 1 / 2 / 3 / 4 bars, then **Bar skip**. At the right edge, apart from the length: the view, stacked (all bars visible) or scrolled left-right. |
+| Metronome | **Metronome** toggle, BPM -5 / - / + / +5, subdivision 4 / 8 / 8т / 16, sound button. |
 | Transport | **Tap tempo** in the centre, **Start/Stop** under it. Left: **Sound**, **Grooves**, **Settings**, one under another. Right: **Drums** and **Metronome** faders, one above the other. |
 | Notation | Full width. |
 | Kit | The kit, whole, on the left: hi-hat, snare, kick and crash - the drums the app plays. Right of it a row for each: the **Hi-hat**, **Snare**, **Kick** and **Crash** buttons, then a volume fader and **S** (solo) / **M** (mute) - for the crash, where it plays. |
@@ -100,7 +100,9 @@ holds every value the spec asks for. 4/4 first; other time signatures
 - First launch: 120 BPM, metronome off, subdivision 4. Later launches
   start where the last one left off - the whole screen, the groove
   included, as it was; only playing stops.
-- BPM changes by 1.
+- BPM changes by 1 with - and +, by 5 with -5 and +5. Holding any of
+  them keeps changing it, as stock metronomes do (the author,
+  2026-11-30).
 - Subdivision: **4 / 8 / 8т / 16** = one, two, three or four clicks a beat.
 - Sound button cycles through 6 sounds: click; Ableton-style click;
   cowbell; high clave, as on a CR-78-style drum machine; bongo;
@@ -167,7 +169,8 @@ the next one, and after the last back to the first.
   With Random, the same rule applies to the hits that stay.
 - **Random** (see above).
 - **Density:** how many of Random's off-beat hits stay, sparser to
-  denser; 50% by default.
+  denser; 50% by default. Random and Density share a frame: Density
+  acts only on Random (the author, 2026-11-30).
 
 ## Snare submenu
 

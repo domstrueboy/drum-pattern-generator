@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// Bars: the pattern's length, stacked or scrolled, and Bar skip.
-// Bar skip is a toggle: off, it opens its menu; on, it turns off. On a
-// phone the arrow in the corner turns the screen a quarter each press.
+// Bars: the pattern's length and Bar skip, then - apart from the count,
+// at the right edge - stacked or scrolled. Bar skip is a toggle: off, it
+// opens its menu; on, it turns off. On a phone the arrow in the corner
+// turns the screen a quarter each press.
 import { computed } from "vue";
 import { useLabels } from "../labels";
 import type { SessionState } from "../session";
@@ -52,7 +53,14 @@ function barSkipPressed() {
         {{ n }}
       </button>
     </div>
-    <div class="group">
+    <button
+      class="wide"
+      :class="{ on: s.barSkip, selected: menu === 'barSkip' }"
+      @click="barSkipPressed"
+    >
+      {{ barSkip }}
+    </button>
+    <div class="group view">
       <button
         class="square"
         :class="{ selected: s.view === 'stacked' }"
@@ -72,17 +80,15 @@ function barSkipPressed() {
         ↔
       </button>
     </div>
-    <button
-      class="wide"
-      :class="{ on: s.barSkip, selected: menu === 'barSkip' }"
-      @click="barSkipPressed"
-    >
-      {{ barSkip }}
-    </button>
   </div>
 </template>
 
 <style scoped>
+/* Apart from the bar count, so it doesn't read as another length. */
+.view {
+  margin-left: auto;
+}
+
 .turn {
   font-size: 13px;
   color: var(--muted);

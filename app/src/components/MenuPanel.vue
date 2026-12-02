@@ -9,7 +9,7 @@ const t = useLabels();
 </script>
 
 <template>
-  <section class="panel" :aria-label="title">
+  <section class="panel" :aria-label="title" :style="{ '--menu-color': color }">
     <header>
       <button class="back" @click="open(null)">← {{ t.back }}</button>
       <h2 :style="{ color }">{{ title }}</h2>
@@ -54,6 +54,16 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+/* Settings that belong together, as Density with the Random it shapes. */
+.panel :deep(.frame) {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--menu-color, var(--muted)) 45%, transparent);
+  border-radius: 8px;
 }
 
 .panel :deep(.level) {

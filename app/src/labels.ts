@@ -25,6 +25,8 @@ export interface Labels {
   bpm: string;
   less: string;
   more: string;
+  muchLess: string;
+  muchMore: string;
   clickSounds: Record<ClickSound, string>;
   subdivisions: Record<Subdivision, string>;
   theme: string;
@@ -118,6 +120,8 @@ const en: Labels = {
   bpm: "BPM",
   less: "Slower",
   more: "Faster",
+  muchLess: "5 slower",
+  muchMore: "5 faster",
   clickSounds: {
     click: "Click",
     ableton: "Ableton",
@@ -225,6 +229,8 @@ const ru: Labels = {
   bpm: "BPM",
   less: "Медленнее",
   more: "Быстрее",
+  muchLess: "Медленнее на 5",
+  muchMore: "Быстрее на 5",
   clickSounds: {
     click: "Клик",
     ableton: "Ableton",

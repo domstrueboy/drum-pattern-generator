@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Hi-hat: the pulse in three columns (straight, triplet, dotted), accents
-// on the beats or the и, Random with its count of variants, and Density
-// for Random.
+// on the beats or the и, and in one frame Random with its count of
+// variants and Density, which only Random uses.
 import { useLabels } from "../labels";
 import type { HiHatAccents, Pulse, SessionState } from "../session";
 import { useSession } from "../useSession";
@@ -52,40 +52,42 @@ function density(event: Event) {
         </button>
       </div>
     </div>
-    <div class="field">
-      <span class="caption">{{ t.random }}</span>
-      <div class="options">
-        <button
-          class="wide"
-          :class="{ on: s.hiHat.random }"
-          @click="send({ type: 'hiHatRandom' })"
-        >
-          {{ t.random }}
-          <template v-if="s.hiHat.random">
-            {{ s.hiHat.randomIndex + 1 }}/{{ s.hiHat.randomCount }}
-          </template>
-        </button>
-        <CountStepper
-          :value="s.hiHat.randomCount"
-          :min="1"
-          :max="s.limits.variants"
-          :label="t.variants"
-          @change="(count) => send({ type: 'hiHatRandomCount', count })"
-        />
+    <div class="frame">
+      <div class="field">
+        <span class="caption">{{ t.random }}</span>
+        <div class="options">
+          <button
+            class="wide"
+            :class="{ on: s.hiHat.random }"
+            @click="send({ type: 'hiHatRandom' })"
+          >
+            {{ t.random }}
+            <template v-if="s.hiHat.random">
+              {{ s.hiHat.randomIndex + 1 }}/{{ s.hiHat.randomCount }}
+            </template>
+          </button>
+          <CountStepper
+            :value="s.hiHat.randomCount"
+            :min="1"
+            :max="s.limits.variants"
+            :label="t.variants"
+            @change="(count) => send({ type: 'hiHatRandomCount', count })"
+          />
+        </div>
       </div>
+      <label class="field">
+        <span class="caption">{{ t.density }} {{ s.hiHat.density }}%</span>
+        <input
+          class="density"
+          type="range"
+          min="0"
+          max="100"
+          step="5"
+          :value="s.hiHat.density"
+          @change="density"
+        />
+      </label>
     </div>
-    <label class="field">
-      <span class="caption">{{ t.density }} {{ s.hiHat.density }}%</span>
-      <input
-        class="density"
-        type="range"
-        min="0"
-        max="100"
-        step="5"
-        :value="s.hiHat.density"
-        @change="density"
-      />
-    </label>
   </MenuPanel>
 </template>
 
