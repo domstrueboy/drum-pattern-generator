@@ -6,9 +6,10 @@ use std::io;
 use dpg_samples::{Kit, Preset, preset_sound};
 use drum_patterns::Instrument;
 
-use crate::kits::{Layer, Library, Sample, UserKit};
+use crate::kit_folder::KitFolder;
 use crate::session::{Session, no_folder, send_kit};
 use crate::snapshot::{KitError, KitView};
+use crate::user_kit::{Layer, Sample, UserKit};
 
 #[cfg(test)]
 #[path = "session_kit_tests.rs"]
@@ -42,11 +43,11 @@ pub(crate) fn preset_kit(preset: Preset, rate: u32) -> Kit {
 }
 
 impl Session {
-    /// Keeps the user's kits in `library`; without one they can be made
+    /// Keeps the user's kits in `folder`; without one they can be made
     /// and played but not saved.
-    pub fn set_library(&mut self, library: Library) {
-        self.kits = library.list();
-        self.library = Some(library);
+    pub fn set_kit_folder(&mut self, folder: KitFolder) {
+        self.kits = folder.list();
+        self.kit_folder = Some(folder);
     }
 
     /// Gives the editor's kit a picked file, which plays at once. Without
@@ -155,7 +156,7 @@ impl Session {
         let mut kit = editor.kit.clone();
         kit.name = name.to_string();
         let saved = self
-            .library
+            .kit_folder
             .as_ref()
             .map_or_else(|| Err(no_folder("kits")), |l| l.save(editor.editing, &kit));
         match saved {
@@ -175,7 +176,7 @@ impl Session {
     /// takes over; editing it, the editor's kit becomes a new one.
     pub(crate) fn delete_kit(&mut self, id: u32) {
         let deleted = self
-            .library
+            .kit_folder
             .as_ref()
             .map_or_else(|| Err(no_folder("kits")), |l| l.delete(id));
         if let Err(e) = deleted {
@@ -207,7 +208,7 @@ impl Session {
 
     fn load(&mut self, id: u32) -> Option<UserKit> {
         let loaded = self
-            .library
+            .kit_folder
             .as_ref()
             .map_or_else(|| Err(no_folder("kits")), |l| l.load(id));
         loaded
@@ -216,7 +217,11 @@ impl Session {
     }
 
     fn read_kits(&mut self) {
-        self.kits = self.library.as_ref().map(Library::list).unwrap_or_default();
+        self.kits = self
+            .kit_folder
+            .as_ref()
+            .map(KitFolder::list)
+            .unwrap_or_default();
     }
 
     /// Makes the kit that should play now and sends it.

@@ -2,9 +2,10 @@ use dpg_engine::Engine;
 
 use super::*;
 use crate::command::Command;
-use crate::kits::Samples;
+use crate::kit_folder::KitFolder;
 use crate::names::{InstrumentName, PresetName};
 use crate::test_util::{TempDir, apply, session, wav};
+use crate::user_kit::Samples;
 
 #[test]
 fn a_new_session_plays_the_rock_kit() {
@@ -39,7 +40,7 @@ fn one_choice_changes_the_whole_kit() {
 /// A session keeping its kits in `dir`.
 fn session_in(dir: &TempDir) -> (Session, Engine) {
     let (mut session, engine) = session(1);
-    session.set_library(Library::new(dir.path()));
+    session.set_kit_folder(KitFolder::new(dir.path()));
     (session, engine)
 }
 
@@ -251,7 +252,7 @@ fn editing_a_saved_kit_saves_it_in_place() {
     let s = apply(&mut session, &[Command::SaveKit { name: "B".into() }]);
     assert_eq!(s.kits.len(), 1);
     assert_eq!((s.kits[0].id, s.kits[0].name.as_str()), (id, "B"));
-    let saved = Library::new(dir.path()).load(id).unwrap();
+    let saved = KitFolder::new(dir.path()).load(id).unwrap();
     assert!(saved.samples(Instrument::Snare).ghost.is_some());
 }
 
@@ -291,7 +292,7 @@ fn deleting_the_kit_playing_falls_back_to_its_preset() {
 }
 
 #[test]
-fn without_a_library_a_kit_plays_but_isnt_saved() {
+fn without_a_folder_a_kit_plays_but_isnt_saved() {
     let (mut session, _engine) = session(1);
     apply(&mut session, &[Command::NewKit]);
     let s = apply(&mut session, &[Command::SaveKit { name: "A".into() }]);

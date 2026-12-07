@@ -18,7 +18,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use dpg_engine::{Engine, Remote};
 use dpg_hal::CpalOutput;
 use dpg_session::{
-    Command, Grooves, InstrumentName, Layer, Library, Playhead, Sample, Session, Snapshot,
+    Command, GrooveFolder, InstrumentName, KitFolder, Layer, Playhead, Sample, Session, Snapshot,
     StateFile,
 };
 use serde::Serialize;
@@ -118,8 +118,8 @@ impl Shell {
 /// last launch left off, if it left a state this build reads; otherwise
 /// the session starts fresh.
 fn attach(session: &mut Session, data: &Path) {
-    session.set_library(Library::new(data.join("kits")));
-    session.set_grooves(Grooves::new(data.join("grooves")));
+    session.set_kit_folder(KitFolder::new(data.join("kits")));
+    session.set_groove_folder(GrooveFolder::new(data.join("grooves")));
     let state = std::fs::read_to_string(state_file(data))
         .ok()
         .and_then(|json| StateFile::from_json(&json));

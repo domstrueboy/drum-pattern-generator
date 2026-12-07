@@ -5,8 +5,8 @@ use dpg_engine::Channel;
 use drum_patterns::Instrument;
 use serde::{Deserialize, Serialize};
 
-use crate::grooves::GrooveEntry;
-use crate::kits::{KitEntry, Samples};
+use crate::groove_folder::GrooveEntry;
+use crate::kit_folder::KitEntry;
 use crate::names::{
     ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName,
     SubdivisionName,
@@ -15,6 +15,7 @@ use crate::notation::{Notation, notation};
 use crate::parts::Random;
 use crate::session::Session;
 use crate::settings::{Language, Rotation, Theme, View};
+use crate::user_kit::Samples;
 
 #[cfg(test)]
 #[path = "snapshot_tests.rs"]

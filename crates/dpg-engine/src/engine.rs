@@ -281,7 +281,7 @@ impl Render for Engine {
 /// The id of what a hit of `kind` on `instrument` plays from the kit in
 /// `slot`.
 fn sample_id(slot: usize, instrument: Instrument, kind: HitKind) -> SampleId {
-    let instrument = Channel::from(instrument).index();
+    let instrument = instrument.index();
     let kind = KINDS
         .iter()
         .position(|&k| k == kind)

@@ -132,22 +132,15 @@ impl Kit {
 
     /// The instrument's sound, if it has one.
     pub fn sound(&self, instrument: Instrument) -> Option<&Sound> {
-        self.sounds[index(instrument)].as_ref()
+        self.sounds[instrument.index()].as_ref()
     }
 
     /// Gives the instrument `sound`, replacing any it had. The sound must
     /// be at the kit's rate - as [`Sound::load_together`] with
     /// [`Kit::rate`] makes it.
     pub fn set(&mut self, instrument: Instrument, sound: Sound) {
-        self.sounds[index(instrument)] = Some(sound);
+        self.sounds[instrument.index()] = Some(sound);
     }
-}
-
-fn index(instrument: Instrument) -> usize {
-    Instrument::ALL
-        .iter()
-        .position(|&i| i == instrument)
-        .expect("ALL lists every instrument")
 }
 
 fn gain(db: f32) -> f32 {

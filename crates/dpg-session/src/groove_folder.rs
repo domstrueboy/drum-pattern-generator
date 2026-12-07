@@ -4,15 +4,16 @@
 
 use std::fs;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Serialize};
 
-use crate::groove::GrooveFile;
+use crate::groove_file::GrooveFile;
+use crate::id_folder::{ids, invalid, next_id};
 
 #[cfg(test)]
-#[path = "grooves_tests.rs"]
+#[path = "groove_folder_tests.rs"]
 mod tests;
 
 /// A saved groove as the Grooves menu lists it.
@@ -33,11 +34,11 @@ struct Saved<G> {
 
 /// A folder of saved grooves, `{id}.json` each.
 #[derive(Debug, Clone)]
-pub struct Grooves {
+pub struct GrooveFolder {
     dir: PathBuf,
 }
 
-impl Grooves {
+impl GrooveFolder {
     /// The grooves in `dir`; it is made on the first save.
     pub fn new(dir: impl Into<PathBuf>) -> Self {
         Self { dir: dir.into() }
@@ -73,7 +74,7 @@ impl Grooves {
     /// Saves `groove` as a new groove named `name`; returns its id. Written
     /// whole: a file beside it first, then moved into place.
     pub fn save(&self, name: &str, groove: &GrooveFile) -> io::Result<u32> {
-        let id = self.ids().into_iter().max().map_or(1, |m| m + 1);
+        let id = next_id(&self.ids());
         let saved = Saved {
             name: name.to_string(),
             groove,
@@ -97,21 +98,6 @@ impl Grooves {
 
     /// The ids of the groove files; other entries are ignored.
     fn ids(&self) -> Vec<u32> {
-        let Ok(entries) = fs::read_dir(&self.dir) else {
-            return Vec::new();
-        };
-        entries
-            .filter_map(|e| {
-                let path = e.ok()?.path();
-                if path.extension()? != "json" {
-                    return None;
-                }
-                Path::file_stem(&path)?.to_str()?.parse().ok()
-            })
-            .collect()
+        ids(&self.dir, ".json")
     }
-}
-
-fn invalid(error: impl std::fmt::Display) -> io::Error {
-    io::Error::new(io::ErrorKind::InvalidData, error.to_string())
 }

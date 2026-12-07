@@ -4,9 +4,10 @@
 //! back.
 
 mod command;
-mod groove;
-mod grooves;
-mod kits;
+mod groove_file;
+mod groove_folder;
+mod id_folder;
+mod kit_folder;
 mod names;
 mod notation;
 mod parts;
@@ -17,22 +18,23 @@ mod session_kit;
 mod settings;
 mod snapshot;
 mod state;
+mod user_kit;
 
 #[cfg(test)]
 mod test_util;
 
 pub use command::{Command, Fader};
-pub use groove::{GROOVE_VERSION, GrooveError, GrooveFile, HistoryFile, HitFile, PartsFile};
-pub use grooves::{GrooveEntry, Grooves};
-pub use kits::{KitEntry, Layer, Library, NeedsNormal, Sample, Samples, UserKit};
+pub use groove_file::{GROOVE_VERSION, GrooveError, GrooveFile, HitFile, PartsFile, RandomFile};
+pub use groove_folder::{GrooveEntry, GrooveFolder};
+pub use kit_folder::{KitEntry, KitFolder};
 pub use names::{
     ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
     PulseName, SubdivisionName,
 };
 pub use notation::{CountView, Event, Group, Notation, NoteHit, Tuplet, notation};
 pub use parts::{
-    GHOST_RANDOM_COUNT, HISTORY, KICK_RANDOM_COUNT, Ladder, MAX_COUNT, Parts, Random, RandomPart,
-    RandomStep,
+    GHOST_RANDOM_COUNT, KICK_RANDOM_COUNT, Ladder, MAX_COUNT, MAX_VARIANTS, Parts, Random,
+    RandomPart, RandomStep,
 };
 pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, blink, lights};
 pub use session::Session;
@@ -42,3 +44,4 @@ pub use snapshot::{
     LIMITS, Limits, MixerView, RandomView, SamplesView, Snapshot, SnareView,
 };
 pub use state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};
+pub use user_kit::{Layer, NeedsNormal, Sample, Samples, UserKit};

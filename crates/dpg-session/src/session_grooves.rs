@@ -3,8 +3,8 @@
 
 use std::io;
 
-use crate::groove::{GrooveError, GrooveFile, pack};
-use crate::grooves::Grooves;
+use crate::groove_file::{GrooveError, GrooveFile, pack};
+use crate::groove_folder::GrooveFolder;
 use crate::session::{Session, no_folder};
 use crate::snapshot::GroovesError;
 
@@ -13,11 +13,11 @@ use crate::snapshot::GroovesError;
 mod tests;
 
 impl Session {
-    /// Keeps the user's grooves in `grooves`; without it they can't be
+    /// Keeps the user's grooves in `folder`; without it they can't be
     /// saved.
-    pub fn set_grooves(&mut self, grooves: Grooves) {
-        self.groove_list = grooves.list();
-        self.grooves = Some(grooves);
+    pub fn set_groove_folder(&mut self, folder: GrooveFolder) {
+        self.groove_list = folder.list();
+        self.groove_folder = Some(folder);
     }
 
     /// The groove playing, as a file to save: its hits, menus, bars, Bar
@@ -55,7 +55,7 @@ impl Session {
         }
         let groove = self.groove();
         let saved = self
-            .grooves
+            .groove_folder
             .as_ref()
             .map_or_else(|| Err(no_folder("grooves")), |g| g.save(name, &groove));
         match saved {
@@ -68,7 +68,7 @@ impl Session {
     /// changes nothing and says why.
     pub(crate) fn open_saved(&mut self, id: u32) {
         let loaded = self
-            .grooves
+            .groove_folder
             .as_ref()
             .map_or_else(|| Err(no_folder("grooves")), |g| g.load(id));
         let opened = loaded.map_err(|e| grooves_error(&e)).and_then(|file| {
@@ -83,7 +83,7 @@ impl Session {
 
     pub(crate) fn delete_groove(&mut self, id: u32) {
         let deleted = self
-            .grooves
+            .groove_folder
             .as_ref()
             .map_or_else(|| Err(no_folder("grooves")), |g| g.delete(id));
         match deleted {
@@ -93,7 +93,11 @@ impl Session {
     }
 
     fn read_grooves(&mut self) {
-        self.groove_list = self.grooves.as_ref().map(Grooves::list).unwrap_or_default();
+        self.groove_list = self
+            .groove_folder
+            .as_ref()
+            .map(GrooveFolder::list)
+            .unwrap_or_default();
     }
 }
 

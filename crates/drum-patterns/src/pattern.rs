@@ -28,6 +28,12 @@ pub enum Instrument {
 impl Instrument {
     /// Every instrument, top of the staff first.
     pub const ALL: [Self; 4] = [Self::Crash, Self::HiHat, Self::Snare, Self::Kick];
+
+    /// Its place in [`Instrument::ALL`], for arrays kept one per
+    /// instrument.
+    pub const fn index(self) -> usize {
+        self as usize
+    }
 }
 
 /// How hard a hit is played. A kit may hold a separate sample for a

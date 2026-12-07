@@ -155,3 +155,10 @@ fn retain_keeps_what_it_accepts() {
         ]
     );
 }
+
+#[test]
+fn an_instruments_index_is_its_place_in_all() {
+    for (i, instrument) in Instrument::ALL.into_iter().enumerate() {
+        assert_eq!(instrument.index(), i);
+    }
+}

@@ -196,14 +196,14 @@ fn hi_hat_random_plays_a_fresh_variant_and_steps_back_and_forward() {
 #[test]
 fn random_remembers_the_latest_variants() {
     let (mut parts, mut rng) = parts();
-    let seeds: Vec<u64> = (0..HISTORY + 8)
+    let seeds: Vec<u64> = (0..MAX_VARIANTS + 8)
         .map(|_| {
             press(&mut parts, RandomPart::HiHat, RandomStep::Fresh, &mut rng);
             parts.hi_hat_random.seeds[parts.hi_hat_random.index()]
         })
         .collect();
     assert_eq!(parts.hi_hat_random.seeds, seeds[8..]);
-    assert_eq!(parts.hi_hat_random.index(), HISTORY - 1);
+    assert_eq!(parts.hi_hat_random.index(), MAX_VARIANTS - 1);
 }
 
 #[test]

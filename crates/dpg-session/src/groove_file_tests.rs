@@ -136,7 +136,7 @@ fn a_version_1_file_opens_with_its_first_lap_and_its_variants_heard() {
     ];
     assert_eq!(
         file.parts.hi_hat_variants,
-        HistoryFile { seeds, index: 2 },
+        RandomFile { seeds, index: 2 },
         "each variant at its exact seed, the third still playing"
     );
     let (mut other, _b) = session(4);
@@ -184,7 +184,7 @@ fn a_bad_file_is_refused_and_changes_nothing() {
     );
 
     let mut unheard = saved.groove();
-    unheard.parts.accent_variants = HistoryFile::default();
+    unheard.parts.accent_variants = RandomFile::default();
     assert_eq!(
         other.open_groove(&unheard),
         Err(GrooveError::Invalid("accent variants")),

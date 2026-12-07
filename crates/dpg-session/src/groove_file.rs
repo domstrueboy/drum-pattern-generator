@@ -10,10 +10,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::names::{CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PulseName};
-use crate::parts::{HISTORY, Ladder, MAX_COUNT, Parts, Random};
+use crate::parts::{Ladder, MAX_COUNT, MAX_VARIANTS, Parts, Random};
 
 #[cfg(test)]
-#[path = "groove_tests.rs"]
+#[path = "groove_file_tests.rs"]
 mod tests;
 
 /// The format this build writes. It reads version 1 too.
@@ -65,7 +65,7 @@ pub struct PartsFile {
     /// Where the hi-hat is accented.
     pub hi_hat_accents: HiHatAccentsName,
     /// The hi-hat Random's variants heard and the one playing.
-    pub hi_hat_variants: HistoryFile,
+    pub hi_hat_variants: RandomFile,
     /// The snare's time feel.
     pub feel: FeelName,
     /// Snare accents a bar.
@@ -87,7 +87,7 @@ pub struct PartsFile {
     pub accent_random: bool,
     /// The accents Random's variants heard and the one playing.
     #[serde(default)]
-    pub accent_variants: HistoryFile,
+    pub accent_variants: RandomFile,
     /// Where Generate's ghost notes fall.
     #[serde(default)]
     pub ghost_seed: u64,
@@ -99,7 +99,7 @@ pub struct PartsFile {
     pub ghost_random: bool,
     /// The ghost notes Random's variants heard and the one playing.
     #[serde(default)]
-    pub ghost_variants: HistoryFile,
+    pub ghost_variants: RandomFile,
     /// Kicks Random adds to each bar's 1 over the whole pattern.
     #[serde(default = "kick_random_count")]
     pub kick_random_count: u8,
@@ -108,7 +108,7 @@ pub struct PartsFile {
     pub kick_random: bool,
     /// The kicks Random's variants heard and the one playing.
     #[serde(default)]
-    pub kick_variants: HistoryFile,
+    pub kick_variants: RandomFile,
 }
 
 fn ghost_random_count() -> u8 {
@@ -121,7 +121,7 @@ fn kick_random_count() -> u8 {
 
 /// Random's variants heard, oldest first, and the one playing.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub struct HistoryFile {
+pub struct RandomFile {
     /// Each variant's seed.
     pub seeds: Vec<u64>,
     /// The one playing, from 0.
@@ -288,7 +288,7 @@ pub(crate) fn pack(
 
 impl PartsFile {
     fn pack(p: &Parts) -> Self {
-        let history = |r: &Random| HistoryFile {
+        let history = |r: &Random| RandomFile {
             seeds: r.seeds.clone(),
             index: r.index,
         };
@@ -324,10 +324,10 @@ impl PartsFile {
     fn unpack(&self) -> Result<Parts, GrooveError> {
         use GrooveError::Invalid;
         // Heard variants with one playing, or none heard and Random off.
-        let random = |on: bool, HistoryFile { seeds, index }: &HistoryFile, what| {
+        let random = |on: bool, RandomFile { seeds, index }: &RandomFile, what| {
             let heard = !seeds.is_empty() && *index < seeds.len();
             let unheard = seeds.is_empty() && *index == 0 && !on;
-            if seeds.len() > HISTORY || !(heard || unheard) {
+            if seeds.len() > MAX_VARIANTS || !(heard || unheard) {
                 return Err(Invalid(what));
             }
             Ok(Random {

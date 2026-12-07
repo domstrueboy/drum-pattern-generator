@@ -18,7 +18,7 @@ fn groove(bpm: f64) -> GrooveFile {
 #[test]
 fn a_saved_groove_is_listed_and_loads_as_saved() {
     let dir = TempDir::new();
-    let grooves = Grooves::new(dir.path().join("grooves"));
+    let grooves = GrooveFolder::new(dir.path().join("grooves"));
     assert_eq!(grooves.list(), [], "no folder yet: none");
     let first = grooves.save("Funk", &groove(95.0)).unwrap();
     let second = grooves.save("Шаффл", &groove(130.0)).unwrap();
@@ -42,7 +42,7 @@ fn a_saved_groove_is_listed_and_loads_as_saved() {
 #[test]
 fn a_deleted_groove_is_gone_and_the_rest_keep_their_ids() {
     let dir = TempDir::new();
-    let grooves = Grooves::new(dir.path());
+    let grooves = GrooveFolder::new(dir.path());
     let a = grooves.save("A", &groove(100.0)).unwrap();
     let b = grooves.save("B", &groove(110.0)).unwrap();
     grooves.delete(a).unwrap();
@@ -55,7 +55,7 @@ fn a_deleted_groove_is_gone_and_the_rest_keep_their_ids() {
 #[test]
 fn other_files_are_ignored_and_a_damaged_groove_says_so_on_opening() {
     let dir = TempDir::new();
-    let grooves = Grooves::new(dir.path());
+    let grooves = GrooveFolder::new(dir.path());
     let good = grooves.save("Good", &groove(100.0)).unwrap();
     std::fs::write(dir.path().join("notes.txt"), "hello").unwrap();
     std::fs::write(dir.path().join("7.new"), "half written").unwrap();

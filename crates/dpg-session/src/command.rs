@@ -3,12 +3,12 @@
 
 use serde::Deserialize;
 
-use crate::kits::Layer;
 use crate::names::{
     CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName, SubdivisionName,
 };
 use crate::parts::{RandomPart, RandomStep};
 use crate::settings::{Language, Rotation, Theme, View};
+use crate::user_kit::Layer;
 
 #[cfg(test)]
 #[path = "command_tests.rs"]

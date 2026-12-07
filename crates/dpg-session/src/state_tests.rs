@@ -2,10 +2,11 @@ use dpg_engine::Engine;
 
 use super::*;
 use crate::command::{Command, Fader};
-use crate::kits::{Layer, Library, Sample, UserKit};
+use crate::kit_folder::KitFolder;
 use crate::names::{PresetName, PulseName};
 use crate::session::Session;
 use crate::test_util::{TempDir, as_version_1, session, wav};
+use crate::user_kit::{Layer, Sample, UserKit};
 
 /// A screen moved away from every default.
 fn worked() -> (Session, Engine) {
@@ -83,7 +84,7 @@ fn a_launch_comes_back_where_the_last_left_off() {
 #[test]
 fn a_saved_kit_comes_back_and_a_lost_one_leaves_the_preset() {
     let dir = TempDir::new();
-    let library = Library::new(dir.path());
+    let folder = KitFolder::new(dir.path());
     let mut kit = UserKit::new(dpg_samples::Preset::Rock);
     kit.name = "Mine".into();
     kit.set(
@@ -92,22 +93,22 @@ fn a_saved_kit_comes_back_and_a_lost_one_leaves_the_preset() {
         Some(Sample::new("s.wav", wav(200.0))),
     )
     .unwrap();
-    let id = library.save(None, &kit).unwrap();
+    let id = folder.save(None, &kit).unwrap();
 
     let (mut s, _e) = session(1);
-    s.set_library(library.clone());
+    s.set_kit_folder(folder.clone());
     s.apply(Command::SoundKit { id }, 0.0);
     let state = s.state();
     assert_eq!(state.kit, KitView::Saved(id));
 
     let (mut back, _f) = session(2);
-    back.set_library(library.clone());
+    back.set_kit_folder(folder.clone());
     back.restore(&state);
     assert_eq!(back.snapshot().kit, KitView::Saved(id));
 
-    library.delete(id).unwrap();
+    folder.delete(id).unwrap();
     let (mut gone, _g) = session(3);
-    gone.set_library(library);
+    gone.set_kit_folder(folder);
     gone.restore(&state);
     let s = gone.snapshot();
     assert_eq!(s.kit, KitView::Preset(PresetName::Rock));

@@ -7,7 +7,7 @@ use dpg_engine::{CHANNELS, Channel, MixSettings};
 use drum_patterns::Instrument;
 use serde::{Deserialize, Serialize};
 
-use crate::groove::{GrooveFile, upgrade};
+use crate::groove_file::{GrooveFile, upgrade};
 use crate::names::{ClickSoundName, InstrumentName, SubdivisionName};
 use crate::session::Session;
 use crate::settings::{Language, Rotation, Theme, View};

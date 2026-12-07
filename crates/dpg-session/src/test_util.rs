@@ -6,10 +6,13 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use dpg_engine::Engine;
+use dpg_samples::Preset;
+use drum_patterns::Instrument;
 
 use crate::command::Command;
 use crate::session::Session;
 use crate::snapshot::Snapshot;
+use crate::user_kit::{Layer, Sample, UserKit};
 
 /// A session over an engine that is never played - the remote's settings
 /// are what's under test. `seed` decides its first groove.
@@ -92,4 +95,22 @@ pub fn as_version_1(groove: &mut serde_json::Value, seed: u64, later: serde_json
     parts.remove("hiHatVariants");
     parts.insert("hiHatSet".into(), serde_json::json!([seed, 4, 2]));
     parts.insert("hiHatRandom".into(), true.into());
+}
+
+/// A picked file named `name`: a [`wav`] at `hz`.
+pub fn sample(name: &str, hz: f32) -> Option<Sample> {
+    Some(Sample::new(name, wav(hz)))
+}
+
+/// Electro throughout, a snare of its own with a ghost, and a kick.
+pub fn studio_kit() -> UserKit {
+    let mut kit = UserKit::new(Preset::Electro);
+    kit.name = "Studio".into();
+    kit.set(Instrument::Snare, Layer::Normal, sample("Snare.wav", 200.0))
+        .unwrap();
+    kit.set(Instrument::Snare, Layer::Ghost, sample("Ghost.WAV", 300.0))
+        .unwrap();
+    kit.set(Instrument::Kick, Layer::Normal, sample("kick", 60.0))
+        .unwrap();
+    kit
 }

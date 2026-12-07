@@ -28,7 +28,7 @@ pub const GHOST_RANDOM_COUNT: u8 = 4;
 pub const KICK_RANDOM_COUNT: u8 = 4;
 
 /// The most variants Random remembers to step back through.
-pub const HISTORY: usize = 32;
+pub const MAX_VARIANTS: usize = 32;
 
 /// A part's Random: whether it plays, the variants heard - oldest first,
 /// each kept by its seed - and the one playing. A press adds a fresh one;
@@ -62,11 +62,11 @@ impl Random {
     }
 
     /// Steps as the buttons ask: a fresh variant from `rng`, past
-    /// [`HISTORY`] the oldest going, or one back or on. It plays at once.
+    /// [`MAX_VARIANTS`] the oldest going, or one back or on. It plays at once.
     fn step(&mut self, step: RandomStep, rng: &mut impl Rng) {
         match step {
             RandomStep::Fresh => {
-                if self.seeds.len() == HISTORY {
+                if self.seeds.len() == MAX_VARIANTS {
                     self.seeds.remove(0);
                 }
                 self.seeds.push(rng.random());

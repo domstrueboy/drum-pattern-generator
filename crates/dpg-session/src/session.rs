@@ -12,8 +12,8 @@ use rand::SeedableRng;
 use rand::rngs::StdRng;
 
 use crate::command::{Command, Fader};
-use crate::grooves::{GrooveEntry, Grooves};
-use crate::kits::{KitEntry, Library};
+use crate::groove_folder::{GrooveEntry, GrooveFolder};
+use crate::kit_folder::{KitEntry, KitFolder};
 use crate::parts::Parts;
 use crate::playhead::Glide;
 use crate::session_kit::{Choice, Editor, preset_kit};
@@ -36,13 +36,13 @@ pub struct Session {
     pub(crate) choice: Choice,
     /// While open, its kit plays instead of the choice.
     pub(crate) editor: Option<Editor>,
-    pub(crate) library: Option<Library>,
-    /// The library's kits, read again after each change to it.
+    pub(crate) kit_folder: Option<KitFolder>,
+    /// The saved kits, read again after each change to them.
     pub(crate) kits: Vec<KitEntry>,
     pub(crate) kit_error: Option<KitError>,
     /// The kit the engine plays.
     pub(crate) kit: Kit,
-    pub(crate) grooves: Option<Grooves>,
+    pub(crate) groove_folder: Option<GrooveFolder>,
     /// The saved grooves, read again after each change to them.
     pub(crate) groove_list: Vec<GrooveEntry>,
     pub(crate) grooves_error: Option<GroovesError>,
@@ -74,11 +74,11 @@ impl Session {
             glide: Glide::default(),
             choice: Choice::Preset(Preset::default()),
             editor: None,
-            library: None,
+            kit_folder: None,
             kits: Vec::new(),
             kit_error: None,
             kit,
-            grooves: None,
+            groove_folder: None,
             groove_list: Vec::new(),
             grooves_error: None,
             screen_off: true,

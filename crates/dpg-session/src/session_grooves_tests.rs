@@ -7,7 +7,7 @@ use crate::test_util::{TempDir, apply, session};
 /// A session keeping its grooves in `dir`.
 fn session_with_grooves(dir: &TempDir) -> (Session, Engine) {
     let (mut session, engine) = session(1);
-    session.set_grooves(Grooves::new(dir.path()));
+    session.set_groove_folder(GrooveFolder::new(dir.path()));
     (session, engine)
 }
 
