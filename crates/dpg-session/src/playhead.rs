@@ -4,9 +4,13 @@
 //! reports the line runs on at the tempo, so it glides at the screen's
 //! rate instead of stepping a block at a time.
 
-use dpg_engine::{BarSkip, CHANNELS, Channel, Click, CrashRule, Subdivision, click_at, hits_at};
+use dpg_engine::{
+    BarSkip, CHANNELS, Channel, Click, CrashRule, Subdivision, click_at, gains, hits_at,
+};
 use drum_patterns::{HitKind, Instrument, Pattern, TimeSignature};
 use serde::Serialize;
+
+use crate::session::Session;
 
 #[cfg(test)]
 #[path = "playhead_tests.rs"]
@@ -152,5 +156,30 @@ impl Glide {
         let tick = heard + since.clamp(0.0, MAX_GLIDE) * ticks_per_second;
         self.shown = tick.max(self.shown);
         Some(self.shown)
+    }
+}
+
+impl Session {
+    /// Where the notation shows the sound at `now`, a steady clock in
+    /// seconds, and the kit's lights; `None` while stopped. Asked once a
+    /// screen frame.
+    pub fn playhead(&mut self, now: f64) -> Option<Playhead> {
+        let remote = &self.remote;
+        let time = self.pattern.time();
+        let per_second = remote.bpm() / 60.0 * f64::from(time.ticks_per_beat());
+        let tick = self.glide.at(remote.position(), now, per_second)?;
+        let heard = gains(&remote.mix().snapshot());
+        Some(Playhead {
+            tick: tick % f64::from(self.pattern.len_ticks()),
+            lit: lights(
+                &self.pattern,
+                tick,
+                per_second,
+                remote.bar_skip(),
+                remote.crash(),
+                &heard,
+            ),
+            blink: blink(tick, per_second, time, remote.subdivision()),
+        })
     }
 }

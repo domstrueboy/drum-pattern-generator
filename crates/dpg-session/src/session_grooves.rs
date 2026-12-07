@@ -1,0 +1,104 @@
+//! Grooves on the session: the one playing as a file, and the saved
+//! grooves' folder - save, open, delete.
+
+use std::io;
+
+use crate::groove::{GrooveError, GrooveFile, pack};
+use crate::grooves::Grooves;
+use crate::session::{Session, no_folder};
+use crate::snapshot::GroovesError;
+
+#[cfg(test)]
+#[path = "session_grooves_tests.rs"]
+mod tests;
+
+impl Session {
+    /// Keeps the user's grooves in `grooves`; without it they can't be
+    /// saved.
+    pub fn set_grooves(&mut self, grooves: Grooves) {
+        self.groove_list = grooves.list();
+        self.grooves = Some(grooves);
+    }
+
+    /// The groove playing, as a file to save: its hits, menus, bars, Bar
+    /// skip, crash and tempo.
+    pub fn groove(&self) -> GrooveFile {
+        pack(
+            self.remote.bpm(),
+            self.remote.bar_skip(),
+            self.remote.crash().into(),
+            &self.parts,
+            &self.pattern,
+        )
+    }
+
+    /// Opens a saved groove: its hits exactly as saved, its menus, bars,
+    /// Bar skip, crash and tempo; it plays at once if playing. A file that
+    /// doesn't check out changes nothing.
+    pub fn open_groove(&mut self, file: &GrooveFile) -> Result<(), GrooveError> {
+        let opened = file.unpack()?;
+        self.parts = opened.parts;
+        self.pattern = opened.pattern;
+        self.remote.set_pattern(self.pattern.clone());
+        self.remote.set_bpm(opened.bpm);
+        self.remote.set_bar_skip(opened.bar_skip);
+        self.remote.set_crash(opened.crash.into());
+        Ok(())
+    }
+
+    /// Saves the groove playing under `name`, as a new saved groove.
+    pub(crate) fn save_groove(&mut self, name: &str) {
+        let name = name.trim();
+        if name.is_empty() {
+            self.grooves_error = Some(GroovesError::NoName);
+            return;
+        }
+        let groove = self.groove();
+        let saved = self
+            .grooves
+            .as_ref()
+            .map_or_else(|| Err(no_folder("grooves")), |g| g.save(name, &groove));
+        match saved {
+            Ok(_) => self.read_grooves(),
+            Err(e) => self.grooves_error = Some(grooves_error(&e)),
+        }
+    }
+
+    /// Opens the saved groove `id`; one that's gone or doesn't check out
+    /// changes nothing and says why.
+    pub(crate) fn open_saved(&mut self, id: u32) {
+        let loaded = self
+            .grooves
+            .as_ref()
+            .map_or_else(|| Err(no_folder("grooves")), |g| g.load(id));
+        let opened = loaded.map_err(|e| grooves_error(&e)).and_then(|file| {
+            self.open_groove(&file).map_err(|e| GroovesError::Storage {
+                detail: e.to_string(),
+            })
+        });
+        if let Err(e) = opened {
+            self.grooves_error = Some(e);
+        }
+    }
+
+    pub(crate) fn delete_groove(&mut self, id: u32) {
+        let deleted = self
+            .grooves
+            .as_ref()
+            .map_or_else(|| Err(no_folder("grooves")), |g| g.delete(id));
+        match deleted {
+            Ok(()) => self.read_grooves(),
+            Err(e) => self.grooves_error = Some(grooves_error(&e)),
+        }
+    }
+
+    fn read_grooves(&mut self) {
+        self.groove_list = self.grooves.as_ref().map(Grooves::list).unwrap_or_default();
+    }
+}
+
+fn grooves_error(error: &io::Error) -> GroovesError {
+    GroovesError::Storage {
+        detail: error.to_string(),
+    }
+}

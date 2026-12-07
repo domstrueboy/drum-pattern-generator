@@ -9,7 +9,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::groove::{GrooveFile, upgrade};
 use crate::names::{ClickSoundName, InstrumentName, SubdivisionName};
-use crate::session::{Language, Rotation, Theme, View};
+use crate::session::Session;
+use crate::settings::{Language, Rotation, Theme, View};
 use crate::snapshot::KitView;
 
 #[cfg(test)]
@@ -104,11 +105,12 @@ impl StateFile {
 }
 
 impl MixerFile {
+    /// The mix as saved: the drums soloed and muted by name.
     pub(crate) fn pack(mix: &MixSettings) -> Self {
-        let drums_in = |bits: u8| {
+        let drums_where = |on: fn(&MixSettings, Channel) -> bool| {
             Instrument::ALL
                 .into_iter()
-                .filter(|&i| bits & 1 << Channel::from(i).index() != 0)
+                .filter(|&i| on(mix, i.into()))
                 .map(InstrumentName::from)
                 .collect()
         };
@@ -116,8 +118,71 @@ impl MixerFile {
             levels: mix.levels,
             drums: mix.drums,
             drums_on: mix.drums_on,
-            solo: drums_in(mix.solo),
-            mute: drums_in(mix.mute),
+            solo: drums_where(MixSettings::soloed),
+            mute: drums_where(MixSettings::muted),
         }
+    }
+
+    /// The mix to play.
+    pub(crate) fn unpack(&self) -> MixSettings {
+        let bits = |drums: &[InstrumentName]| {
+            Instrument::ALL
+                .into_iter()
+                .filter(|&i| drums.contains(&i.into()))
+                .fold(0, |bits, i| bits | Channel::from(i).bit())
+        };
+        MixSettings {
+            levels: self.levels,
+            drums: self.drums,
+            drums_on: self.drums_on,
+            solo: bits(&self.solo),
+            mute: bits(&self.mute),
+        }
+    }
+}
+
+impl Session {
+    /// Everything a launch should come back to, as a file: the groove,
+    /// metronome, mixer, kit, theme and view.
+    pub fn state(&self) -> StateFile {
+        let remote = &self.remote;
+        StateFile {
+            version: STATE_VERSION,
+            groove: self.groove(),
+            metronome: MetronomeFile {
+                on: remote.metronome(),
+                subdivision: remote.subdivision().into(),
+                sound: remote.click_sound().into(),
+            },
+            mixer: MixerFile::pack(&remote.mix().snapshot()),
+            kit: self.snapshot_kit(),
+            theme: self.theme,
+            view: self.view,
+            screen_off: self.screen_off,
+            language: self.language,
+            rotation_lock: self.rotation_lock,
+        }
+    }
+
+    /// Comes back to where a launch left off. A groove that doesn't check
+    /// out, or a saved kit that's gone, is left as it starts; the rest
+    /// comes back anyway. Never starts playing.
+    pub fn restore(&mut self, state: &StateFile) {
+        let _ = self.open_groove(&state.groove);
+        let remote = &self.remote;
+        remote.set_metronome(state.metronome.on);
+        remote.set_subdivision(state.metronome.subdivision.into());
+        remote.set_click_sound(state.metronome.sound.into());
+        remote.mix().set_all(&state.mixer.unpack());
+        match state.kit {
+            KitView::Preset(preset) => self.choose_preset(preset.into()),
+            KitView::Saved(id) => self.choose_saved(id),
+        }
+        self.kit_error = None;
+        self.theme = state.theme;
+        self.view = state.view;
+        self.screen_off = state.screen_off;
+        self.language = state.language;
+        self.rotation_lock = state.rotation_lock;
     }
 }

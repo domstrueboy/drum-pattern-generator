@@ -4,12 +4,7 @@ use super::*;
 use crate::command::Command;
 use crate::parts::{RandomPart, RandomStep};
 use crate::session::Session;
-use crate::test_util::as_version_1;
-
-fn session(seed: u64) -> (Session, Engine) {
-    let (engine, remote) = Engine::new(48_000);
-    (Session::new(remote, seed), engine)
-}
+use crate::test_util::{as_version_1, session};
 
 /// A groove with something in every part: two bars of 16ths, Random
 /// accents, ghost notes two levels up then Random, extra kicks, a tempo,

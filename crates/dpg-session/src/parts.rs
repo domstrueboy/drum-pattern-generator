@@ -224,6 +224,11 @@ impl Parts {
         self.density = percent.min(100);
     }
 
+    /// Where the hi-hat's hits are accented.
+    pub fn set_hi_hat_accents(&mut self, accents: HiHatAccents) {
+        self.hi_hat_accents = accents;
+    }
+
     /// The snare's main hits.
     pub fn set_feel(&mut self, feel: Feel) {
         self.feel = feel;

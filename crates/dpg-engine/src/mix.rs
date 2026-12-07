@@ -43,7 +43,8 @@ impl Channel {
         self as usize
     }
 
-    fn bit(self) -> u8 {
+    /// Its bit in [`MixSettings`]' solo and mute.
+    pub fn bit(self) -> u8 {
         1 << self.index()
     }
 }
@@ -92,6 +93,16 @@ impl MixSettings {
         solo: 0,
         mute: 0,
     };
+
+    /// Whether `channel` is soloed.
+    pub fn soloed(&self, channel: Channel) -> bool {
+        self.solo & channel.bit() != 0
+    }
+
+    /// Whether `channel` is muted.
+    pub fn muted(&self, channel: Channel) -> bool {
+        self.mute & channel.bit() != 0
+    }
 }
 
 impl Default for MixSettings {
@@ -110,9 +121,8 @@ pub fn gains(settings: &MixSettings) -> [f32; CHANNELS] {
         if channel == Channel::Metronome {
             return level;
         }
-        let muted = settings.mute & channel.bit() != 0;
-        let soloed_out = any_solo && settings.solo & channel.bit() == 0;
-        if muted || soloed_out || !settings.drums_on {
+        let soloed_out = any_solo && !settings.soloed(channel);
+        if settings.muted(channel) || soloed_out || !settings.drums_on {
             0.0
         } else {
             level * taper(settings.drums)
@@ -169,6 +179,18 @@ impl MixControls {
     /// Mutes a channel, or un-mutes it.
     pub fn set_mute(&self, channel: Channel, on: bool) {
         Self::set_bit(&self.mute, channel, on);
+    }
+
+    /// Takes every setting at once, fader positions clamped as their own
+    /// setters do: a mix carried to a new engine, or read back at launch.
+    pub fn set_all(&self, settings: &MixSettings) {
+        for channel in Channel::ALL {
+            self.set_level(channel, settings.levels[channel.index()]);
+        }
+        self.set_drums(settings.drums);
+        self.set_drums_on(settings.drums_on);
+        self.solo.store(settings.solo, Ordering::Relaxed);
+        self.mute.store(settings.mute, Ordering::Relaxed);
     }
 
     /// The settings as they are now.

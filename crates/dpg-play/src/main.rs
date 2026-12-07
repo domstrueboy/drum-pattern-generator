@@ -145,12 +145,12 @@ fn apply(command: Command, groove: &mut Groove, remote: &mut Remote, started: In
             return false;
         }
         Solo(channel) => {
-            let on = remote.mix().snapshot().solo & 1 << channel.index() == 0;
+            let on = !remote.mix().snapshot().soloed(channel);
             remote.mix().set_solo(channel, on);
             return false;
         }
         Mute(channel) => {
-            let on = remote.mix().snapshot().mute & 1 << channel.index() == 0;
+            let on = !remote.mix().snapshot().muted(channel);
             remote.mix().set_mute(channel, on);
             return false;
         }

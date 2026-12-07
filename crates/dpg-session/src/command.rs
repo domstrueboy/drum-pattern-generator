@@ -8,7 +8,7 @@ use crate::names::{
     CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName, SubdivisionName,
 };
 use crate::parts::{RandomPart, RandomStep};
-use crate::session::{Language, Rotation, Theme, View};
+use crate::settings::{Language, Rotation, Theme, View};
 
 #[cfg(test)]
 #[path = "command_tests.rs"]

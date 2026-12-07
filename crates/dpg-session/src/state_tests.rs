@@ -5,12 +5,7 @@ use crate::command::{Command, Fader};
 use crate::kits::{Layer, Library, Sample, UserKit};
 use crate::names::{PresetName, PulseName};
 use crate::session::Session;
-use crate::test_util::{TempDir, as_version_1, wav};
-
-fn session(seed: u64) -> (Session, Engine) {
-    let (engine, remote) = Engine::new(48_000);
-    (Session::new(remote, seed), engine)
-}
+use crate::test_util::{TempDir, as_version_1, session, wav};
 
 /// A screen moved away from every default.
 fn worked() -> (Session, Engine) {

@@ -1,4 +1,5 @@
 use super::*;
+use crate::test_util::session;
 
 /// 120 BPM at 12 ticks a beat.
 const SPEED: f64 = 24.0;
@@ -128,4 +129,10 @@ fn tap_tempo_blinks_bright_on_beats_and_dim_between() {
     assert_eq!(at(6.0, Subdivision::Quarter), 0.0, "no 8ths chosen");
     // Half the 3.6-tick window after a beat, half as bright.
     assert!((at(13.8, Subdivision::Quarter) - 0.5).abs() < 1e-6);
+}
+
+#[test]
+fn a_stopped_session_has_no_playhead() {
+    let (mut session, _engine) = session(1);
+    assert_eq!(session.playhead(0.0), None);
 }

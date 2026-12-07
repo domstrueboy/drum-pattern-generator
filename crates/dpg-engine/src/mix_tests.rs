@@ -111,6 +111,21 @@ fn the_controls_hand_over_what_the_ui_set() {
     assert_eq!(s.drums, 1.0);
     assert_eq!(s.solo, Channel::Snare.bit());
     assert_eq!(s.mute, Channel::Kick.bit());
+    assert!(s.soloed(Channel::Snare) && !s.soloed(Channel::Kick));
+    assert!(s.muted(Channel::Kick) && !s.muted(Channel::Snare));
+}
+
+#[test]
+fn set_all_takes_a_whole_mix_clamped() {
+    let mut mix = settings();
+    mix.levels[Channel::Kick.index()] = 0.25;
+    mix.drums = -1.0;
+    mix.drums_on = false;
+    mix.solo = Channel::HiHat.bit();
+    mix.mute = Channel::Crash.bit() | Channel::Metronome.bit();
+    let controls = MixControls::default();
+    controls.set_all(&mix);
+    assert_eq!(controls.snapshot(), MixSettings { drums: 0.0, ..mix });
 }
 
 #[test]

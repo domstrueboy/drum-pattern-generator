@@ -1,9 +1,30 @@
-//! Generated audio files, throwaway folders and old file formats shared
-//! by the tests.
+//! Sessions, generated audio files, throwaway folders and old file
+//! formats shared by the tests.
 
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
+
+use dpg_engine::Engine;
+
+use crate::command::Command;
+use crate::session::Session;
+use crate::snapshot::Snapshot;
+
+/// A session over an engine that is never played - the remote's settings
+/// are what's under test. `seed` decides its first groove.
+pub fn session(seed: u64) -> (Session, Engine) {
+    let (engine, remote) = Engine::new(48_000);
+    (Session::new(remote, seed), engine)
+}
+
+/// Applies `commands` in order and returns what the screen shows then.
+pub fn apply(session: &mut Session, commands: &[Command]) -> Snapshot {
+    for command in commands {
+        session.apply(command.clone(), 0.0);
+    }
+    session.snapshot()
+}
 
 /// A WAV file of a decaying sine at `hz`, peaking at half scale: 44.1
 /// kHz, mono, 16-bit.

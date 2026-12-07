@@ -1,6 +1,8 @@
 //! What the screen shows, sent whole after every command. Names follow
 //! the UI's (camelCase), values the spec's menus.
 
+use dpg_engine::Channel;
+use drum_patterns::Instrument;
 use serde::{Deserialize, Serialize};
 
 use crate::grooves::GrooveEntry;
@@ -9,9 +11,14 @@ use crate::names::{
     ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName,
     SubdivisionName,
 };
-use crate::notation::Notation;
+use crate::notation::{Notation, notation};
 use crate::parts::Random;
-use crate::session::{Language, Rotation, Theme, View};
+use crate::session::Session;
+use crate::settings::{Language, Rotation, Theme, View};
+
+#[cfg(test)]
+#[path = "snapshot_tests.rs"]
+mod tests;
 
 /// The whole screen's state.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -296,4 +303,87 @@ pub enum GroovesError {
         /// Why.
         detail: String,
     },
+}
+
+impl Session {
+    /// What the screen shows now.
+    pub fn snapshot(&self) -> Snapshot {
+        let remote = &self.remote;
+        let parts = &self.parts;
+        let mix = remote.mix().snapshot();
+        let channel = |c: Channel| ChannelView {
+            level: mix.levels[c.index()],
+            solo: mix.soloed(c),
+            mute: mix.muted(c),
+        };
+        Snapshot {
+            playing: remote.is_playing(),
+            bpm: remote.bpm(),
+            metronome: remote.metronome(),
+            subdivision: remote.subdivision().into(),
+            metronome_sound: remote.click_sound().into(),
+            kit: self.snapshot_kit(),
+            kits: self.kits.clone(),
+            editor: self.editor.as_ref().map(|e| {
+                let samples = |i: Instrument| e.kit.samples(i).into();
+                EditorView {
+                    editing: e.editing,
+                    name: e.kit.name.clone(),
+                    fill: e.kit.fill.into(),
+                    hi_hat: samples(Instrument::HiHat),
+                    snare: samples(Instrument::Snare),
+                    kick: samples(Instrument::Kick),
+                    crash: samples(Instrument::Crash),
+                }
+            }),
+            kit_error: self.kit_error.clone(),
+            grooves: self.groove_list.clone(),
+            grooves_error: self.grooves_error.clone(),
+            bars: parts.bars,
+            view: self.view,
+            theme: self.theme,
+            screen_off: self.screen_off,
+            language: self.language,
+            rotation_lock: self.rotation_lock,
+            bar_skip: remote.bar_skip().map(|s| BarSkipView {
+                play: s.play(),
+                skip: s.skip(),
+            }),
+            crash: remote.crash().into(),
+            hi_hat: HiHatView {
+                pulse: parts.pulse.into(),
+                random: (&parts.hi_hat_random).into(),
+                density: parts.density,
+                accents: parts.hi_hat_accents.into(),
+            },
+            snare: SnareView {
+                feel: parts.feel.into(),
+                accents: parts.accents,
+                ghosts: parts.ghosts.count(),
+                ghost_level: parts.ghosts.level(),
+                accent_random: (&parts.accent_random).into(),
+                ghost_random_count: parts.ghost_random_count,
+                ghost_random: (&parts.ghost_random).into(),
+            },
+            kick: KickView {
+                base: parts.base_kicks,
+                extra: parts.extra_kicks.count(),
+                extra_level: parts.extra_kicks.level(),
+                random_count: parts.kick_random_count,
+                random: (&parts.kick_random).into(),
+            },
+            mixer: MixerView {
+                drums: mix.drums,
+                drums_on: mix.drums_on,
+                metronome: mix.levels[Channel::Metronome.index()],
+                hi_hat: channel(Channel::HiHat),
+                snare: channel(Channel::Snare),
+                kick: channel(Channel::Kick),
+            },
+            ticks_per_beat: parts.time.ticks_per_beat(),
+            ticks_per_bar: parts.time.ticks_per_bar(),
+            notation: notation(&self.pattern),
+            limits: LIMITS,
+        }
+    }
 }

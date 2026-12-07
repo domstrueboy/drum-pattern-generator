@@ -12,6 +12,9 @@ mod notation;
 mod parts;
 mod playhead;
 mod session;
+mod session_grooves;
+mod session_kit;
+mod settings;
 mod snapshot;
 mod state;
 
@@ -32,7 +35,8 @@ pub use parts::{
     RandomStep,
 };
 pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, blink, lights};
-pub use session::{Language, Rotation, Session, Theme, View};
+pub use session::Session;
+pub use settings::{Language, Rotation, Theme, View};
 pub use snapshot::{
     BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, KickView, KitError, KitView,
     LIMITS, Limits, MixerView, RandomView, SamplesView, Snapshot, SnareView,
