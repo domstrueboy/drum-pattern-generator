@@ -90,9 +90,3 @@ const accents = [0, 1, 2, 3, 4];
     </div>
   </MenuPanel>
 </template>
-
-<style scoped>
-button:disabled {
-  opacity: 0.35;
-}
-</style>

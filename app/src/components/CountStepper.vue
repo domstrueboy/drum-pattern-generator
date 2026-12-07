@@ -31,8 +31,4 @@ function by(step: number) {
   font-family: ui-monospace, monospace;
   font-size: 18px;
 }
-
-button:disabled {
-  opacity: 0.35;
-}
 </style>

@@ -5,8 +5,11 @@
 import { computed, ref } from "vue";
 import { useLabels } from "../labels";
 import type { SessionState } from "../session";
+import { useConfirm } from "../useConfirm";
 import { useSession } from "../useSession";
+import ErrorLine from "./ErrorLine.vue";
 import MenuPanel from "./MenuPanel.vue";
+import NameField from "./NameField.vue";
 
 const props = defineProps<{ s: SessionState }>();
 const { send, state } = useSession();
@@ -20,15 +23,7 @@ async function save() {
 }
 
 // Delete takes two presses.
-const sure = ref<number | null>(null);
-function remove(id: number) {
-  if (sure.value === id) {
-    sure.value = null;
-    send({ type: "deleteGroove", id });
-  } else {
-    sure.value = id;
-  }
-}
+const { armed, press } = useConfirm((id) => send({ type: "deleteGroove", id }));
 
 const error = computed(() => {
   const e = props.s.groovesError;
@@ -39,21 +34,11 @@ const error = computed(() => {
 
 <template>
   <MenuPanel :title="t.grooves">
-    <div class="field">
-      <label class="caption" for="groove-name">{{ t.name }}</label>
-      <div class="save">
-        <input
-          id="groove-name"
-          v-model="name"
-          maxlength="40"
-          autocomplete="off"
-          @keydown.enter="name.trim() && save()"
-        />
-        <button class="on" :disabled="!name.trim()" @click="save">{{ t.save }}</button>
-      </div>
-    </div>
+    <NameField id="groove-name" v-model="name" @submit="save">
+      <button class="on" :disabled="!name.trim()" @click="save">{{ t.save }}</button>
+    </NameField>
 
-    <p v-if="error" class="error-line" role="alert">{{ error }}</p>
+    <ErrorLine :text="error" />
 
     <div v-if="s.grooves.length" class="field">
       <span class="caption">{{ t.myGrooves }}</span>
@@ -61,8 +46,8 @@ const error = computed(() => {
         <button class="groove-name" :title="t.open" @click="send({ type: 'openGroove', id: g.id })">
           {{ g.name }}
         </button>
-        <button :class="{ on: sure === g.id }" @click="remove(g.id)">
-          {{ sure === g.id ? t.deleteSure : t.delete }}
+        <button :class="{ on: armed === g.id }" @click="press(g.id)">
+          {{ armed === g.id ? t.deleteSure : t.delete }}
         </button>
       </div>
     </div>
@@ -70,25 +55,9 @@ const error = computed(() => {
 </template>
 
 <style scoped>
-.save,
 .groove {
   display: flex;
   gap: 6px;
-}
-
-input {
-  flex: 1;
-  min-width: 0;
-  min-height: 40px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 6px;
-  background: var(--button);
-  color: var(--text);
-  font: inherit;
-  /* 16 px keeps the phone from zooming in on focus. */
-  font-size: 16px;
-  user-select: text;
 }
 
 .groove-name {
@@ -98,18 +67,5 @@ input {
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
-}
-
-button:disabled {
-  opacity: 0.4;
-}
-
-.error-line {
-  margin: 0;
-  padding: 8px;
-  border-radius: 6px;
-  background: rgb(127, 29, 29);
-  color: white;
-  font-size: 14px;
 }
 </style>

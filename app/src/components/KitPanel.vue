@@ -6,8 +6,9 @@
 // faders stay where they are. While playing, the drawing lights each
 // drum as it's heard.
 import { computed, nextTick, ref, watch } from "vue";
+import { DRUMS, INSTRUMENTS, color, label } from "../instruments";
 import { crashLabel, useLabels } from "../labels";
-import type { DrumInstrument, Lit, SessionState } from "../session";
+import type { Instrument, Lit, SessionState } from "../session";
 import { type Menu, useMenu } from "../useMenu";
 import { useSession } from "../useSession";
 import BarSkipMenu from "./BarSkipMenu.vue";
@@ -26,19 +27,10 @@ const { send } = useSession();
 const { menu, open } = useMenu();
 const t = useLabels();
 
-type Drum = DrumInstrument | "crash";
-const instruments: DrumInstrument[] = ["hiHat", "snare", "kick"];
-const drums: Drum[] = [...instruments, "crash"];
-const colors: Record<Drum, string> = {
-  hiHat: "var(--hi-hat)",
-  snare: "var(--snare)",
-  kick: "var(--kick)",
-  crash: "var(--crash)",
-};
 
 /** The drum whose menu is open, if it's a drum's. */
 const drum = computed(() =>
-  (drums as Menu[]).includes(menu.value as Menu) ? (menu.value as Drum) : null,
+  (INSTRUMENTS as Menu[]).includes(menu.value as Menu) ? (menu.value as Instrument) : null,
 );
 
 // The menu opens below the rows, maybe below the screen: bring it into
@@ -50,7 +42,7 @@ watch(menu, async (which) => {
   panel.value?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 
-function pick(which: Drum) {
+function pick(which: Instrument) {
   open(menu.value === which ? null : which);
 }
 </script>
@@ -62,20 +54,20 @@ function pick(which: Drum) {
     </div>
 
     <button
-      v-for="(i, row) in drums"
+      v-for="(i, row) in INSTRUMENTS"
       :key="i"
       class="name"
       :class="{ open: menu === i }"
-      :style="{ color: colors[i], borderColor: colors[i], gridRow: row + 1 }"
+      :style="{ color: color(i), borderColor: color(i), gridRow: row + 1 }"
       @click="pick(i)"
     >
-      {{ i === "crash" ? t.crash : t.instruments[i] }}
+      {{ label(t, i) }}
     </button>
 
-    <div v-for="(i, row) in instruments" :key="i" class="mix" :style="{ gridRow: row + 1 }">
+    <div v-for="(i, row) in DRUMS" :key="i" class="mix" :style="{ gridRow: row + 1 }">
       <LevelFader
         :value="s.mixer[i].level"
-        :color="colors[i]"
+        :color="color(i)"
         :label="t.instruments[i]"
         @change="(position) => send({ type: 'fader', fader: i, position })"
       />

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Why the last kit command failed, in the screen's language.
 import { computed } from "vue";
+import { label } from "../instruments";
 import { useLabels } from "../labels";
 import type { KitError } from "../session";
-import { instrumentLabel } from "./kitLabels";
+import ErrorLine from "./ErrorLine.vue";
 
 const props = defineProps<{ error: KitError | null }>();
 const t = useLabels();
@@ -12,7 +13,7 @@ const text = computed(() => {
   if (!e) return null;
   switch (e.kind) {
     case "load":
-      return t.kitErrors.load(instrumentLabel(t, e.instrument), e.detail);
+      return t.kitErrors.load(label(t, e.instrument), e.detail);
     case "needsNormal":
       return t.kitErrors.needsNormal;
     case "noName":
@@ -25,16 +26,5 @@ const text = computed(() => {
 </script>
 
 <template>
-  <p v-if="text" class="kit-error" role="alert">{{ text }}</p>
+  <ErrorLine :text="text" />
 </template>
-
-<style scoped>
-.kit-error {
-  margin: 0;
-  padding: 8px;
-  border-radius: 6px;
-  background: rgb(127, 29, 29);
-  color: white;
-  font-size: 14px;
-}
-</style>

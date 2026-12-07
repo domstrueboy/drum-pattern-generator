@@ -66,72 +66,7 @@ const playhead = usePlayhead(() => s.value?.playing ?? false);
   </main>
 </template>
 
-<style>
-/*
- * Dark ink on light, or light on dark, as the theme asks; --bg and
- * --bg-to are Settings' theme, set from App's script. The drums' colours
- * on the kit drawing's dark frame are the --kit-* ones, in either theme.
- */
-:root {
-  --kit-hi-hat: rgb(34, 211, 238);
-  --kit-snare: rgb(226, 232, 240);
-  --kit-kick: rgb(251, 146, 60);
-  --kit-crash: rgb(250, 204, 21);
-  --bg: rgb(4, 5, 11);
-  --text: rgb(203, 213, 225);
-  /* See-through, so it keeps its contrast on any background. */
-  --muted: rgba(203, 213, 225, 0.55);
-  --button: rgba(30, 41, 59, 0.6);
-  --selected: rgb(203, 213, 225);
-  --on-selected: rgb(4, 5, 11);
-  --on: rgb(245, 158, 11);
-  --on-ink: rgb(4, 5, 11);
-  --start: rgb(22, 163, 74);
-  --stop: rgb(185, 28, 28);
-  --drums: rgb(148, 163, 184);
-  --hi-hat: var(--kit-hi-hat);
-  --snare: var(--kit-snare);
-  --kick: var(--kit-kick);
-  --crash: var(--kit-crash);
-  --row: rgba(255, 255, 255, 0.03);
-  --line: rgba(255, 255, 255, 0.08);
-  --line-soft: rgba(255, 255, 255, 0.06);
-  --sunk: rgba(0, 0, 0, 0.3);
-  --sunk-deep: rgba(0, 0, 0, 0.35);
-  --raised: rgba(255, 255, 255, 0.04);
-  --open: rgba(255, 255, 255, 0.12);
-  font-family: system-ui, sans-serif;
-  color: var(--text);
-  background: var(--bg);
-}
-
-:root[data-theme="light"] {
-  --text: rgb(30, 41, 59);
-  --muted: rgba(30, 41, 59, 0.65);
-  --button: rgba(255, 255, 255, 0.6);
-  --selected: rgb(30, 41, 59);
-  --on-selected: rgb(248, 250, 252);
-  --drums: rgb(100, 116, 139);
-  --hi-hat: rgb(8, 145, 178);
-  --snare: rgb(51, 65, 85);
-  --kick: rgb(234, 88, 12);
-  --crash: rgb(202, 138, 4);
-  --row: rgba(255, 255, 255, 0.25);
-  --line: rgba(0, 0, 0, 0.1);
-  --line-soft: rgba(0, 0, 0, 0.07);
-  --sunk: rgba(255, 255, 255, 0.3);
-  --sunk-deep: rgba(255, 255, 255, 0.4);
-  --raised: rgba(255, 255, 255, 0.4);
-  --open: rgba(0, 0, 0, 0.08);
-}
-
-body {
-  margin: 0;
-  background: linear-gradient(160deg, var(--bg), var(--bg-to, var(--bg))) fixed;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
+<style scoped>
 main {
   min-height: 100vh;
   display: flex;
@@ -139,58 +74,6 @@ main {
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
   box-sizing: border-box;
-}
-
-button {
-  min-width: 40px;
-  min-height: 40px;
-  padding: 0 12px;
-  border: none;
-  border-radius: 6px;
-  background: var(--button);
-  color: var(--text);
-  font: inherit;
-  font-size: 15px;
-}
-
-button.selected {
-  background: var(--selected);
-  color: var(--on-selected);
-}
-
-button.on {
-  background: var(--on);
-  color: var(--on-ink);
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  background: var(--row);
-  border-bottom: 1px solid var(--line);
-}
-
-.group {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.square {
-  width: 40px;
-  padding: 0;
-}
-
-.wide {
-  min-width: 104px;
-}
-
-.caption {
-  font-size: 12px;
-  color: var(--muted);
 }
 
 .screen {
@@ -228,7 +111,7 @@ button.on {
     overflow-y: auto;
   }
 
-  .area-controls .row {
+  .area-controls :deep(.row) {
     padding: 4px 8px;
   }
 
@@ -271,7 +154,7 @@ button.on {
 .error {
   margin: 0;
   padding: 8px;
-  background: rgb(127, 29, 29);
+  background: var(--error);
   color: white;
 }
 </style>

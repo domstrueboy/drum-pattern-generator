@@ -104,8 +104,9 @@ Ordered. One step at a time, each a commit.
    order at the end of that file, a commit each or a few small ones
    together. Its line numbers are at `9ed7891`: read each place before
    changing it, as earlier fixes move code. Done: commits 1 (#2, #9, #16,
-   #17), 2 (#4), 3 (#5, #6, #18), 4 (#13, #15), 5 (#7) and 6 (#12).
-   Next: commit 7 (#10, then #3: global CSS, shared UI components).
+   #17), 2 (#4), 3 (#5, #6, #18), 4 (#13, #15), 5 (#7), 6 (#12) and
+   7 (#10, #3). Next: commit 8 (#11 generated types, then #8 names on
+   the wire and the labels split) - the last of 10c.
 2. **Steps 9.7, 9.8, 9.9** - the author's answers are under step 9's
    table. 9.7 (half and double time) is ready; 9.8 (the kit model)
    waits on spec question 5 (the user, on the DP-2000), 9.9 (the

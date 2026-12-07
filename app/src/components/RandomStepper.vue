@@ -38,9 +38,3 @@ function press(step: RandomStep) {
     </button>
   </div>
 </template>
-
-<style scoped>
-button:disabled {
-  opacity: 0.35;
-}
-</style>

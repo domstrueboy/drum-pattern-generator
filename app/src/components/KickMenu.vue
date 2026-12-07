@@ -66,9 +66,3 @@ const t = useLabels();
     </div>
   </MenuPanel>
 </template>
-
-<style scoped>
-button:disabled {
-  opacity: 0.35;
-}
-</style>

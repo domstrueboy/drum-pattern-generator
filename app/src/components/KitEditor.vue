@@ -3,19 +3,18 @@
 // name. Only the snare has ghost notes, so only it offers a ghost file. A
 // picked file plays at once; Cancel goes back to the kit from before.
 import { ref, watch } from "vue";
+import { INSTRUMENTS, PRESETS, color, label } from "../instruments";
 import { useLabels } from "../labels";
-import type { EditorState, Instrument, KitError, Layer, Preset } from "../session";
+import type { EditorState, Instrument, KitError, Layer } from "../session";
 import { useSession } from "../useSession";
 import KitErrorLine from "./KitErrorLine.vue";
-import { instrumentColor, instrumentLabel } from "./kitLabels";
+import NameField from "./NameField.vue";
 
 const props = defineProps<{ editor: EditorState; error: KitError | null }>();
 const { send, pickSample } = useSession();
 const t = useLabels();
-const instruments: Instrument[] = ["hiHat", "snare", "kick", "crash"];
 /** The files an instrument takes: a ghost only where the groove plays ghost notes. */
 const layers = (i: Instrument): Layer[] => (i === "snare" ? ["normal", "ghost"] : ["normal"]);
-const presets: Preset[] = ["rock", "hipHop", "electro", "jazz", "metal"];
 
 // The name is typed here and sent with Save; a kit opened afresh brings its own.
 const name = ref(props.editor.name);
@@ -26,13 +25,10 @@ watch(
 </script>
 
 <template>
-  <div class="field">
-    <label class="caption" for="kit-name">{{ t.name }}</label>
-    <input id="kit-name" v-model="name" maxlength="40" autocomplete="off" />
-  </div>
+  <NameField id="kit-name" v-model="name" />
 
-  <div v-for="i in instruments" :key="i" class="instrument">
-    <span class="name" :style="{ color: instrumentColor(i) }">{{ instrumentLabel(t, i) }}</span>
+  <div v-for="i in INSTRUMENTS" :key="i" class="instrument">
+    <span class="name" :style="{ color: color(i) }">{{ label(t, i) }}</span>
     <div v-for="layer in layers(i)" :key="layer" class="file">
       <span class="layer">{{ layer === "normal" ? t.normalSample : t.ghostSample }}</span>
       <button
@@ -57,7 +53,7 @@ watch(
     <span class="caption">{{ t.fill }}</span>
     <div class="options">
       <button
-        v-for="p in presets"
+        v-for="p in PRESETS"
         :key="p"
         :class="{ selected: editor.fill === p }"
         @click="send({ type: 'kitFill', preset: p })"
@@ -78,19 +74,6 @@ watch(
 </template>
 
 <style scoped>
-input {
-  min-height: 40px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 6px;
-  background: var(--button);
-  color: var(--text);
-  font: inherit;
-  /* 16 px keeps the phone from zooming in on focus. */
-  font-size: 16px;
-  user-select: text;
-}
-
 .instrument {
   display: flex;
   flex-direction: column;
@@ -122,9 +105,5 @@ input {
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: left;
-}
-
-button:disabled {
-  opacity: 0.4;
 }
 </style>

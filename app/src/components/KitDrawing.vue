@@ -4,38 +4,26 @@
 // as its button does; the one open is picked out, the others dim. While
 // playing, each drum glows in its colour as it's heard - how brightly is
 // Rust's call, this only draws it.
+import { color, label } from "../instruments";
 import { useLabels } from "../labels";
-import type { DrumInstrument, Lit } from "../session";
+import type { Instrument, Lit } from "../session";
 
-type Drum = DrumInstrument | "crash";
-
-const props = defineProps<{ selected: Drum | null; lit: Lit | null }>();
-const emit = defineEmits<{ pick: [drum: Drum] }>();
+const props = defineProps<{ selected: Instrument | null; lit: Lit | null }>();
+const emit = defineEmits<{ pick: [drum: Instrument] }>();
 const t = useLabels();
 
 // Where a tap picks each drum: generous and not overlapping, each 56
 // units or more across - 40 px at the drawing's smallest (0.72 scale).
-const zones: { drum: Drum; points: string }[] = [
+const zones: { drum: Instrument; points: string }[] = [
   { drum: "hiHat", points: "0,0 60,0 60,60 0,60" },
   { drum: "crash", points: "60,0 160,0 160,60 60,60" },
   { drum: "snare", points: "0,60 84,60 84,116 0,116" },
   { drum: "kick", points: "84,60 160,60 160,176 0,176 0,116 84,116" },
 ];
 
-function label(drum: Drum): string {
-  return drum === "crash" ? t.crash : t.instruments[drum];
-}
-
-const colors: Record<Drum, string> = {
-  hiHat: "var(--hi-hat)",
-  snare: "var(--snare)",
-  kick: "var(--kick)",
-  crash: "var(--crash)",
-};
-
 /** A drum's glow while playing: its light, 0 to 1, and its colour. */
-function glow(drum: Drum): Record<string, string> {
-  return { "--glow": String(props.lit?.[drum] ?? 0), "--c": colors[drum] };
+function glow(drum: Instrument): Record<string, string> {
+  return { "--glow": String(props.lit?.[drum] ?? 0), "--c": color(drum) };
 }
 </script>
 
@@ -100,7 +88,7 @@ function glow(drum: Drum): Record<string, string> {
       :points="z.points"
       role="button"
       tabindex="0"
-      :aria-label="label(z.drum)"
+      :aria-label="label(t, z.drum)"
       :aria-pressed="selected === z.drum"
       @click="emit('pick', z.drum)"
       @keydown.enter.prevent="emit('pick', z.drum)"

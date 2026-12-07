@@ -99,7 +99,7 @@ export interface Notation {
 }
 
 /** Each drum's light, 0 (dark) to 1, from what was just heard. */
-export type Lit = Record<DrumInstrument | "crash", number>;
+export type Lit = Record<Instrument, number>;
 
 /** Where the sound is: the tick in the pattern, and the kit's lights. */
 export interface Playhead {

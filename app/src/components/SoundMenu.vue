@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // Sound: the kit, every instrument at once, switchable while playing - a
 // preset or a kit of your own. New kit and Edit open the editor here.
-import { ref } from "vue";
+import { PRESETS } from "../instruments";
 import { useLabels } from "../labels";
-import type { Preset, SessionState } from "../session";
+import type { SessionState } from "../session";
+import { useConfirm } from "../useConfirm";
 import { useSession } from "../useSession";
 import KitEditor from "./KitEditor.vue";
 import KitErrorLine from "./KitErrorLine.vue";
@@ -12,18 +13,9 @@ import MenuPanel from "./MenuPanel.vue";
 defineProps<{ s: SessionState }>();
 const { send } = useSession();
 const t = useLabels();
-const presets: Preset[] = ["rock", "hipHop", "electro", "jazz", "metal"];
 
 // Delete takes two presses: the copied files go with the kit.
-const sure = ref<number | null>(null);
-function remove(id: number) {
-  if (sure.value === id) {
-    sure.value = null;
-    send({ type: "deleteKit", id });
-  } else {
-    sure.value = id;
-  }
-}
+const { armed, press } = useConfirm((id) => send({ type: "deleteKit", id }));
 </script>
 
 <template>
@@ -34,7 +26,7 @@ function remove(id: number) {
         <span class="caption">{{ t.kits }}</span>
         <div class="options">
           <button
-            v-for="p in presets"
+            v-for="p in PRESETS"
             :key="p"
             :class="{ selected: 'preset' in s.kit && s.kit.preset === p }"
             @click="send({ type: 'soundPreset', preset: p })"
@@ -55,8 +47,8 @@ function remove(id: number) {
             {{ k.name }}
           </button>
           <button @click="send({ type: 'editKit', id: k.id })">{{ t.edit }}</button>
-          <button :class="{ on: sure === k.id }" @click="remove(k.id)">
-            {{ sure === k.id ? t.deleteSure : t.delete }}
+          <button :class="{ on: armed === k.id }" @click="press(k.id)">
+            {{ armed === k.id ? t.deleteSure : t.delete }}
           </button>
         </div>
       </div>
