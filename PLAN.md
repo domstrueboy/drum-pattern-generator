@@ -99,9 +99,10 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 9.8, the kit model** - ready: spec question 5 answered (the
-   user, 2026-12-07): a change is kept at once, presets restored all
-   together.
+1. **Step 9.8, the kit model** - planned (2026-12-07), in three:
+   9.8a (no editor: changes kept at once, Copy, Rename), 9.8b (presets
+   edited and restored), 9.8c (a load button on each drum's row, 9e).
+   Each sub-step a commit; the phone after 9.8c.
 2. **Step 9.9, the triplet grid** - waits on spec question 2 (the
    author). It takes the review's #1 and #14 along; #19 goes with
    whichever step opens those files.
@@ -537,7 +538,7 @@ Order:
 | 9.5 | 9h, 9i: accents and ghost notes repeat each bar; Random beside each |
 | 9.6 | 9j: kick Random |
 | 9.7 | 9k: half and double time move only the snare; kicks placed against basic's 2 and 4, a kick under the moved snare left out. In `drum-patterns`, so the looper gets it |
-| 9.8 | 9n with 9e: the kit model - presets edited and restored, copy, new from a kit, a load button on each drum's row, narrower drum buttons |
+| 9.8 | 9n with 9e: the kit model - presets edited and restored, copy, a load button on each drum's row, narrower drum buttons. In three: 9.8a, b, c |
 | 9.9 | 9l: the triplet grid - once the author answers spec question 2 |
 
 What each touches (planned 2026-12-02). Every sub-step also updates
@@ -550,10 +551,20 @@ the spec, both languages' labels and this file.
 | 9.4 | `dpg-session`: `Set` becomes `History { seeds, index }` (32 at most, the oldest dropped); `HiHatRandom` = a fresh variant, `HiHatRandomBack` / `Forward`, no count | `RandomStepper.vue` (◀ Random 3/7 ▶) in `HiHatMenu` | **v2**: `hits` for `laps`, `hiHatRandom: {seeds, index}` for `hiHatSet`. Reads v1: its N variants become the history, at their exact seeds, the one playing stays. `StateFile` reads its groove the same way |
 | 9.5 | `drum-patterns`: `snare` = main hits; `snare_accents` (one bar, repeated) and `snare_accents_random` (per bar, today's); `ghost_notes` repeats one bar on 16ths free in every bar (base kicks differ by bar); `ghost_notes_random`: a count for the phrase, spread evenly, at the ladder's level; `Variants` stays, only to read v1. `Groove` (the looper's) takes the Generate rules. `dpg-session`: modes, histories, commands | `SnareMenu`: accents with Generate and Random; ghosts' Random with its own count | v2, fields added |
 | 9.6 | `drum-patterns`: `kick_random`, a count for the phrase on free 8ths and 16ths, never on a snare; replaces base and extra kicks while on, Generate turns it off | `KickMenu`: Random with a count | v2, fields added |
+| 9.8a | `dpg-session`: no editor - a file picked or removed, or the fill chosen, changes the saved kit playing and is written at once (`KitFolder::save` on its id). Commands: `copyKit {name}` (the kit playing, files and all, saved as a new kit that then plays), `renameKit {id, name}`; `newKit`, `editKit`, `saveKit`, `cancelKit` go. Snapshot: `editor` goes; `files` - the playing kit's names per drum, and its fill - comes in. A preset playing takes no file yet: Copy first. Shell: `pick_sample` on the kit playing | `SoundMenu`: presets, My kits, then the kit playing - per drum its normal file (the snare's ghost too), Pick and ✕, its fill, Copy, Rename (`NameField`), Delete (two presses). The copy's name in the screen's language, `Rock 2` - the next number free. `KitEditor.vue` goes | - |
+| 9.8b | `dpg-session`: `PresetEdits` - a folder a preset edited, `presets/{name}/` beside `kits/`, the same `kit.json` with the preset as its fill. A preset plays its edits over its factory sounds; a file picked while it plays edits it. `restorePresets` deletes them all. Snapshot: `editedPresets`. `state.json` unchanged: it names the preset | `SoundMenu`: an edited preset marked (`Rock *`); **Restore factory presets** under the presets, while any is edited, two presses | - |
+| 9.8c | - | `KitPanel`: a load button (40 px) on each drum's row, the crash's too - the picker for that drum's normal file, into the kit playing. 9e: the drum buttons only as wide as "Хай-хет", for the room | - |
 
 Within v2 a field is only added (with a default) or dropped (ignored
 on reading), never changed in meaning: grooves the phone saves between
 9.4 and 9.6 keep opening, without a v3.
+
+Decided for 9.8 (the user, 2026-12-07): Copy only - a new kit is a
+copy of the kit playing, so New kit goes; the load button takes the
+normal file, the Sound menu the snare's ghost and removing; Restore
+factory presets in the Sound menu; a copy named at once (`Rock 2`) and
+renamed any time. Kits saved before 9.8 open as they are: `kit.json`
+doesn't change.
 
 Taken: ghost Random at the level Generate reached (9.5, the user not
 objecting); kick Random keeps each bar's 1, as base kicks do (9.6, the

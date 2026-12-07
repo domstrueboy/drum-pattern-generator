@@ -290,9 +290,16 @@ DP-2000: kits are added, deleted and edited on purpose.
   the DP-2000 - no Save or Cancel (the user, 2026-12-07).
 - **Presets are editable and restorable:** a preset changed this way
   can be reset to its factory sounds - all presets together, by one
-  **Restore factory presets** (the user, 2026-12-07).
-- **Copy:** a kit - a preset too - can be copied, and the copy edited.
-- **New kit:** made from scratch on the base of an existing kit.
+  **Restore factory presets** under the presets in the Sound menu,
+  shown while any is edited, two presses to be sure (the user,
+  2026-12-07). An edited preset is marked: `Rock *`.
+- **Copy:** the kit playing - a preset too - is copied, files and all,
+  and the copy plays, to be edited. It's named at once - `Rock 2`, the
+  next number free - and **Rename** changes it any time. A new kit is
+  always a copy: there's no empty one (the user, 2026-12-07).
+- **Where each file is:** a drum's load button picks its normal file;
+  the Sound menu lists the playing kit's files - the snare's ghost too -
+  each with a button to remove it (the user, 2026-12-07).
 
 The app ships only its own synthesized sounds; any other sound is the
 user's, added by them (the author, by 2026-12-07).
