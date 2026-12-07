@@ -104,10 +104,11 @@ Ordered. One step at a time, each a commit.
    to the author with 0.4.0 (11d). It takes the review's #1 and #14
    along; #19 goes with whichever step opens those files.
 2. The author's verdict on 0.4.0 - 9.7, the kit model, and whether the
-   smaller kit drawing still taps well.
+   smaller kit drawing still taps well. Until both answers come, the
+   user waits rather than starting step 14 early (2026-12-07).
 3. Then, in this order: step 14 (notes by hand, after 9.9 - the
-   triplet grid decides where a note can go; its five questions go to
-   the user first), step 15 (the UI/UX
+   triplet grid decides where a note can go; two UI questions left for
+   the user), step 15 (the UI/UX
    session, once every function is in). Steps 12 and 13 don't depend
    on them. Step 16 (distribution and income) after the first real
    release - its model may be wanted before step 15's choice.
@@ -726,18 +727,18 @@ where a note may go.
 **Decided (the user, 2026-12-07):** a tapped note adds to the generated
 pattern, and the settings follow as if the generator had placed it.
 
-How (the agent's reading, to confirm): a tapped note is a **pin** of its
-part. The part's count includes it, and the generator places the rest
-around it - so a pin is a note the generator was told to keep, not an
-edit laid over the result. A note tapped away is a pin too: a place the
-generator must leave empty, the count one less.
+How: a tapped note is a **pin** of its part. The part's count includes
+it, and the generator places the rest around it - so a pin is a note
+the generator was told to keep until the part is made afresh (rule 1),
+not an edit laid over the result. A note tapped away is a pin too: a
+place the generator must leave empty, the count one less.
 
 | Tapped | Joins | The setting |
 |---|---|---|
 | Snare, full, off the main hits | Accents | Generate: +1, at that place in every bar (it repeats them). Random: +1 in that bar |
 | Snare, ghost | Ghost notes | Generate: +1 a bar, in every bar. Random: +1 for the pattern, in that bar |
-| Kick on an 8th | Base kicks | +1 a bar - question 2 |
-| Kick between the 8ths | Extra kicks | +1 a bar - question 2; Random: +1 for the pattern |
+| Kick on an 8th | Base kicks | +1 in that bar (rule 2) |
+| Kick between the 8ths | Extra kicks | +1 in that bar (rule 2); Random: +1 for the pattern |
 | Snare main hit, any hi-hat | - | No count to follow: a plain edit, the part marked `Hi-hat *`, cleared by its Pulse, Feel or Random |
 
 About 1.5 times 9.8, in four:
@@ -747,21 +748,21 @@ About 1.5 times 9.8, in four:
 | 14a | `drum-patterns`: each generator takes pins - places it must fill and must leave empty - and places the rest around them. New functions beside today's, so the looper's calls stay as they are; tests |
 | 14b | `dpg-session`: pins per part, a tap turned into a pin and a count, the menus' counts following. Kept in the groove file and `state.json` (a field added, v2 stays); tests |
 | 14c | The UI: where a tap lands and what it places |
-| 14d | The menus: the counts shown, a part with plain edits marked |
+| 14d | The menus: the counts shown (a range for kicks, rule 2 - what +, - and Generate do on a range, to settle then), a part with plain edits marked |
 
-Open, for the user before 14a:
+Decided (the user, 2026-12-07), as rules for 14a and 14b:
 
-1. **Generate or Random on a part with pins.** (a) Keeps the pins,
-   places the rest afresh; (b) places everything afresh, the pins
-   gone, the count kept. Recommended: (a) - a tap is meant; a pin
-   goes by tapping it away.
-2. **Kicks, whose count is a bar's but whose places differ in each
-   bar.** A kick tapped into bar 2 of 4: (a) the count +1, the other
-   bars getting one more each at random; (b) that bar only, the menu
-   showing a range (`2-3`). Recommended: (a) - the setting stays one
-   number, as the user decided.
-3. **A count lowered below its pins** (3 tapped, the menu set to 2).
-   Recommended: the latest pin goes.
+1. **Generate or Random on a part with pins** makes the part afresh,
+   with no tie to the one before: its pins go - tapped in and tapped
+   away alike. The count stays as the taps left it, a setting like any
+   other.
+2. **A kick tapped into one bar** changes that bar only; the menu shows
+   the bars' counts as a range (`2-3`) once they differ.
+3. **A count lowered below its pins** (3 tapped, the menu set to 2):
+   the latest pin goes.
+
+Open, for the user before 14c:
+
 4. **Where to tap.** A bar across a phone gives a 16th about 20 px - a
    triplet 16th 14 - under the 40 px every button keeps. Options: (a)
    on the notes as drawn, too small to hit; (b) an edit mode: a grid, a
