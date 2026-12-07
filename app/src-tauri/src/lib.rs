@@ -31,6 +31,8 @@ pub(crate) struct Shell {
     data: Option<PathBuf>,
     /// Changed since the state was last written.
     dirty: bool,
+    /// The last snapshot's number.
+    seq: u32,
 }
 
 /// The shell and the clock Tap tempo reads.
@@ -50,9 +52,11 @@ pub(crate) fn with_session(
     let mut shell = app.shell.lock().expect("no command panics holding it");
     shell.connect();
     shell.dirty |= changes;
-    let error = shell.error.clone();
+    shell.seq = shell.seq.wrapping_add(1);
+    let (seq, error) = (shell.seq, shell.error.clone());
     let Some(audio) = &mut shell.audio else {
         return AppSnapshot {
+            seq,
             error,
             ..AppSnapshot::default()
         };
@@ -61,6 +65,7 @@ pub(crate) fn with_session(
     let info = audio.output.info();
     let stats = audio.output.stats();
     AppSnapshot {
+        seq,
         error: error.or_else(|| {
             stats
                 .lost()
@@ -103,6 +108,7 @@ pub fn run() {
         error: None,
         data: None,
         dirty: false,
+        seq: 0,
     };
     shell.connect();
     tauri::Builder::default()

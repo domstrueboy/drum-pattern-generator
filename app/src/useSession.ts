@@ -5,17 +5,25 @@ import type { AppSnapshot, Command, Instrument, Layer, Playhead } from "./sessio
 // One snapshot for the whole screen: every component reads the same one.
 const state = ref<AppSnapshot | null>(null);
 
+// Calls can resolve out of order - a refresh after a newer command - so
+// one taken before the snapshot shown is dropped. Rust numbers them.
+async function call(name: string, args?: Record<string, unknown>) {
+  const snapshot = await invoke<AppSnapshot>(name, args);
+  if (state.value && snapshot.seq < state.value.seq) return;
+  state.value = snapshot;
+}
+
 async function send(command: Command) {
-  state.value = await invoke<AppSnapshot>("send", { command });
+  await call("send", { command });
 }
 
 /** Opens the system's file picker for the kit editor; Rust reads the file. */
 async function pickSample(instrument: Instrument, layer: Layer) {
-  state.value = await invoke<AppSnapshot>("pick_sample", { instrument, layer });
+  await call("pick_sample", { instrument, layer });
 }
 
 async function refresh() {
-  state.value = await invoke<AppSnapshot>("snapshot");
+  await call("snapshot");
 }
 
 /** The session's latest snapshot, and a way to send it commands. */

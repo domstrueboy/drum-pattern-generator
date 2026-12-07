@@ -5,42 +5,25 @@
 // menu opens under the rows, full width, so the kit, the buttons and the
 // faders stay where they are. While playing, the drawing lights each
 // drum as it's heard.
-import { computed, nextTick, ref, watch } from "vue";
+import { computed } from "vue";
 import { DRUMS, INSTRUMENTS, color, label } from "../instruments";
 import { crashLabel, useLabels } from "../labels";
 import type { Instrument, Lit, SessionState } from "../session";
 import { type Menu, useMenu } from "../useMenu";
 import { useSession } from "../useSession";
-import BarSkipMenu from "./BarSkipMenu.vue";
-import CrashMenu from "./CrashMenu.vue";
-import GroovesMenu from "./GroovesMenu.vue";
-import HiHatMenu from "./HiHatMenu.vue";
-import KickMenu from "./KickMenu.vue";
 import KitDrawing from "./KitDrawing.vue";
 import LevelFader from "./LevelFader.vue";
-import SettingsMenu from "./SettingsMenu.vue";
-import SnareMenu from "./SnareMenu.vue";
-import SoundMenu from "./SoundMenu.vue";
+import MenuHost from "./MenuHost.vue";
 
 defineProps<{ s: SessionState; lit: Lit | null }>();
 const { send } = useSession();
 const { menu, open } = useMenu();
 const t = useLabels();
 
-
 /** The drum whose menu is open, if it's a drum's. */
 const drum = computed(() =>
   (INSTRUMENTS as Menu[]).includes(menu.value as Menu) ? (menu.value as Instrument) : null,
 );
-
-// The menu opens below the rows, maybe below the screen: bring it into
-// view, or the press seems to do nothing.
-const panel = ref<HTMLElement | null>(null);
-watch(menu, async (which) => {
-  if (!which) return;
-  await nextTick();
-  panel.value?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-});
 
 function pick(which: Instrument) {
   open(menu.value === which ? null : which);
@@ -92,16 +75,7 @@ function pick(which: Instrument) {
     </div>
     <span class="rule">{{ crashLabel(s.crash) }}</span>
 
-    <div v-if="menu" ref="panel" class="menu">
-      <HiHatMenu v-if="menu === 'hiHat'" :s="s" />
-      <SnareMenu v-else-if="menu === 'snare'" :s="s" />
-      <KickMenu v-else-if="menu === 'kick'" :s="s" />
-      <CrashMenu v-else-if="menu === 'crash'" :s="s" />
-      <BarSkipMenu v-else-if="menu === 'barSkip'" :s="s" />
-      <GroovesMenu v-else-if="menu === 'grooves'" :s="s" />
-      <SettingsMenu v-else-if="menu === 'settings'" :s="s" />
-      <SoundMenu v-else :s="s" />
-    </div>
+    <MenuHost class="menu" :s="s" />
   </div>
 </template>
 
@@ -185,9 +159,5 @@ function pick(which: Instrument) {
 .menu {
   grid-column: 1 / 4;
   grid-row: 5;
-  min-width: 0;
-  margin-top: 8px;
-  border-radius: 8px;
-  background: var(--raised);
 }
 </style>

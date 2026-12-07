@@ -16,8 +16,8 @@ mod tests;
 const AUDIO: [&str; 5] = ["wav", "flac", "mp3", "m4a", "aac"];
 
 /// Opens the system's picker and gives the kit editor the file chosen
-/// for `instrument`'s `layer`. Async, so the picker waits off the main
-/// thread, and the session is locked only to decode the file.
+/// for `instrument`'s `layer`. Async, awaiting the picker without holding
+/// a thread, and the session is locked only to decode the file.
 #[tauri::command]
 pub(crate) async fn pick_sample(
     handle: AppHandle,
@@ -25,15 +25,16 @@ pub(crate) async fn pick_sample(
     instrument: InstrumentName,
     layer: Layer,
 ) -> Result<AppSnapshot, String> {
-    let (tx, rx) = std::sync::mpsc::channel();
+    let (tx, mut rx) = tauri::async_runtime::channel(1);
     handle
         .dialog()
         .file()
         .add_filter("Audio", &AUDIO)
         .pick_file(move |path| {
-            let _ = tx.send(path);
+            // Room for the one answer: never blocks the picker's thread.
+            let _ = tx.try_send(path);
         });
-    let picked = rx.recv().ok().flatten();
+    let picked = rx.recv().await.flatten();
     let read = picked.map(|path| {
         let name = file_name(&path);
         handle.fs().read(path).map(|bytes| Sample::new(name, bytes))

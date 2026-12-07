@@ -6,6 +6,11 @@
  */
 export type AppSnapshot = { 
 /**
+ * Counts the snapshots in the order they were taken, so the UI can
+ * drop one that arrives after a newer one.
+ */
+seq: number, 
+/**
  * Why there's no sound, if there isn't.
  */
 error: string | null, 

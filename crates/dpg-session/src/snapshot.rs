@@ -27,6 +27,9 @@ mod tests;
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct AppSnapshot {
+    /// Counts the snapshots in the order they were taken, so the UI can
+    /// drop one that arrives after a newer one.
+    pub seq: u32,
     /// Why there's no sound, if there isn't.
     pub error: Option<String>,
     /// The output device's name.

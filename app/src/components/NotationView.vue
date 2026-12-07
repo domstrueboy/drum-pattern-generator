@@ -10,7 +10,6 @@ import type { Playhead, SessionState } from "../session";
 
 const props = defineProps<{ s: SessionState; playhead: Playhead | null }>();
 const t = useLabels();
-const playhead = computed(() => props.playhead);
 
 const root = ref<HTMLElement | null>(null);
 const staffs = ref<HTMLElement[]>([]);
@@ -29,7 +28,6 @@ const TEXT_LINES = 59;
 const layouts = shallowRef<BarLayout[]>([]);
 
 const notation = computed(() => props.s.notation);
-const barWidth = computed(() => width.value);
 
 // Bravura is bundled; VexFlow measures with it, so it must load first.
 const fonts = document.fonts.load("30px Bravura");
@@ -55,14 +53,14 @@ const staffHeight = computed(() =>
 // when what's drawn would change - its ink follows the theme.
 const light = computed(() => LOOKS[props.s.theme].light);
 const drawn = computed(() =>
-  JSON.stringify([notation.value, barWidth.value, props.s.view, staffHeight.value, light.value]),
+  JSON.stringify([notation.value, width.value, props.s.view, staffHeight.value, light.value]),
 );
 watch(
   drawn,
   async () => {
     await fonts;
     await nextTick();
-    if (barWidth.value === 0) return;
+    if (width.value === 0) return;
     const { ticksPerBar, ticksPerBeat } = props.s;
     layouts.value = notation.value.bars.map((groups, i) =>
       drawBar(
@@ -71,7 +69,7 @@ watch(
         i * ticksPerBar,
         ticksPerBar,
         ticksPerBeat,
-        barWidth.value,
+        width.value,
         staffHeight.value,
       ),
     );
@@ -96,7 +94,7 @@ const countRows = computed(() =>
 );
 
 const playheadAt = computed(() => {
-  const p = playhead.value;
+  const p = props.playhead;
   if (!p) return null;
   const bar = Math.floor(p.tick / props.s.ticksPerBar);
   const layout = layouts.value[bar];
@@ -108,7 +106,7 @@ watch(
   () => playheadAt.value?.bar,
   (bar) => {
     if (bar !== undefined && props.s.view === "scrolled") {
-      root.value?.scrollTo({ left: bar * barWidth.value, behavior: "smooth" });
+      root.value?.scrollTo({ left: bar * width.value, behavior: "smooth" });
     }
   },
 );
@@ -125,7 +123,7 @@ function value(label: string) {
         v-for="(_, bar) in notation.bars"
         :key="bar"
         class="bar"
-        :style="{ width: `${barWidth}px` }"
+        :style="{ width: `${width}px` }"
       >
         <div class="line count">
           <span

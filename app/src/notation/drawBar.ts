@@ -166,6 +166,8 @@ export function drawBar(
   }
   const voice = new Voice({
     numBeats: ticksPerBar / ticksPerBeat,
+    // A quarter a beat: the app plays 4/4 only. Another time signature
+    // would send its beat's value with the notation.
     beatValue: 4,
   }).setMode(Voice.Mode.SOFT);
   voice.addTickables(notes);

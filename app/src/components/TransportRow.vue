@@ -112,7 +112,8 @@ const { menu, open } = useMenu();
   width: 100%;
   max-width: 140px;
   font-size: 14px;
-  box-shadow: 0 0 calc(var(--blink, 0) * 14px) rgba(245, 158, 11, calc(var(--blink, 0) * 0.8));
+  box-shadow: 0 0 calc(var(--blink, 0) * 14px)
+    color-mix(in srgb, var(--on) calc(var(--blink, 0) * 80%), transparent);
 }
 
 /* The blink: the metronome's amber over the button, under its label. */
