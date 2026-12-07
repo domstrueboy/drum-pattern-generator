@@ -70,12 +70,6 @@ export type Command =
   | { type: "solo"; instrument: Instrument }
   | { type: "mute"; instrument: Instrument };
 
-export interface Hit {
-  tick: number;
-  instrument: Instrument;
-  kind: Kind;
-}
-
 /** A note or a rest, spelled in Rust (crates/dpg-session/src/notation.rs). */
 export interface NoteEvent {
   tick: number;
@@ -222,8 +216,6 @@ export interface SessionState {
   };
   ticksPerBeat: number;
   ticksPerBar: number;
-  /** The pattern's hits, in tick order. */
-  hits: Hit[];
   notation: Notation;
   limits: { count: number; ghostLevels: number; extraKickLevels: number };
 }

@@ -203,7 +203,7 @@ fn with_session(app: State<App>, changes: bool, f: impl FnOnce(&mut Session, f64
 #[tauri::command]
 fn snapshot(app: State<App>) -> AppSnapshot {
     with_session(app, false, |session, _| {
-        session.remote().poll();
+        session.poll();
     })
 }
 

@@ -21,7 +21,7 @@ pub const MAX_SECONDS: u32 = 10;
 
 /// Decoded mono audio, full scale at +/-1.0.
 #[derive(Debug, Clone, PartialEq)]
-pub struct Audio {
+pub(crate) struct Audio {
     /// Frames a second.
     pub rate: u32,
     /// One sample a frame; channels are averaged.
@@ -65,7 +65,7 @@ impl From<Error> for DecodeError {
 
 /// Decodes a whole file to mono. `extension` ("wav", "m4a"...) helps pick
 /// the reader when known; the contents decide either way.
-pub fn decode(bytes: &[u8], extension: Option<&str>) -> Result<Audio, DecodeError> {
+pub(crate) fn decode(bytes: &[u8], extension: Option<&str>) -> Result<Audio, DecodeError> {
     let source = MediaSourceStream::new(Box::new(Cursor::new(bytes)), Default::default());
     let mut hint = Hint::new();
     if let Some(extension) = extension {

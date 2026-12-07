@@ -13,18 +13,24 @@ pub const FILES: [(Instrument, &str, Option<&str>); 4] = [
     (Instrument::Kick, "01_KICK_H.wav", None),
 ];
 
-/// Loads the kit from `dir` at the output's `rate`.
+/// Loads the kit from `dir` at the output's `rate`, levelled together as
+/// the app levels a kit of the user's.
 pub fn load(dir: &str, rate: u32) -> Result<Kit, String> {
     let read = |name: &str| {
         let path = std::path::Path::new(dir).join(name);
         std::fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))
     };
+    let mut bytes = Vec::new();
+    for (_, normal, ghost) in FILES {
+        bytes.push((read(normal)?, ghost.map(read).transpose()?));
+    }
+    let files = bytes
+        .iter()
+        .map(|(normal, ghost)| (wav(normal), ghost.as_deref().map(wav)));
+    let sounds =
+        Sound::load_together(files, rate).map_err(|(n, e)| format!("{}: {e}", FILES[n].1))?;
     let mut kit = Kit::new(rate);
-    for (instrument, normal, ghost) in FILES {
-        let normal_bytes = read(normal)?;
-        let ghost_bytes = ghost.map(read).transpose()?;
-        let sound = Sound::load(wav(&normal_bytes), ghost_bytes.as_deref().map(wav), rate)
-            .map_err(|e| format!("{normal}: {e}"))?;
+    for ((instrument, _, _), sound) in FILES.into_iter().zip(sounds) {
         kit.set(instrument, sound);
     }
     Ok(kit)

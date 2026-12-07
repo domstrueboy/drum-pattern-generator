@@ -19,8 +19,8 @@ use crate::notation::notation;
 use crate::parts::Parts;
 use crate::playhead::{Glide, Playhead, blink, lights};
 use crate::snapshot::{
-    BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, HitView, KickView, KitError,
-    KitView, LIMITS, MixerView, Snapshot, SnareView,
+    BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, KickView, KitError, KitView,
+    LIMITS, MixerView, Snapshot, SnareView,
 };
 use crate::state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};
 
@@ -204,14 +204,15 @@ impl Session {
     }
 
     /// The kit the engine plays, as the Sound menu chose it.
-    pub fn kit(&self) -> &Kit {
+    #[cfg(test)]
+    pub(crate) fn kit(&self) -> &Kit {
         &self.kit
     }
 
-    /// The engine's remote, for what the session doesn't cover: the kit,
-    /// the playing position.
-    pub fn remote(&mut self) -> &mut Remote {
-        &mut self.remote
+    /// Frees what the audio thread let go of and sends what waited for
+    /// room - called on the shell's timer between commands.
+    pub fn poll(&mut self) {
+        self.remote.poll();
     }
 
     /// Moves the session to a new engine - after the output was lost to a
@@ -420,16 +421,6 @@ impl Session {
             },
             ticks_per_beat: parts.time.ticks_per_beat(),
             ticks_per_bar: parts.time.ticks_per_bar(),
-            hits: self
-                .pattern
-                .hits()
-                .iter()
-                .map(|h| HitView {
-                    tick: h.tick,
-                    instrument: h.instrument.into(),
-                    kind: h.kind.into(),
-                })
-                .collect(),
             notation: notation(&self.pattern),
             limits: LIMITS,
         }

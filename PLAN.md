@@ -102,9 +102,10 @@ Ordered. One step at a time, each a commit.
 1. **Step 10c: the review's fixes** - from `.claude/plans/review.md`
    (local, git-ignored), the findings picked under step 10, in the
    order at the end of that file, a commit each or a few small ones
-   together. First a baseline: the checks below, `cargo doc` included
-   (the review didn't run it). Its line numbers are at `9ed7891`: read
-   each place before changing it, as earlier fixes move code.
+   together. Its line numbers are at `9ed7891`: read each place before
+   changing it, as earlier fixes move code. Done: commit 1 (#2, #9, #16,
+   #17). Next: commit 2 (#4), which also fixes `hi_hat_random`'s doc
+   (#16's last line).
 2. **Steps 9.7, 9.8, 9.9** - the author's answers are under step 9's
    table. 9.7 (half and double time) is ready; 9.8 (the kit model)
    waits on spec question 5 (the user, on the DP-2000), 9.9 (the

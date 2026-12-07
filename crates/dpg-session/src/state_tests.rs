@@ -68,8 +68,8 @@ fn a_launch_comes_back_where_the_last_left_off() {
     let (mut after, _b) = session(42);
     after.restore(&file);
     assert_eq!(after.state(), before.state());
+    assert_eq!(after.groove().hits, before.groove().hits);
     let (a, b) = (before.snapshot(), after.snapshot());
-    assert_eq!(b.hits, a.hits);
     assert_eq!(b.mixer, a.mixer);
     assert_eq!(
         (b.bpm, b.metronome, b.subdivision, b.metronome_sound),
@@ -127,8 +127,8 @@ fn a_state_from_the_0_2_0_draft_comes_back() {
     let file = StateFile::from_json(&json.to_string()).unwrap();
     let (mut after, _b) = session(42);
     after.restore(&file);
+    assert_eq!(after.groove().hits, before.groove().hits);
     let (a, b) = (before.snapshot(), after.snapshot());
-    assert_eq!(b.hits, a.hits);
     assert_eq!((b.hi_hat.random.heard, b.hi_hat.random.index), (4, 2));
     assert_eq!(b.theme, a.theme);
 }

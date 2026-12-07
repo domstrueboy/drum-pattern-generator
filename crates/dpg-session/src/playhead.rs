@@ -1,9 +1,8 @@
 //! The playhead: where the notation shows the sound to be, how brightly
 //! each drum of the kit is lit by what was just heard, and Tap tempo's
-//! blink. The engine
-//! reports the heard tick once an audio block; between reports the line
-//! runs on at the tempo, so it glides at the screen's rate instead of
-//! stepping a block at a time.
+//! blink. The engine reports the heard tick once an audio block; between
+//! reports the line runs on at the tempo, so it glides at the screen's
+//! rate instead of stepping a block at a time.
 
 use dpg_engine::{BarSkip, CHANNELS, Channel, Click, CrashRule, Subdivision, click_at, hits_at};
 use drum_patterns::{HitKind, Instrument, Pattern, TimeSignature};

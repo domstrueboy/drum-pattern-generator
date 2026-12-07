@@ -48,8 +48,6 @@ export interface BarLayout {
   xAt(tick: number): number;
   /** Each note's centre, by its tick. */
   notes: { tick: number; x: number; event: NoteEvent }[];
-  /** The drawing's height in CSS pixels. */
-  height: number;
 }
 
 function color(name: string): string {
@@ -214,6 +212,5 @@ export function drawBar(
       return end.x;
     },
     notes: placed,
-    height: drawn,
   };
 }

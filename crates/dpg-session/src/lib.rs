@@ -34,7 +34,7 @@ pub use parts::{
 pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, blink, lights};
 pub use session::{Language, Rotation, Session, Theme, View};
 pub use snapshot::{
-    BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, HitView, KickView, KitError,
-    KitView, LIMITS, Limits, MixerView, RandomView, SamplesView, Snapshot, SnareView,
+    BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, KickView, KitError, KitView,
+    LIMITS, Limits, MixerView, RandomView, SamplesView, Snapshot, SnareView,
 };
 pub use state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};

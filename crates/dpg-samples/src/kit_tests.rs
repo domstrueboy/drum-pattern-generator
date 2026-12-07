@@ -3,6 +3,16 @@ use std::io::Cursor;
 use super::*;
 use crate::test_audio::peak;
 
+/// One sound loaded on its own.
+fn load(
+    normal: SampleFile<'_>,
+    ghost: Option<SampleFile<'_>>,
+    rate: u32,
+) -> Result<Sound, LoadError> {
+    let mut sounds = Sound::load_together([(normal, ghost)], rate).map_err(|(_, e)| e)?;
+    Ok(sounds.remove(0))
+}
+
 /// A WAV file of `before_ms` silence, then a 200 Hz hit at `level`
 /// decaying over 100 ms.
 fn hit_wav(rate: u32, before_ms: u32, level: f32) -> Vec<u8> {
@@ -66,7 +76,7 @@ fn two_samples_give_the_ghost_its_own() {
 #[test]
 fn loading_brings_a_hit_to_the_rate_on_time_at_full_scale() {
     let file = hit_wav(44_100, 30, 0.3);
-    let sound = Sound::load(wav(&file), None, 48_000).unwrap();
+    let sound = load(wav(&file), None, 48_000).unwrap();
     let (samples, _) = sound.hit(HitKind::Normal);
     assert!((peak(samples) - 1.0).abs() < 1e-4, "peak {}", peak(samples));
     // 30 ms of silence gone: the hit starts 1 ms (48 frames) in.
@@ -83,7 +93,7 @@ fn loading_brings_a_hit_to_the_rate_on_time_at_full_scale() {
 #[test]
 fn a_ghost_sample_keeps_its_recorded_quietness() {
     let (normal, ghost) = (hit_wav(48_000, 0, 0.5), hit_wav(48_000, 0, 0.1));
-    let sound = Sound::load(wav(&normal), Some(wav(&ghost)), 48_000).unwrap();
+    let sound = load(wav(&normal), Some(wav(&ghost)), 48_000).unwrap();
     let ghost_peak = peak(sound.hit(HitKind::Ghost).0);
     assert!((ghost_peak - 0.2).abs() < 1e-3, "ghost peak {ghost_peak}");
 }
@@ -111,19 +121,16 @@ fn errors_say_which_step_failed() {
     let silence = hit_wav(48_000, 50, 0.0);
     let file = hit_wav(48_000, 0, 0.5);
     assert!(matches!(
-        Sound::load(wav(&garbage), None, 48_000),
+        load(wav(&garbage), None, 48_000),
         Err(LoadError::Decode(_))
     ));
-    assert_eq!(
-        Sound::load(wav(&silence), None, 48_000),
-        Err(LoadError::Silent)
-    );
+    assert_eq!(load(wav(&silence), None, 48_000), Err(LoadError::Silent));
     assert!(matches!(
-        Sound::load(wav(&file), Some(wav(&garbage)), 48_000),
+        load(wav(&file), Some(wav(&garbage)), 48_000),
         Err(LoadError::Decode(_))
     ));
     assert!(matches!(
-        Sound::load(wav(&file), None, 0),
+        load(wav(&file), None, 0),
         Err(LoadError::Resample(_))
     ));
 }
@@ -168,7 +175,7 @@ fn real_kit_loads() {
     for (instrument, normal, ghost) in parts {
         let normal_bytes = read(normal);
         let ghost_bytes = ghost.map(read);
-        let sound = Sound::load(wav(&normal_bytes), ghost_bytes.as_deref().map(wav), rate).unwrap();
+        let sound = load(wav(&normal_bytes), ghost_bytes.as_deref().map(wav), rate).unwrap();
 
         for (name, bytes, kind) in [
             (Some(normal), Some(&normal_bytes), HitKind::Normal),

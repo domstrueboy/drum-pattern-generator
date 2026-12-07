@@ -15,11 +15,11 @@ use crate::trim::trim;
 mod tests;
 
 /// An accent's level, in dB from full scale.
-pub const ACCENT_DB: f32 = 0.0;
+pub(crate) const ACCENT_DB: f32 = 0.0;
 /// A normal hit's level: below the accent, so the accent has room above it.
-pub const NORMAL_DB: f32 = -4.0;
+pub(crate) const NORMAL_DB: f32 = -4.0;
 /// A ghost's level when the instrument has no ghost sample of its own.
-pub const GHOST_DB: f32 = -14.0;
+pub(crate) const GHOST_DB: f32 = -14.0;
 
 /// An audio file as the app reads it: its bytes, and its extension if
 /// known.
@@ -67,22 +67,11 @@ impl Sound {
         Self { normal, ghost }
     }
 
-    /// Loads a sound from its normal sample and, if given, its ghost
-    /// sample: decoded, brought to `rate`, trimmed, then levelled as one so
-    /// the ghost keeps its recorded quietness.
-    pub fn load(
-        normal: SampleFile<'_>,
-        ghost: Option<SampleFile<'_>>,
-        rate: u32,
-    ) -> Result<Self, LoadError> {
-        let mut sounds = Self::load_together([(normal, ghost)], rate).map_err(|(_, e)| e)?;
-        Ok(sounds.remove(0))
-    }
-
     /// Loads several sounds - each a normal sample and maybe a ghost -
-    /// levelled as one: the loudest peak of them all at full scale. Files
-    /// recorded together keep their balance, a hi-hat as much under the
-    /// snare as it was played. A failure names the sound, by its place.
+    /// decoded, brought to `rate`, trimmed, then levelled as one: the
+    /// loudest peak of them all at full scale. Files recorded together keep
+    /// their balance, a hi-hat as much under the snare as it was played, a
+    /// ghost as quiet. A failure names the sound, by its place.
     pub fn load_together<'a>(
         files: impl IntoIterator<Item = (SampleFile<'a>, Option<SampleFile<'a>>)>,
         rate: u32,
@@ -147,7 +136,8 @@ impl Kit {
     }
 
     /// Gives the instrument `sound`, replacing any it had. The sound must
-    /// be at the kit's rate - as [`Sound::load`] with [`Kit::rate`] makes it.
+    /// be at the kit's rate - as [`Sound::load_together`] with
+    /// [`Kit::rate`] makes it.
     pub fn set(&mut self, instrument: Instrument, sound: Sound) {
         self.sounds[index(instrument)] = Some(sound);
     }

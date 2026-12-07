@@ -117,12 +117,3 @@ fn the_position_is_exact_between_ticks() {
     // 1000 frames of latency back: what is heard now.
     assert_eq!(clock.tick_at(clock.frame() as f64 - 1000.0), 2.0);
 }
-
-#[test]
-fn bars_of_playback_count_on() {
-    let clock = Clock::new(48_000, FOUR_FOUR, 120.0);
-    assert_eq!(clock.bar_of(0), 0);
-    assert_eq!(clock.bar_of(47), 0);
-    assert_eq!(clock.bar_of(48), 1);
-    assert_eq!(clock.bar_of(48 * 1000 + 5), 1000);
-}

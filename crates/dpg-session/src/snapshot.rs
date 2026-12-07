@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 use crate::grooves::GrooveEntry;
 use crate::kits::{KitEntry, Samples};
 use crate::names::{
-    ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
-    PulseName, SubdivisionName,
+    ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName,
+    SubdivisionName,
 };
 use crate::notation::Notation;
 use crate::parts::Random;
@@ -68,8 +68,6 @@ pub struct Snapshot {
     pub ticks_per_beat: u32,
     /// Ticks a bar (48 in 4/4).
     pub ticks_per_bar: u32,
-    /// The pattern's hits, in tick order.
-    pub hits: Vec<HitView>,
     /// The pattern spelled as notation, ready to draw.
     pub notation: Notation,
     /// How far the menus' counts and levels go.
@@ -203,17 +201,6 @@ pub struct ChannelView {
     pub solo: bool,
     /// Mute on.
     pub mute: bool,
-}
-
-/// One hit.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
-pub struct HitView {
-    /// From the pattern's start, 12 a quarter note.
-    pub tick: u32,
-    /// What is hit.
-    pub instrument: InstrumentName,
-    /// How hard.
-    pub kind: KindName,
 }
 
 /// The kit chosen in the Sound menu: `{"preset": "rock"}` or

@@ -16,8 +16,8 @@ dpg-play        dev tool: a terminal player with a local kit (never shipped)
 ```
 
 Dependency direction: app -> session -> engine, samples; app/play ->
-engine -> samples, hal; anything may use `drum-patterns`, and it uses nothing of
-ours.
+engine -> samples, hal; app/play -> hal too, to open the output; anything
+may use `drum-patterns`, and it uses nothing of ours.
 
 **Hard boundaries** - never cross:
 - `cpal` types only in `dpg-hal`.

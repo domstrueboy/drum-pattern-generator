@@ -1,6 +1,6 @@
 //! Generated audio and measurements shared by the tests.
 
-use crate::Audio;
+use crate::decode::Audio;
 
 /// The test tone's pitch.
 pub const TONE_HZ: f32 = 440.0;

@@ -9,7 +9,7 @@ use drum_patterns::TimeSignature;
 mod tests;
 
 /// A subdivision click's level against a beat's, in dB.
-pub const SUBDIVISION_DB: f32 = -8.0;
+pub(crate) const SUBDIVISION_DB: f32 = -8.0;
 
 /// Clicks a beat: the spec's 4 / 8 / 8т / 16.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]

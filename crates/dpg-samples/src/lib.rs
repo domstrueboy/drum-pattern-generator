@@ -14,9 +14,7 @@ mod trim;
 #[cfg(test)]
 mod test_audio;
 
-pub use decode::{Audio, DecodeError, MAX_SECONDS, decode};
-pub use kit::{ACCENT_DB, GHOST_DB, Kit, LoadError, NORMAL_DB, SampleFile, Sound};
-pub use level::level;
+pub use decode::{DecodeError, MAX_SECONDS};
+pub use kit::{Kit, LoadError, SampleFile, Sound};
 pub use presets::{Preset, preset_sound};
-pub use resample::{ResampleError, resample};
-pub use trim::trim;
+pub use resample::ResampleError;

@@ -53,7 +53,6 @@ fn a_saved_groove_opens_as_it_was_in_another_session() {
     other.open_groove(&file).unwrap();
     assert_eq!(other.groove(), saved.groove());
     let (a, b) = (saved.snapshot(), other.snapshot());
-    assert_eq!(b.hits, a.hits);
     assert_eq!(b.notation, a.notation);
     assert_eq!(
         (b.bpm, b.bars, b.bar_skip, b.crash),
@@ -88,7 +87,7 @@ fn a_version_2_file_from_before_snare_random_opens_with_it_off() {
     let (mut other, _b) = session(5);
     other.open_groove(&file).unwrap();
     let s = other.snapshot();
-    assert_eq!(s.hits, saved.snapshot().hits);
+    assert_eq!(other.groove().hits, saved.groove().hits);
     assert!(!s.snare.accent_random.on && !s.snare.ghost_random.on);
     assert_eq!(s.snare.ghost_random_count, crate::parts::GHOST_RANDOM_COUNT);
     assert!(!s.kick.random.on);
@@ -142,7 +141,7 @@ fn a_version_1_file_opens_with_its_first_lap_and_its_variants_heard() {
     );
     let (mut other, _b) = session(4);
     other.open_groove(&file).unwrap();
-    assert_eq!(other.snapshot().hits, saved.snapshot().hits);
+    assert_eq!(other.groove().hits, saved.groove().hits);
     let hi_hat = other.snapshot().hi_hat;
     assert_eq!((hi_hat.random.heard, hi_hat.random.index), (4, 2));
 }

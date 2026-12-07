@@ -10,23 +10,23 @@ mod tests;
 
 /// How many sounds play at once. A 16th hi-hat, snare and kick at 300 BPM
 /// with long crash and cymbal tails stays well inside it.
-pub const VOICES: usize = 32;
+pub(crate) const VOICES: usize = 32;
 /// Extra slots for voices fading out, so a stolen voice can fade while
 /// the new one starts.
 const FADING: usize = 8;
 /// How long a stolen or stopped voice takes to fade - short enough to
 /// feel instant, long enough not to click.
-pub const FADE_MS: u32 = 5;
+pub(crate) const FADE_MS: u32 = 5;
 
 /// Which sample a voice plays. The engine gives the numbers and looks them
 /// up when mixing, so a voice never owns a sample - it can't be the one to
 /// free it on the audio thread.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct SampleId(pub u32);
+pub(crate) struct SampleId(pub u32);
 
 /// A sound to start in the block being mixed.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Trigger {
+pub(crate) struct Trigger {
     /// What it plays.
     pub sample: SampleId,
     /// Where it is heard.
@@ -54,7 +54,7 @@ struct Voice {
 
 /// Every sound playing.
 #[derive(Debug)]
-pub struct Voices {
+pub(crate) struct Voices {
     slots: [Option<Voice>; VOICES + FADING],
     next_age: u64,
     fade_frames: usize,
@@ -153,7 +153,8 @@ impl Voices {
     }
 
     /// How many voices are sounding, fading ones included.
-    pub fn active(&self) -> usize {
+    #[cfg(test)]
+    pub(crate) fn active(&self) -> usize {
         self.slots.iter().flatten().count()
     }
 

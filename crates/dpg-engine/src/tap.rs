@@ -12,7 +12,7 @@ mod tests;
 
 /// A pause this long, in seconds, starts a new count - longer than a beat
 /// at the slowest tempo.
-pub const TAP_TIMEOUT: f64 = 2.5;
+pub(crate) const TAP_TIMEOUT: f64 = 2.5;
 /// Gaps between taps averaged.
 const AVERAGED: usize = 4;
 /// A gap this far off the average (as a fraction) is a new tempo, not an
@@ -21,7 +21,7 @@ const CHANGE: f64 = 0.4;
 
 /// Turns taps into a tempo.
 #[derive(Debug, Clone, Default)]
-pub struct TapTempo {
+pub(crate) struct TapTempo {
     last: Option<f64>,
     gaps: VecDeque<f64>,
 }

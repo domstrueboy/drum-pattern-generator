@@ -114,12 +114,4 @@ impl NoteValue {
             Self::SixteenthTriplet => 2,
         }
     }
-
-    /// Whether it's written as a triplet - which also picks its konnakol.
-    pub const fn is_triplet(self) -> bool {
-        matches!(
-            self,
-            Self::QuarterTriplet | Self::EighthTriplet | Self::SixteenthTriplet
-        )
-    }
 }

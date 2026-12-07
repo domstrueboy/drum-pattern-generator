@@ -14,7 +14,7 @@ pub const BPM_MAX: f64 = 300.0;
 
 /// A tick that falls in the block being played.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Tick {
+pub(crate) struct Tick {
     /// Frames from the start of the block.
     pub offset: usize,
     /// Ticks since playing started - the groove's position is this modulo
@@ -28,7 +28,7 @@ pub struct Tick {
 /// tick before, so the grid can't wander: at 92 BPM a tick is 2,396.74
 /// frames, and rounding that once would drift a frame every few ticks.
 #[derive(Debug, Clone)]
-pub struct Clock {
+pub(crate) struct Clock {
     rate: f64,
     time: TimeSignature,
     bpm: f64,
@@ -116,11 +116,6 @@ impl Clock {
             return 0.0;
         }
         self.anchor_tick + (frame - self.anchor_frame as f64) / self.frames_per_tick
-    }
-
-    /// The bar of playback `tick` is in, from 0.
-    pub fn bar_of(&self, tick: u64) -> u64 {
-        tick / u64::from(self.time.ticks_per_bar())
     }
 
     /// The exact frame `tick` falls on, at the current tempo.

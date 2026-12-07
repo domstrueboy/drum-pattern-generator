@@ -61,7 +61,7 @@ impl From<Instrument> for Channel {
 
 /// A fader's position, 0 to 1, as a gain. Squared, so the middle of the
 /// travel is -12 dB rather than -6 dB - closer to how loudness is heard.
-pub fn taper(position: f32) -> f32 {
+pub(crate) fn taper(position: f32) -> f32 {
     let p = position.clamp(0.0, 1.0);
     p * p
 }

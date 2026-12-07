@@ -27,7 +27,7 @@ impl std::error::Error for ResampleError {}
 /// `audio` at `rate` frames a second. The same rate passes through as it
 /// is. The filter's delay is taken off, so a hit stays where it was in
 /// time.
-pub fn resample(audio: Audio, rate: u32) -> Result<Audio, ResampleError> {
+pub(crate) fn resample(audio: Audio, rate: u32) -> Result<Audio, ResampleError> {
     if audio.rate == rate {
         return Ok(audio);
     }

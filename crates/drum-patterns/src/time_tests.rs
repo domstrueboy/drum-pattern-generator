@@ -69,19 +69,3 @@ fn all_lists_every_value_longest_first() {
     let ticks: Vec<u32> = NoteValue::ALL.iter().map(|v| v.ticks()).collect();
     assert_eq!(ticks, [18, 12, 9, 8, 6, 4, 3, 2]);
 }
-
-#[test]
-fn only_triplets_are_triplets() {
-    let triplets: Vec<NoteValue> = NoteValue::ALL
-        .into_iter()
-        .filter(|v| v.is_triplet())
-        .collect();
-    assert_eq!(
-        triplets,
-        [
-            NoteValue::QuarterTriplet,
-            NoteValue::EighthTriplet,
-            NoteValue::SixteenthTriplet
-        ]
-    );
-}

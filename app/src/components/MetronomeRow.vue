@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Metronome: its title and BPM by 5 or by 1 - held, each keeps stepping -
 // then clicks a beat and its sound, each press of the sound button
-// stepping to the next. It's turned on and off by Start.
+// stepping to the next. The Metronome toggle under Start turns it on
+// and off.
 import { useLabels } from "../labels";
 import type { SessionState, Subdivision } from "../session";
 import { useHold } from "../useHold";

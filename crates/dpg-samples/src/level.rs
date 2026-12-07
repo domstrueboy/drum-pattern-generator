@@ -10,7 +10,7 @@ mod tests;
 
 /// Scales `sounds` - an instrument's samples, or a kit's - by one gain,
 /// so the loudest peak lands at full scale. All silence is left as it is.
-pub fn level<'a>(sounds: impl IntoIterator<Item = &'a mut Audio>) {
+pub(crate) fn level<'a>(sounds: impl IntoIterator<Item = &'a mut Audio>) {
     let mut sounds: Vec<&mut Audio> = sounds.into_iter().collect();
     let peak = sounds
         .iter()

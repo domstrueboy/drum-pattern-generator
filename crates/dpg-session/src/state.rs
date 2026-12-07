@@ -1,6 +1,7 @@
 //! Where the last launch left off: the groove and everything around it -
-//! metronome, mixer, kit, theme, view, settings, the rotation lock - as one file the shell writes as
-//! things change and reads at launch. Only playing isn't kept.
+//! metronome, mixer, kit, theme, view, settings, the rotation lock - as
+//! one file the shell writes as things change and reads at launch. Only
+//! playing isn't kept.
 
 use dpg_engine::{CHANNELS, Channel, MixSettings};
 use drum_patterns::Instrument;

@@ -45,7 +45,7 @@ fn a_new_session_starts_as_the_spec_says() {
 fn the_same_seed_starts_the_same_groove() {
     let (a, _ea) = session();
     let (b, _eb) = session();
-    assert_eq!(a.snapshot().hits, b.snapshot().hits);
+    assert_eq!(a.groove().hits, b.groove().hits);
 }
 
 #[test]
@@ -171,7 +171,8 @@ fn pattern_commands_change_the_pattern() {
     );
     assert_eq!(s.bars, 2);
     assert_eq!(s.hi_hat.pulse, PulseName::DottedEighth);
-    let snare: Vec<u32> = s
+    let snare: Vec<u32> = session
+        .groove()
         .hits
         .iter()
         .filter(|h| h.instrument == InstrumentName::Snare)
@@ -200,7 +201,11 @@ fn ghost_notes_show_their_level_and_random() {
     assert_eq!(s.snare.ghost_random_count, 5);
     let random = s.snare.ghost_random;
     assert_eq!((random.on, random.heard, random.index), (true, 1, 0));
-    let ghosts = s.hits.iter().filter(|h| h.kind == KindName::Ghost);
+    let ghosts = session
+        .groove()
+        .hits
+        .into_iter()
+        .filter(|h| h.kind == KindName::Ghost);
     assert_eq!(ghosts.count(), 5, "Random's count, not Generate's");
 }
 
@@ -237,9 +242,10 @@ fn kick_random_plays_its_count_on_top_of_each_ones() {
     );
     assert_eq!(s.kick.random_count, 3);
     assert!(s.kick.random.on);
-    let kicks = s
+    let kicks = session
+        .groove()
         .hits
-        .iter()
+        .into_iter()
         .filter(|h| h.instrument == InstrumentName::Kick);
     assert_eq!(kicks.count(), 2 + 3);
     let s = apply(&mut session, &[Command::GenerateBaseKicks]);
@@ -267,7 +273,6 @@ fn the_snapshot_reads_as_the_ui_expects() {
     assert_eq!(json["ticksPerBar"], 48);
     assert_eq!(json["crash"], "once");
     assert_eq!(json["snare"]["ghostRandom"]["on"], false);
-    assert_eq!(json["hits"][0]["instrument"], "hiHat");
     let first = &json["notation"]["bars"][0][0];
     assert_eq!(first["events"][0]["label"], "8");
     assert_eq!(first["tuplet"], serde_json::Value::Null);
@@ -342,7 +347,8 @@ fn hi_hat_accents_go_on_the_beats_and_are_spelled() {
         }],
     );
     assert_eq!(s.hi_hat.accents, HiHatAccentsName::Beats);
-    let accented: Vec<u32> = s
+    let accented: Vec<u32> = session
+        .groove()
         .hits
         .iter()
         .filter(|h| h.instrument == InstrumentName::HiHat && h.kind == KindName::Accent)
@@ -688,7 +694,7 @@ fn a_groove_is_saved_listed_opened_and_deleted() {
     assert_eq!(s.grooves_error, None);
     assert_eq!(s.grooves.len(), 1);
     assert_eq!(s.grooves[0].name, "Funk");
-    let (id, saved) = (s.grooves[0].id, s.hits.clone());
+    let (id, saved) = (s.grooves[0].id, session.groove().hits);
 
     let s = apply(
         &mut session,
@@ -700,7 +706,7 @@ fn a_groove_is_saved_listed_opened_and_deleted() {
         ],
     );
     assert_eq!((s.bars, s.bpm), (2, 87.0));
-    assert_eq!(s.hits, saved, "the hits as saved");
+    assert_eq!(session.groove().hits, saved, "the hits as saved");
     assert!(s.playing, "opening doesn't stop it");
 
     let s = apply(&mut session, &[Command::DeleteGroove { id }]);

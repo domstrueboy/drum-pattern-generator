@@ -19,7 +19,7 @@ const PRE_ROLL_MS: u32 = 1;
 /// `audio` from just before its hit to the end of its ring. Levels are
 /// judged against the sound's own peak, so a quiet ghost trims like a loud
 /// hit. `None` when it's all silence.
-pub fn trim(audio: Audio) -> Option<Audio> {
+pub(crate) fn trim(audio: Audio) -> Option<Audio> {
     let peak = audio.samples.iter().fold(0.0f32, |m, s| m.max(s.abs()));
     if peak == 0.0 {
         return None;

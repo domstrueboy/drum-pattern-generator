@@ -8,8 +8,8 @@ use drum_patterns::{HitKind, Instrument, Pattern};
 #[path = "rules_tests.rs"]
 mod tests;
 
-/// How hard the crash rule hits - by ear in 4g.
-pub const CRASH_KIND: HitKind = HitKind::Accent;
+/// How hard the crash rule hits - an accent, chosen by ear.
+pub(crate) const CRASH_KIND: HitKind = HitKind::Accent;
 
 /// Bar skip: the pattern plays for some bars, then is silent for some,
 /// while the metronome and the time keep going.
