@@ -68,6 +68,8 @@ export interface Labels {
   name: string;
   normalSample: string;
   ghostSample: string;
+  /** A drum row's load button: its normal file, into the kit playing. */
+  loadFile: string;
   pickFile: string;
   removeFile: string;
   /** The preset playing where the kit has no file. */

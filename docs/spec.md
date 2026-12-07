@@ -20,14 +20,17 @@ Every label starts with a capital letter.
 | Metronome | Its title, BPM -5 / - / + / +5, subdivision 4 / 8 / 8т / 16, sound button - in a band of the metronome's colour, apart from the rows around it. On a phone, two lines: the title with the BPM, then subdivision and sound (the user, 2026-12-02). |
 | Transport | **Tap tempo** in the centre, **Start/Stop** under it, and under Start the **Drums** and **Metronome** toggles, half its width each. Left: **Sound**, **Grooves**, **Settings**, one under another. Right: **Drums** and **Metronome** faders, one above the other. |
 | Notation | Full width. |
-| Kit | The kit, whole, on the left: hi-hat, snare, kick and crash - the drums the app plays. Right of it a row for each: the **Hi-hat**, **Snare**, **Kick** and **Crash** buttons, then a volume fader and **S** (solo) / **M** (mute) - for the crash, where it plays. |
+| Kit | The kit, whole, on the left: hi-hat, snare, kick and crash - the drums the app plays. Right of it a row for each: the **Hi-hat**, **Snare**, **Kick** and **Crash** buttons, only as wide as the longest name, then a load button for the drum's own sound, then a volume fader and **S** (solo) / **M** (mute) - for the crash, where it plays. |
 
 A drum's button opens its menu, and so does tapping the drum in the
 kit; the drum whose menu is open is lit, the rest dim. The kit, the
 buttons and the faders never move: every submenu opens under them, full
 width, and has **Back** at the top. A submenu opens under the notation
 and the transport without covering them. (The user, 2026-11-30: the
-author's layout had a half-visible photo right of the buttons.)
+author's layout had a half-visible photo right of the buttons.) On a
+360 px phone the drum's tap zones in the kit are about 34 px, under the
+40 px of every other button: the buttons beside it open the same menus
+(the user, 2026-12-07).
 
 **Orientation:** a padlock in the top-left corner, as Android's own
 rotation lock (the author, 2026-11-30). Locked, the screen stays which
@@ -300,10 +303,10 @@ for now.
   shown while any is edited, takes them all back at once, two presses to
   be sure (the user, 2026-12-07). Saved kits stay as they are.
 
-Planned (step 9.8c):
-
 - **A sound per drum:** each drum's row has a load button; it picks the
-  drum's normal file into the kit playing (the user, 2026-12-07).
+  drum's normal file into the kit playing - a preset too, as its edit
+  (the user, 2026-12-07). A file that won't load says why under the
+  rows.
 
 The app ships only its own synthesized sounds; any other sound is the
 user's, added by them (the author, by 2026-12-07).

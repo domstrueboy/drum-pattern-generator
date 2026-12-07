@@ -99,10 +99,10 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 9.8, the kit model** - planned (2026-12-07), in three:
-   9.8a and 9.8b done (changes kept at once, Copy, Rename; presets
-   edited and restored). Next: 9.8c (a load button on each drum's row,
-   9e). The phone after 9.8c.
+1. **Step 9.8, the kit model** - done (9.8a, b, c). Next: the user
+   tries it on the phone - Copy, Rename, a preset edited and restored,
+   the load buttons, and whether the smaller kit drawing still taps
+   well.
 2. **Step 9.9, the triplet grid** - waits on spec question 2 (the
    author). It takes the review's #1 and #14 along; #19 goes with
    whichever step opens those files.
@@ -616,7 +616,13 @@ its edits, in `presets/{name}/` beside `kits/` - `PresetEdits`, sharing
 is the factory one again, its folder gone. The session holds every
 choice as a kit and where it's kept; `files` is always there, and
 `editedPresets` marks `Rock *`. `restorePresets` deletes the folder;
-the preset playing goes back with it. `state.json` unchanged).
+the preset playing goes back with it. `state.json` unchanged), 9.8c
+(a load button on each drum's row, the crash's too: `pick_sample` for
+the drum's normal file into the kit playing; its error shown under the
+rows unless the Sound menu is open. 9e: the drum buttons as wide as the
+longest name. The room isn't enough for 40 px tap zones in the drawing
+on a 360 px phone - about 34 px - kept so, as the buttons open the same
+menus: the user, 2026-12-07).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of

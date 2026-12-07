@@ -13,7 +13,8 @@ const emit = defineEmits<{ pick: [drum: Instrument] }>();
 const t = useLabels();
 
 // Where a tap picks each drum: generous and not overlapping, each 56
-// units or more across - 40 px at the drawing's smallest (0.72 scale).
+// units or more across - about 34 px on a 360 px phone, where the drum
+// buttons beside the drawing are the 40 px way in.
 const zones: { drum: Instrument; points: string }[] = [
   { drum: "hiHat", points: "0,0 60,0 60,60 0,60" },
   { drum: "crash", points: "60,0 160,0 160,60 60,60" },

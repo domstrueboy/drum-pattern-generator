@@ -51,6 +51,7 @@ export const en: Labels = {
   name: "Name",
   normalSample: "Normal",
   ghostSample: "Ghost",
+  loadFile: "Load a file",
   pickFile: "Pick a file",
   removeFile: "Remove the file",
   fill: "Where there's no file",

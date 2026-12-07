@@ -51,6 +51,7 @@ export const ru: Labels = {
   name: "Название",
   normalSample: "Обычный",
   ghostSample: "Призрачный",
+  loadFile: "Загрузить файл",
   pickFile: "Выбрать файл",
   removeFile: "Убрать файл",
   fill: "Где нет файла",
