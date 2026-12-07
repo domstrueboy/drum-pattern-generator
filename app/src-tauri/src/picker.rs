@@ -36,7 +36,7 @@ pub(crate) async fn pick_sample(
         });
     let picked = rx.recv().await.flatten();
     let read = picked.map(|path| {
-        let name = file_name(&path);
+        let name = picked_name(&path);
         handle.fs().read(path).map(|bytes| Sample::new(name, bytes))
     });
     Ok(with_session(app, true, |session, _| match read {
@@ -46,8 +46,20 @@ pub(crate) async fn pick_sample(
     }))
 }
 
-/// The name a picked file is shown under: a path's last part, or a
-/// content link's - which on Android may be an id rather than the name.
+/// The name a picked file is shown under: on Android, the name the
+/// system lists it under; otherwise, or if it has none, [`file_name`].
+fn picked_name(path: &FilePath) -> String {
+    #[cfg(target_os = "android")]
+    if let FilePath::Url(url) = path
+        && let Some(name) = crate::android_name::display_name(url.as_str())
+    {
+        return name;
+    }
+    file_name(path)
+}
+
+/// A path's last part, or a content link's - which on Android may be an
+/// id rather than the name.
 fn file_name(path: &FilePath) -> String {
     let text = match path {
         FilePath::Path(p) => p.to_string_lossy().into_owned(),

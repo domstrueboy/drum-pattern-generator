@@ -49,6 +49,7 @@ export const ru: Labels = {
   delete: "Удалить",
   deleteSure: "Удалить?",
   name: "Название",
+  kitFiles: (kit) => `Файлы: ${kit}`,
   normalSample: "Обычный",
   ghostSample: "Призрачный",
   loadFile: "Загрузить файл",

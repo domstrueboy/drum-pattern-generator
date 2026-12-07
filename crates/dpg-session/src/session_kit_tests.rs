@@ -381,13 +381,16 @@ fn a_saved_kit_plays_again_after_a_preset_and_at_a_new_rate() {
     let mine = session.kit().clone();
     apply(
         &mut session,
-        &[
-            Command::SoundPreset {
-                preset: PresetName::Metal,
-            },
-            Command::SoundKit { id },
-        ],
+        &[Command::SoundPreset {
+            preset: PresetName::Metal,
+        }],
     );
+    assert_eq!(
+        session.kit(),
+        &preset_kit(Preset::Metal, 48_000),
+        "the preset, none of the kit's files"
+    );
+    apply(&mut session, &[Command::SoundKit { id }]);
     assert_eq!(session.kit(), &mine);
     let (_engine2, remote) = Engine::new(44_100);
     session.reconnect(remote);

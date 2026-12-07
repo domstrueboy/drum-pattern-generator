@@ -25,3 +25,9 @@ tauri = { version = "2", features = [] }
 # Pinned: picking a file and reading a content:// link in Rust (step 6e).
 tauri-plugin-dialog = "=2.8.4"
 tauri-plugin-fs = "=2.7.1"
+
+# Pinned to the versions Tauri already brings: a picked file's name from
+# Android's content resolver (`android_name.rs`).
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "=0.21.1"
+ndk-context = "=0.1.1"

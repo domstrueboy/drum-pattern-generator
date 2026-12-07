@@ -30,6 +30,12 @@ const presetName = (p: Preset) =>
 // Restore takes two presses: every preset's files go at once.
 const { armed, press } = useConfirm(() => send({ type: "restorePresets" }));
 
+/** The kit playing's name, as its button reads. */
+const playing = computed(() => {
+  const kit = props.s.kit;
+  return "preset" in kit ? presetName(kit.preset) : (saved.value?.name ?? "");
+});
+
 /** The copy's name: the kit's own, numbered - `Rock 2`, the next number free. */
 function copyName(): string {
   const kit = props.s.kit;
@@ -76,7 +82,7 @@ function copyName(): string {
       </button>
     </div>
 
-    <KitFiles :kit="saved" :files="s.files" />
+    <KitFiles :title="playing" :kit="saved" :files="s.files" />
 
     <KitErrorLine :error="s.kitError" />
 

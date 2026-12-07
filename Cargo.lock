@@ -849,6 +849,8 @@ dependencies = [
  "dpg-engine",
  "dpg-hal",
  "dpg-session",
+ "jni 0.21.1",
+ "ndk-context",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",

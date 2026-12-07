@@ -7,6 +7,8 @@
 //! phone, going to the background stops playing if Settings asks for
 //! that.
 
+#[cfg(target_os = "android")]
+mod android_name;
 mod output;
 mod picker;
 mod state_writer;

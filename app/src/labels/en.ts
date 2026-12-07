@@ -49,6 +49,7 @@ export const en: Labels = {
   delete: "Delete",
   deleteSure: "Delete?",
   name: "Name",
+  kitFiles: (kit) => `Files: ${kit}`,
   normalSample: "Normal",
   ghostSample: "Ghost",
   loadFile: "Load a file",

@@ -66,6 +66,8 @@ export interface Labels {
   /** Delete's second press, to be sure. */
   deleteSure: string;
   name: string;
+  /** The heading over the kit playing's files. */
+  kitFiles: (kit: string) => string;
   normalSample: string;
   ghostSample: string;
   /** A drum row's load button: its normal file, into the kit playing. */

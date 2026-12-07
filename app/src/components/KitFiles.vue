@@ -11,17 +11,19 @@ import { useConfirm } from "../useConfirm";
 import { useSession } from "../useSession";
 import NameField from "./NameField.vue";
 
-/** `kit` is the saved kit playing; none while a preset plays. */
-const props = defineProps<{ kit?: KitEntry; files: FilesView }>();
+/** `title` names the kit playing; `kit` is it, if it's a saved one. */
+const props = defineProps<{ title: string; kit?: KitEntry; files: FilesView }>();
 const { send, pickSample } = useSession();
 const t = useLabels();
 /** The files an instrument takes: a ghost only where the groove plays ghost notes. */
 const layers = (i: Instrument): Layer[] => (i === "snare" ? ["normal", "ghost"] : ["normal"]);
 
-// The name is typed here and sent with Rename; another kit brings its own.
+// The name is typed here and sent with Rename; another kit, or a new
+// name, brings its own. Watched by value: every snapshot brings a new
+// `kit` object, and the typing would go with it.
 const typed = ref(props.kit?.name ?? "");
 watch(
-  () => [props.kit?.id, props.kit?.name],
+  [() => props.kit?.id, () => props.kit?.name],
   () => (typed.value = props.kit?.name ?? ""),
 );
 const renamable = () =>
@@ -35,6 +37,8 @@ const { armed, press } = useConfirm((id) => send({ type: "deleteKit", id }));
 </script>
 
 <template>
+  <h3 class="title">{{ t.kitFiles(title) }}</h3>
+
   <NameField v-if="kit" id="kit-name" v-model="typed" @submit="rename">
     <button :disabled="!renamable()" @click="rename">{{ t.rename }}</button>
   </NameField>
@@ -83,6 +87,15 @@ const { armed, press } = useConfirm((id) => send({ type: "deleteKit", id }));
 </template>
 
 <style scoped>
+/* Apart from the lists above: these are the kit playing's, whichever it is. */
+.title {
+  margin: 4px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
 .instrument {
   display: flex;
   flex-direction: column;
