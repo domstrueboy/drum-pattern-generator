@@ -93,10 +93,6 @@ preset: PresetName, } | { "type": "soundKit",
 /**
  * The kit.
  */
-id: number, } | { "type": "newKit" } | { "type": "editKit", 
-/**
- * The kit.
- */
 id: number, } | { "type": "kitFill", 
 /**
  * The preset.
@@ -109,11 +105,19 @@ instrument: InstrumentName,
 /**
  * Which of its two.
  */
-layer: Layer, } | { "type": "saveKit", 
+layer: Layer, } | { "type": "copyKit", 
 /**
  * What the Sound menu will list it as.
  */
-name: string, } | { "type": "cancelKit" } | { "type": "deleteKit", 
+name: string, } | { "type": "renameKit", 
+/**
+ * The kit.
+ */
+id: number, 
+/**
+ * What the Sound menu will list it as.
+ */
+name: string, } | { "type": "deleteKit", 
 /**
  * The kit.
  */
@@ -257,39 +261,6 @@ label: CountName, };
 export type CrashName = "never" | "once" | { "every": number };
 
 /**
- * The kit editor's state.
- */
-export type EditorView = { 
-/**
- * The saved kit being changed; `None` for a new kit.
- */
-editing: number | null, 
-/**
- * Its name so far: empty for a new kit.
- */
-name: string, 
-/**
- * The preset playing where there's no file.
- */
-fill: PresetName, 
-/**
- * The hi-hat's files.
- */
-hiHat: SamplesView, 
-/**
- * The snare's.
- */
-snare: SamplesView, 
-/**
- * The kick's.
- */
-kick: SamplesView, 
-/**
- * The crash's.
- */
-crash: SamplesView, };
-
-/**
  * A note or a rest.
  */
 export type Event = { 
@@ -336,6 +307,31 @@ export type Fader = "drums" | "metronome" | InstrumentName;
  * The snare's time feel.
  */
 export type FeelName = "basic" | "half" | "double";
+
+/**
+ * A saved kit's files, as the Sound menu lists them.
+ */
+export type FilesView = { 
+/**
+ * The preset playing where there's no file.
+ */
+fill: PresetName, 
+/**
+ * The hi-hat's files.
+ */
+hiHat: SamplesView, 
+/**
+ * The snare's.
+ */
+snare: SamplesView, 
+/**
+ * The kick's.
+ */
+kick: SamplesView, 
+/**
+ * The crash's.
+ */
+crash: SamplesView, };
 
 /**
  * A saved groove as the Grooves menu lists it.
@@ -644,8 +640,7 @@ index: number, };
 export type Rotation = "portrait" | "landscape" | "reversePortrait" | "reverseLandscape";
 
 /**
- * One instrument's files in the editor, by the names they were picked
- * under.
+ * One instrument's files, by the names they were picked under.
  */
 export type SamplesView = { 
 /**
@@ -682,8 +677,7 @@ subdivision: SubdivisionName,
  */
 metronomeSound: ClickSoundName, 
 /**
- * The kit chosen in the Sound menu; what Cancel goes back to while
- * the editor is open.
+ * The kit playing, as the Sound menu chose it.
  */
 kit: KitView, 
 /**
@@ -691,9 +685,9 @@ kit: KitView,
  */
 kits: Array<KitEntry>, 
 /**
- * The kit editor, while open; its kit is the one playing.
+ * The saved kit playing's files; `None` while a preset plays.
  */
-editor: EditorView | null, 
+files: FilesView | null, 
 /**
  * Why the last kit command failed, until the next command.
  */

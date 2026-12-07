@@ -16,7 +16,7 @@ use crate::groove_folder::{GrooveEntry, GrooveFolder};
 use crate::kit_folder::{KitEntry, KitFolder};
 use crate::parts::Parts;
 use crate::playhead::Glide;
-use crate::session_kit::{Choice, Editor, preset_kit};
+use crate::session_kit::{Choice, preset_kit};
 use crate::settings::{Language, Rotation, Theme, View};
 use crate::snapshot::{GroovesError, KitError};
 
@@ -34,8 +34,6 @@ pub struct Session {
     pub(crate) rng: StdRng,
     pub(crate) glide: Glide,
     pub(crate) choice: Choice,
-    /// While open, its kit plays instead of the choice.
-    pub(crate) editor: Option<Editor>,
     pub(crate) kit_folder: Option<KitFolder>,
     /// The saved kits, read again after each change to them.
     pub(crate) kits: Vec<KitEntry>,
@@ -73,7 +71,6 @@ impl Session {
             rng,
             glide: Glide::default(),
             choice: Choice::Preset(Preset::default()),
-            editor: None,
             kit_folder: None,
             kits: Vec::new(),
             kit_error: None,
@@ -151,17 +148,12 @@ impl Session {
             Command::MetronomeSound => remote.set_click_sound(remote.click_sound().next()),
             Command::SoundPreset { preset } => self.choose_preset(preset.into()),
             Command::SoundKit { id } => self.choose_saved(id),
-            Command::NewKit => self.open_editor(None),
-            Command::EditKit { id } => self.open_editor(Some(id)),
             Command::KitFill { preset } => self.set_fill(preset.into()),
             Command::ClearSample { instrument, layer } => {
                 self.change_sample(instrument.into(), layer, None);
             }
-            Command::SaveKit { name } => self.save_kit(&name),
-            Command::CancelKit => {
-                self.editor = None;
-                self.play_kit();
-            }
+            Command::CopyKit { name } => self.copy_kit(&name),
+            Command::RenameKit { id, name } => self.rename_kit(id, &name),
             Command::DeleteKit { id } => self.delete_kit(id),
             Command::Subdivision { value } => remote.set_subdivision(value.into()),
             Command::View { view } => self.view = view,

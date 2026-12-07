@@ -75,3 +75,16 @@ fn a_damaged_kit_is_left_out_of_the_list() {
     std::fs::create_dir_all(dir.path().join("7.new")).unwrap();
     assert_eq!(folder.list().iter().map(|k| k.id).collect::<Vec<_>>(), [id]);
 }
+
+#[test]
+fn renaming_keeps_the_files_and_a_missing_kit_is_an_error() {
+    let dir = TempDir::new();
+    let folder = KitFolder::new(dir.path());
+    let id = folder.save(None, &kit()).unwrap();
+    folder.rename(id, "Room").unwrap();
+    let mut renamed = kit();
+    renamed.name = "Room".into();
+    assert_eq!(folder.load(id).unwrap(), renamed);
+    assert!(folder.rename(id + 1, "Gone").is_err());
+    assert!(!dir.path().join((id + 1).to_string()).exists());
+}

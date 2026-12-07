@@ -100,9 +100,9 @@ Ordered. One step at a time, each a commit.
 ### Next session - start here
 
 1. **Step 9.8, the kit model** - planned (2026-12-07), in three:
-   9.8a (no editor: changes kept at once, Copy, Rename), 9.8b (presets
-   edited and restored), 9.8c (a load button on each drum's row, 9e).
-   Each sub-step a commit; the phone after 9.8c.
+   9.8a done (no editor: changes kept at once, Copy, Rename). Next:
+   9.8b (presets edited and restored), then 9.8c (a load button on each
+   drum's row, 9e). Each sub-step a commit; the phone after 9.8c.
 2. **Step 9.9, the triplet grid** - waits on spec question 2 (the
    author). It takes the review's #1 and #14 along; #19 goes with
    whichever step opens those files.
@@ -604,7 +604,13 @@ the v2 file), 9.7 (the feel moves only the snare: `snare` writes 2 and
 hits - a kick under one goes, an accent stays, a ghost note is
 replaced. The file is unchanged; a half- or double-time groove saved
 before opens with its kicks placed afresh by the new rule. Accents and
-ghost notes stay put, as the kicks do - the user, 2026-12-07).
+ghost notes stay put, as the kicks do - the user, 2026-12-07), 9.8a
+(the kit editor is gone: a file, a removal or the fill changes the
+saved kit playing - built, saved, then played, or left as it was with
+the error. `copyKit` saves the kit playing as a new kit, a preset's as
+one with no files; `renameKit` rewrites only `kit.json`. The snapshot's
+`files` replaces `editor`; `KitFiles.vue` replaces `KitEditor.vue`.
+Without a kit folder no kit is made).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of

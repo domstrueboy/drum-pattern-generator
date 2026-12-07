@@ -59,13 +59,12 @@ pub struct Snapshot {
     pub subdivision: SubdivisionName,
     /// The metronome's sound.
     pub metronome_sound: ClickSoundName,
-    /// The kit chosen in the Sound menu; what Cancel goes back to while
-    /// the editor is open.
+    /// The kit playing, as the Sound menu chose it.
     pub kit: KitView,
     /// The user's saved kits, listed after the presets.
     pub kits: Vec<KitEntry>,
-    /// The kit editor, while open; its kit is the one playing.
-    pub editor: Option<EditorView>,
+    /// The saved kit playing's files; `None` while a preset plays.
+    pub files: Option<FilesView>,
     /// Why the last kit command failed, until the next command.
     pub kit_error: Option<KitError>,
     /// The user's saved grooves, oldest first.
@@ -255,15 +254,11 @@ pub enum KitView {
     Saved(u32),
 }
 
-/// The kit editor's state.
+/// A saved kit's files, as the Sound menu lists them.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
-pub struct EditorView {
-    /// The saved kit being changed; `None` for a new kit.
-    pub editing: Option<u32>,
-    /// Its name so far: empty for a new kit.
-    pub name: String,
+pub struct FilesView {
     /// The preset playing where there's no file.
     pub fill: PresetName,
     /// The hi-hat's files.
@@ -276,8 +271,7 @@ pub struct EditorView {
     pub crash: SamplesView,
 }
 
-/// One instrument's files in the editor, by the names they were picked
-/// under.
+/// One instrument's files, by the names they were picked under.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct SamplesView {
@@ -362,12 +356,10 @@ impl Session {
             metronome_sound: remote.click_sound().into(),
             kit: self.snapshot_kit(),
             kits: self.kits.clone(),
-            editor: self.editor.as_ref().map(|e| {
-                let samples = |i: Instrument| e.kit.samples(i).into();
-                EditorView {
-                    editing: e.editing,
-                    name: e.kit.name.clone(),
-                    fill: e.kit.fill.into(),
+            files: self.saved_kit().map(|kit| {
+                let samples = |i: Instrument| kit.samples(i).into();
+                FilesView {
+                    fill: kit.fill.into(),
                     hi_hat: samples(Instrument::HiHat),
                     snare: samples(Instrument::Snare),
                     kick: samples(Instrument::Kick),

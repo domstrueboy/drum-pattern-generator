@@ -48,23 +48,43 @@ fn wav_sample(name: &str, hz: f32) -> Sample {
     Sample::new(name, wav(hz))
 }
 
+/// The kit playing, copied as `name`; its id.
+fn copy(session: &mut Session, name: &str) -> u32 {
+    let s = apply(session, &[Command::CopyKit { name: name.into() }]);
+    assert_eq!(s.kit_error, None);
+    match s.kit {
+        KitView::Saved(id) => id,
+        KitView::Preset(_) => panic!("the copy isn't playing"),
+    }
+}
+
 #[test]
-fn a_new_kit_starts_as_the_preset_playing_and_plays_each_file_at_once() {
+fn copying_a_preset_saves_a_kit_that_sounds_the_same_and_plays() {
     let dir = TempDir::new();
     let (mut session, _engine) = session_in(&dir);
-    let s = apply(
+    apply(
         &mut session,
-        &[
-            Command::SoundPreset {
-                preset: PresetName::Jazz,
-            },
-            Command::NewKit,
-        ],
+        &[Command::SoundPreset {
+            preset: PresetName::Jazz,
+        }],
     );
-    let editor = s.editor.unwrap();
-    assert_eq!(editor.fill, PresetName::Jazz);
-    assert_eq!(editor.editing, None);
     let jazz = session.kit().clone();
+    let id = copy(&mut session, " Jazz 2 ");
+    let s = session.snapshot();
+    assert_eq!(s.kits[0].id, id);
+    assert_eq!(s.kits[0].name, "Jazz 2");
+    let files = s.files.unwrap();
+    assert_eq!(files.fill, PresetName::Jazz);
+    assert_eq!(files.snare, (&Samples::default()).into());
+    assert_eq!(session.kit(), &jazz);
+}
+
+#[test]
+fn a_picked_file_plays_and_is_kept_at_once() {
+    let dir = TempDir::new();
+    let (mut session, _engine) = session_in(&dir);
+    let id = copy(&mut session, "Rock 2");
+    let rock = session.kit().clone();
     session.set_sample(
         Instrument::Snare,
         Layer::Normal,
@@ -72,46 +92,37 @@ fn a_new_kit_starts_as_the_preset_playing_and_plays_each_file_at_once() {
     );
     assert_ne!(
         session.kit().sound(Instrument::Snare),
-        jazz.sound(Instrument::Snare)
+        rock.sound(Instrument::Snare)
     );
     assert_eq!(
         session.kit().sound(Instrument::Kick),
-        jazz.sound(Instrument::Kick)
+        rock.sound(Instrument::Kick)
     );
-    let s = session.snapshot();
-    assert_eq!(s.editor.unwrap().snare.normal.as_deref(), Some("snare.wav"));
-    assert_eq!(
-        s.kit,
-        KitView::Preset(PresetName::Jazz),
-        "not chosen until saved"
-    );
+    let files = session.snapshot().files.unwrap();
+    assert_eq!(files.snare.normal.as_deref(), Some("snare.wav"));
+    let saved = KitFolder::new(dir.path()).load(id).unwrap();
+    assert!(saved.samples(Instrument::Snare).normal.is_some());
 }
 
 #[test]
-fn cancel_goes_back_to_the_kit_from_before() {
+fn a_preset_playing_takes_no_file() {
     let (mut session, _engine) = session(1);
     let rock = session.kit().clone();
-    apply(&mut session, &[Command::NewKit]);
     session.set_sample(
-        Instrument::Kick,
+        Instrument::Snare,
         Layer::Normal,
-        wav_sample("kick.wav", 60.0),
+        wav_sample("snare.wav", 200.0),
     );
-    let s = apply(&mut session, &[Command::CancelKit]);
-    assert_eq!(s.editor, None);
     assert_eq!(session.kit(), &rock);
+    assert_eq!(session.snapshot().files, None);
 }
 
 #[test]
 fn a_file_that_wont_load_leaves_the_kit_and_says_why() {
-    let (mut session, _engine) = session(1);
-    apply(&mut session, &[Command::NewKit]);
+    let dir = TempDir::new();
+    let (mut session, _engine) = session_in(&dir);
+    let id = copy(&mut session, "Rock 2");
     let before = session.kit().clone();
-    session.set_sample(
-        Instrument::HiHat,
-        Layer::Normal,
-        Sample::new("notes.txt", b"not audio".to_vec()),
-    );
     session.set_sample(Instrument::Crash, Layer::Ghost, wav_sample("g.wav", 300.0));
     assert_eq!(session.snapshot().kit_error, Some(KitError::NeedsNormal));
     session.set_sample(
@@ -131,16 +142,19 @@ fn a_file_that_wont_load_leaves_the_kit_and_says_why() {
         "{:?}",
         s.kit_error
     );
-    assert_eq!(s.editor.unwrap().hi_hat, (&Samples::default()).into());
+    assert_eq!(s.files.unwrap().hi_hat, (&Samples::default()).into());
     assert_eq!(session.kit(), &before);
+    let saved = KitFolder::new(dir.path()).load(id).unwrap();
+    assert_eq!(saved.samples(Instrument::HiHat), &Samples::default());
     let s = apply(&mut session, &[Command::Metronome]);
     assert_eq!(s.kit_error, None, "the next command clears it");
 }
 
 #[test]
 fn the_fill_changes_only_instruments_without_a_file() {
-    let (mut session, _engine) = session(1);
-    apply(&mut session, &[Command::NewKit]);
+    let dir = TempDir::new();
+    let (mut session, _engine) = session_in(&dir);
+    let id = copy(&mut session, "Rock 2");
     session.set_sample(
         Instrument::Kick,
         Layer::Normal,
@@ -169,7 +183,7 @@ fn the_fill_changes_only_instruments_without_a_file() {
             layer: Layer::Normal,
         }],
     );
-    assert_eq!(s.editor.unwrap().kick.normal, None);
+    assert_eq!(s.files.unwrap().kick.normal, None);
     assert_eq!(
         session.kit().sound(Instrument::Kick),
         Some(&dpg_samples::preset_sound(
@@ -178,33 +192,91 @@ fn the_fill_changes_only_instruments_without_a_file() {
             48_000
         ))
     );
+    let saved = KitFolder::new(dir.path()).load(id).unwrap();
+    assert_eq!(saved.fill, Preset::Metal);
+    assert_eq!(saved.samples(Instrument::Kick), &Samples::default());
 }
 
 #[test]
-fn a_saved_kit_is_listed_chosen_and_plays_again_after_a_preset() {
+fn copying_a_saved_kit_copies_its_files() {
     let dir = TempDir::new();
     let (mut session, _engine) = session_in(&dir);
-    apply(&mut session, &[Command::NewKit]);
+    let first = copy(&mut session, "A");
     session.set_sample(
         Instrument::Snare,
         Layer::Normal,
         wav_sample("snare.wav", 200.0),
     );
     let mine = session.kit().clone();
-    let s = apply(&mut session, &[Command::SaveKit { name: " ".into() }]);
+    let second = copy(&mut session, "B");
+    assert_ne!(first, second);
+    assert_eq!(session.kit(), &mine);
+    let s = session.snapshot();
+    let names: Vec<&str> = s.kits.iter().map(|k| k.name.as_str()).collect();
+    assert_eq!(names, ["A", "B"]);
+    let saved = KitFolder::new(dir.path()).load(second).unwrap();
+    assert!(saved.samples(Instrument::Snare).normal.is_some());
+}
+
+#[test]
+fn a_copy_and_a_rename_need_a_name() {
+    let dir = TempDir::new();
+    let (mut session, _engine) = session_in(&dir);
+    let s = apply(&mut session, &[Command::CopyKit { name: " ".into() }]);
     assert_eq!(s.kit_error, Some(KitError::NoName));
-    assert!(s.editor.is_some(), "still open");
+    assert_eq!(s.kits, []);
+    let id = copy(&mut session, "A");
     let s = apply(
         &mut session,
-        &[Command::SaveKit {
-            name: " Studio ".into(),
+        &[Command::RenameKit {
+            id,
+            name: "".into(),
         }],
     );
-    assert_eq!(s.editor, None);
-    let id = s.kits[0].id;
-    assert_eq!(s.kits[0].name, "Studio");
-    assert_eq!(s.kit, KitView::Saved(id));
-    assert_eq!(session.kit(), &mine, "saving keeps it playing");
+    assert_eq!(s.kit_error, Some(KitError::NoName));
+    assert_eq!(s.kits[0].name, "A");
+}
+
+#[test]
+fn a_renamed_kit_keeps_its_name_through_later_changes() {
+    let dir = TempDir::new();
+    let (mut session, _engine) = session_in(&dir);
+    let id = copy(&mut session, "A");
+    let s = apply(
+        &mut session,
+        &[Command::RenameKit {
+            id,
+            name: " Room ".into(),
+        }],
+    );
+    assert_eq!(s.kits[0].name, "Room");
+    session.set_sample(
+        Instrument::Kick,
+        Layer::Normal,
+        wav_sample("kick.wav", 60.0),
+    );
+    assert_eq!(KitFolder::new(dir.path()).load(id).unwrap().name, "Room");
+    let s = apply(
+        &mut session,
+        &[Command::RenameKit {
+            id: id + 1,
+            name: "Gone".into(),
+        }],
+    );
+    assert!(matches!(s.kit_error, Some(KitError::Storage { .. })));
+}
+
+#[test]
+fn a_saved_kit_plays_again_after_a_preset_and_at_a_new_rate() {
+    let dir = TempDir::new();
+    let (mut session, _engine) = session_in(&dir);
+    let id = copy(&mut session, "Studio");
+    session.set_sample(
+        Instrument::Snare,
+        Layer::Normal,
+        wav_sample("snare.wav", 200.0),
+    );
+    let mine = session.kit().clone();
     apply(
         &mut session,
         &[
@@ -229,53 +301,21 @@ fn a_saved_kit_is_listed_chosen_and_plays_again_after_a_preset() {
 }
 
 #[test]
-fn editing_a_saved_kit_saves_it_in_place() {
-    let dir = TempDir::new();
-    let (mut session, _engine) = session_in(&dir);
-    apply(&mut session, &[Command::NewKit]);
-    session.set_sample(
-        Instrument::Snare,
-        Layer::Normal,
-        wav_sample("snare.wav", 200.0),
-    );
-    let s = apply(&mut session, &[Command::SaveKit { name: "A".into() }]);
-    let id = s.kits[0].id;
-    let s = apply(&mut session, &[Command::EditKit { id }]);
-    let editor = s.editor.unwrap();
-    assert_eq!((editor.editing, editor.name.as_str()), (Some(id), "A"));
-    assert_eq!(editor.snare.normal.as_deref(), Some("snare.wav"));
-    session.set_sample(
-        Instrument::Snare,
-        Layer::Ghost,
-        wav_sample("ghost.wav", 300.0),
-    );
-    let s = apply(&mut session, &[Command::SaveKit { name: "B".into() }]);
-    assert_eq!(s.kits.len(), 1);
-    assert_eq!((s.kits[0].id, s.kits[0].name.as_str()), (id, "B"));
-    let saved = KitFolder::new(dir.path()).load(id).unwrap();
-    assert!(saved.samples(Instrument::Snare).ghost.is_some());
-}
-
-#[test]
 fn deleting_the_kit_playing_falls_back_to_its_preset() {
     let dir = TempDir::new();
     let (mut session, _engine) = session_in(&dir);
     apply(
         &mut session,
-        &[
-            Command::SoundPreset {
-                preset: PresetName::Electro,
-            },
-            Command::NewKit,
-        ],
+        &[Command::SoundPreset {
+            preset: PresetName::Electro,
+        }],
     );
+    let id = copy(&mut session, "Electro 2");
     session.set_sample(
         Instrument::Kick,
         Layer::Normal,
         wav_sample("kick.wav", 60.0),
     );
-    let s = apply(&mut session, &[Command::SaveKit { name: "A".into() }]);
-    let id = s.kits[0].id;
     let s = apply(&mut session, &[Command::DeleteKit { id }]);
     assert_eq!(s.kits, []);
     assert_eq!(s.kit, KitView::Preset(PresetName::Electro));
@@ -292,10 +332,9 @@ fn deleting_the_kit_playing_falls_back_to_its_preset() {
 }
 
 #[test]
-fn without_a_folder_a_kit_plays_but_isnt_saved() {
+fn without_a_folder_no_kit_is_made() {
     let (mut session, _engine) = session(1);
-    apply(&mut session, &[Command::NewKit]);
-    let s = apply(&mut session, &[Command::SaveKit { name: "A".into() }]);
+    let s = apply(&mut session, &[Command::CopyKit { name: "A".into() }]);
     assert!(matches!(s.kit_error, Some(KitError::Storage { .. })));
-    assert!(s.editor.is_some());
+    assert_eq!(s.kit, KitView::Preset(PresetName::Rock));
 }

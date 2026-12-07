@@ -42,8 +42,8 @@ export const en: Labels = {
   presets: { rock: "Rock", hipHop: "Hip-hop", electro: "Electro", jazz: "Jazz", metal: "Metal" },
   kits: "Kit",
   myKits: "My kits",
-  newKit: "New kit",
-  edit: "Edit",
+  copy: "Copy",
+  rename: "Rename",
   delete: "Delete",
   deleteSure: "Delete?",
   name: "Name",
@@ -53,7 +53,6 @@ export const en: Labels = {
   removeFile: "Remove the file",
   fill: "Where there's no file",
   save: "Save",
-  cancel: "Cancel",
   kitErrors: {
     load: (instrument, detail) => `${instrument}: the file didn't load - ${detail}`,
     needsNormal: "Pick a normal sample first",

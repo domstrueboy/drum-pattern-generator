@@ -1,5 +1,6 @@
-//! The Sound menu's side of the session: the kit chosen, the kit editor,
-//! the user's saved kits, and making the kit the engine plays.
+//! The Sound menu's side of the session: the kit chosen, the user's saved
+//! kits - a change to one kept as it's made - and making the kit the
+//! engine plays.
 
 use std::io;
 
@@ -26,12 +27,6 @@ pub(crate) enum Choice {
     },
 }
 
-/// The kit editor: the kit being made, and the saved kit it changes.
-pub(crate) struct Editor {
-    pub(crate) editing: Option<u32>,
-    pub(crate) kit: UserKit,
-}
-
 /// The whole kit in one style, made at `rate` off the audio thread and
 /// handed over whole.
 pub(crate) fn preset_kit(preset: Preset, rate: u32) -> Kit {
@@ -43,16 +38,15 @@ pub(crate) fn preset_kit(preset: Preset, rate: u32) -> Kit {
 }
 
 impl Session {
-    /// Keeps the user's kits in `folder`; without one they can be made
-    /// and played but not saved.
+    /// Keeps the user's kits in `folder`; without one, none can be made.
     pub fn set_kit_folder(&mut self, folder: KitFolder) {
         self.kits = folder.list();
         self.kit_folder = Some(folder);
     }
 
-    /// Gives the editor's kit a picked file, which plays at once. Without
-    /// the editor open it does nothing. Decoded here, off the audio
-    /// thread; a file that won't load leaves the kit as it was.
+    /// Gives the saved kit playing a picked file, which plays and is kept
+    /// at once; with a preset playing it does nothing. Decoded here, off
+    /// the audio thread; a file that won't load leaves the kit as it was.
     pub fn set_sample(&mut self, instrument: Instrument, layer: Layer, sample: Sample) {
         self.kit_error = None;
         self.change_sample(instrument, layer, Some(sample));
@@ -73,38 +67,63 @@ impl Session {
         layer: Layer,
         sample: Option<Sample>,
     ) {
-        let Some(editor) = &mut self.editor else {
+        let Choice::Saved { kit, .. } = &self.choice else {
             return;
         };
-        let mut kit = editor.kit.clone();
+        let mut kit = kit.as_ref().clone();
         if kit.set(instrument, layer, sample).is_err() {
             self.kit_error = Some(KitError::NeedsNormal);
             return;
         }
-        // Made whole: a louder file changes every file's level.
-        match kit.build(self.kit.rate()) {
-            Ok(built) => {
-                editor.kit = kit;
-                self.kit = built;
-                send_kit(&mut self.remote, &self.kit);
+        self.keep(kit);
+    }
+
+    pub(crate) fn set_fill(&mut self, preset: Preset) {
+        let Choice::Saved { kit, .. } = &self.choice else {
+            return;
+        };
+        let mut kit = kit.as_ref().clone();
+        kit.fill = preset;
+        self.keep(kit);
+    }
+
+    /// Makes the saved kit playing `kit`: built whole - a louder file
+    /// changes every file's level - then saved, then played. If either
+    /// fails, the kit stays as it was and the error says why.
+    fn keep(&mut self, kit: UserKit) {
+        let Choice::Saved { id, .. } = self.choice else {
+            return;
+        };
+        let built = match kit.build(self.kit.rate()) {
+            Ok(built) => built,
+            Err((instrument, e)) => {
+                self.kit_error = Some(load_error(instrument, &e));
+                return;
             }
-            Err((instrument, e)) => self.kit_error = Some(load_error(instrument, &e)),
+        };
+        if let Err(e) = self.save(Some(id), &kit) {
+            self.kit_error = Some(storage_error(&e));
+            return;
         }
+        self.choice = Choice::Saved {
+            id,
+            kit: Box::new(kit),
+        };
+        self.kit = built;
+        send_kit(&mut self.remote, &self.kit);
     }
 
     /// Plays the whole kit in `preset`'s style, also while playing.
     pub(crate) fn choose_preset(&mut self, preset: Preset) {
-        if self.editor.is_none() && self.choice == Choice::Preset(preset) {
+        if self.choice == Choice::Preset(preset) {
             return;
         }
-        self.editor = None;
         self.choice = Choice::Preset(preset);
         self.play_kit();
     }
 
     pub(crate) fn choose_saved(&mut self, id: u32) {
         let Some(kit) = self.load(id) else { return };
-        self.editor = None;
         self.choice = Choice::Saved {
             id,
             kit: Box::new(kit),
@@ -112,56 +131,21 @@ impl Session {
         self.play_kit();
     }
 
-    /// Opens the editor on the saved kit `editing`, or on a new kit filled
-    /// with the preset playing now.
-    pub(crate) fn open_editor(&mut self, editing: Option<u32>) {
-        let kit = match editing {
-            Some(id) => match self.load(id) {
-                Some(kit) => kit,
-                None => return,
-            },
-            None => UserKit::new(match &self.choice {
-                Choice::Preset(preset) => *preset,
-                Choice::Saved { kit, .. } => kit.fill,
-            }),
-        };
-        self.editor = Some(Editor { editing, kit });
-        self.play_kit();
-    }
-
-    pub(crate) fn set_fill(&mut self, preset: Preset) {
-        let Some(editor) = &mut self.editor else {
-            return;
-        };
-        editor.kit.fill = preset;
-        for instrument in Instrument::ALL {
-            if editor.kit.samples(instrument).normal.is_none() {
-                let rate = self.kit.rate();
-                self.kit
-                    .set(instrument, preset_sound(preset, instrument, rate));
-            }
-        }
-        send_kit(&mut self.remote, &self.kit);
-    }
-
-    /// Saves the editor's kit, closes the editor and keeps the kit
-    /// playing, now as the choice.
-    pub(crate) fn save_kit(&mut self, name: &str) {
-        let Some(editor) = &self.editor else { return };
-        let name = name.trim();
-        if name.is_empty() {
+    /// Saves a copy of the kit playing - a preset's as a kit with no
+    /// files - named `name`, and makes the copy the choice. It sounds the
+    /// same, so nothing is sent.
+    pub(crate) fn copy_kit(&mut self, name: &str) {
+        let Some(name) = given(name) else {
             self.kit_error = Some(KitError::NoName);
             return;
-        }
-        let mut kit = editor.kit.clone();
-        kit.name = name.to_string();
-        let saved = self
-            .kit_folder
-            .as_ref()
-            .map_or_else(|| Err(no_folder("kits")), |l| l.save(editor.editing, &kit));
-        match saved {
+        };
+        let mut kit = match &self.choice {
+            Choice::Preset(preset) => UserKit::new(*preset),
+            Choice::Saved { kit, .. } => kit.as_ref().clone(),
+        };
+        kit.name = name;
+        match self.save(None, &kit) {
             Ok(id) => {
-                self.editor = None;
                 self.choice = Choice::Saved {
                     id,
                     kit: Box::new(kit),
@@ -172,30 +156,52 @@ impl Session {
         }
     }
 
+    pub(crate) fn rename_kit(&mut self, id: u32, name: &str) {
+        let Some(name) = given(name) else {
+            self.kit_error = Some(KitError::NoName);
+            return;
+        };
+        let renamed = self
+            .kit_folder
+            .as_ref()
+            .map_or_else(|| Err(no_folder("kits")), |f| f.rename(id, &name));
+        if let Err(e) = renamed {
+            self.kit_error = Some(storage_error(&e));
+            return;
+        }
+        if let Choice::Saved { id: chosen, kit } = &mut self.choice
+            && *chosen == id
+        {
+            kit.name = name;
+        }
+        self.read_kits();
+    }
+
     /// Deletes a saved kit. Playing it, the preset it was filled from
-    /// takes over; editing it, the editor's kit becomes a new one.
+    /// takes over.
     pub(crate) fn delete_kit(&mut self, id: u32) {
         let deleted = self
             .kit_folder
             .as_ref()
-            .map_or_else(|| Err(no_folder("kits")), |l| l.delete(id));
+            .map_or_else(|| Err(no_folder("kits")), |f| f.delete(id));
         if let Err(e) = deleted {
             self.kit_error = Some(storage_error(&e));
             return;
         }
         self.read_kits();
-        if let Some(editor) = &mut self.editor
-            && editor.editing == Some(id)
-        {
-            editor.editing = None;
-        }
         if let Choice::Saved { id: chosen, kit } = &self.choice
             && *chosen == id
         {
             self.choice = Choice::Preset(kit.fill);
-            if self.editor.is_none() {
-                self.play_kit();
-            }
+            self.play_kit();
+        }
+    }
+
+    /// The saved kit playing, if one is.
+    pub(crate) fn saved_kit(&self) -> Option<&UserKit> {
+        match &self.choice {
+            Choice::Saved { kit, .. } => Some(kit),
+            Choice::Preset(_) => None,
         }
     }
 
@@ -206,11 +212,17 @@ impl Session {
         }
     }
 
+    fn save(&self, id: Option<u32>, kit: &UserKit) -> io::Result<u32> {
+        self.kit_folder
+            .as_ref()
+            .map_or_else(|| Err(no_folder("kits")), |f| f.save(id, kit))
+    }
+
     fn load(&mut self, id: u32) -> Option<UserKit> {
         let loaded = self
             .kit_folder
             .as_ref()
-            .map_or_else(|| Err(no_folder("kits")), |l| l.load(id));
+            .map_or_else(|| Err(no_folder("kits")), |f| f.load(id));
         loaded
             .map_err(|e| self.kit_error = Some(storage_error(&e)))
             .ok()
@@ -230,20 +242,24 @@ impl Session {
         send_kit(&mut self.remote, &self.kit);
     }
 
-    /// The editor's kit if it's open, else the choice, at `rate`. A file
-    /// that won't load - it loaded before, so rarely - leaves the whole
-    /// kit to its preset.
+    /// The choice's kit at `rate`. A file that won't load - it loaded
+    /// before, so rarely - leaves the whole kit to its preset.
     pub(crate) fn make_kit(&mut self, rate: u32) -> Kit {
-        let user = match (&self.editor, &self.choice) {
-            (Some(editor), _) => &editor.kit,
-            (None, Choice::Saved { kit, .. }) => kit.as_ref(),
-            (None, Choice::Preset(preset)) => return preset_kit(*preset, rate),
+        let user = match &self.choice {
+            Choice::Saved { kit, .. } => kit.as_ref(),
+            Choice::Preset(preset) => return preset_kit(*preset, rate),
         };
         user.build(rate).unwrap_or_else(|(instrument, e)| {
             self.kit_error = Some(load_error(instrument, &e));
             preset_kit(user.fill, rate)
         })
     }
+}
+
+/// A name as typed, trimmed; `None` if nothing's left.
+fn given(name: &str) -> Option<String> {
+    let name = name.trim();
+    (!name.is_empty()).then(|| name.to_string())
 }
 
 fn load_error(instrument: Instrument, error: &dpg_samples::LoadError) -> KitError {

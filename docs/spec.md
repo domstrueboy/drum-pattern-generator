@@ -277,29 +277,32 @@ kick and crash together - also while the pattern plays:
 | Jazz | soft hits, little attack - brushes or rods |
 | Metal | aggressive triggered drums, hard attack |
 
-Users can also make their own kits from their own samples and save them;
-a saved kit is listed with the presets and chosen the same way.
-Recording happens outside the app for now.
+Kits are added, deleted and edited on purpose - the author's rule, by
+2026-12-07, after his Nux DP-2000. Recording happens outside the app
+for now.
 
-Planned (step 9.8), the author's rule, by 2026-12-07, after his Nux
-DP-2000: kits are added, deleted and edited on purpose.
-
-- **A sound per drum:** each drum's row has a load button; the new
-  sound goes into the kit playing, which is edited by it.
-- **Kept at once:** every change to a kit is kept as it's made, as on
-  the DP-2000 - no Save or Cancel (the user, 2026-12-07).
-- **Presets are editable and restorable:** a preset changed this way
-  can be reset to its factory sounds - all presets together, by one
-  **Restore factory presets** under the presets in the Sound menu,
-  shown while any is edited, two presses to be sure (the user,
-  2026-12-07). An edited preset is marked: `Rock *`.
 - **Copy:** the kit playing - a preset too - is copied, files and all,
   and the copy plays, to be edited. It's named at once - `Rock 2`, the
   next number free - and **Rename** changes it any time. A new kit is
-  always a copy: there's no empty one (the user, 2026-12-07).
-- **Where each file is:** a drum's load button picks its normal file;
-  the Sound menu lists the playing kit's files - the snare's ghost too -
-  each with a button to remove it (the user, 2026-12-07).
+  always a copy: there's no empty one (the user, 2026-12-07). Saved
+  kits are listed under the presets, as **My kits**, and chosen the
+  same way.
+- **Kept at once:** every change to a kit is kept as it's made, as on
+  the DP-2000 - no Save or Cancel (the user, 2026-12-07).
+- **The kit playing's files:** with a saved kit playing, the Sound menu
+  lists its files - the snare's ghost too - each with a button to pick
+  it and one to remove it; the preset playing where there's no file;
+  Rename; and Delete, two presses to be sure.
+
+Planned (steps 9.8b and 9.8c):
+
+- **Presets are editable and restorable:** a file picked while a preset
+  plays edits the preset. It can be reset to its factory sounds - all
+  presets together, by one **Restore factory presets** under the
+  presets in the Sound menu, shown while any is edited, two presses to
+  be sure (the user, 2026-12-07). An edited preset is marked: `Rock *`.
+- **A sound per drum:** each drum's row has a load button; it picks the
+  drum's normal file into the kit playing (the user, 2026-12-07).
 
 The app ships only its own synthesized sounds; any other sound is the
 user's, added by them (the author, by 2026-12-07).

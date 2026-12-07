@@ -55,8 +55,9 @@ export interface Labels {
   presets: Record<Preset, string>;
   kits: string;
   myKits: string;
-  newKit: string;
-  edit: string;
+  /** Saves the kit playing as a new kit of the user's own. */
+  copy: string;
+  rename: string;
   delete: string;
   /** Delete's second press, to be sure. */
   deleteSure: string;
@@ -68,7 +69,6 @@ export interface Labels {
   /** The preset playing where the kit has no file. */
   fill: string;
   save: string;
-  cancel: string;
   kitErrors: {
     load: (instrument: string, detail: string) => string;
     needsNormal: string;

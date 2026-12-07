@@ -63,45 +63,43 @@ pub enum Command {
     /// The metronome's next sound; after the last, the first.
     MetronomeSound,
     /// The kit's style, from the Sound menu: every instrument at once.
-    /// Closes the kit editor without saving.
     SoundPreset {
         /// The style.
         preset: PresetName,
     },
-    /// Plays a saved kit of the user's own. Closes the kit editor without
-    /// saving.
+    /// Plays a saved kit of the user's own.
     SoundKit {
         /// The kit.
         id: u32,
     },
-    /// Opens the kit editor on a new kit: no files, the preset playing now
-    /// throughout.
-    NewKit,
-    /// Opens the kit editor on a saved kit.
-    EditKit {
-        /// The kit.
-        id: u32,
-    },
-    /// In the kit editor: the preset playing where there's no file.
+    /// The saved kit playing: the preset where it has no file. Kept at
+    /// once.
     KitFill {
         /// The preset.
         preset: PresetName,
     },
-    /// In the kit editor: takes a file away; the preset plays instead of a
-    /// normal sample, the normal sample instead of a ghost.
+    /// The saved kit playing: takes a file away, kept at once; the preset
+    /// plays instead of a normal sample, the normal sample instead of a
+    /// ghost.
     ClearSample {
         /// Whose file.
         instrument: InstrumentName,
         /// Which of its two.
         layer: Layer,
     },
-    /// Saves the kit in the editor under `name`, and keeps playing it.
-    SaveKit {
+    /// Copies the kit playing - a preset too - files and all, as a new
+    /// saved kit, which then plays.
+    CopyKit {
         /// What the Sound menu will list it as.
         name: String,
     },
-    /// Closes the kit editor without saving; the kit from before plays.
-    CancelKit,
+    /// Gives a saved kit a new name.
+    RenameKit {
+        /// The kit.
+        id: u32,
+        /// What the Sound menu will list it as.
+        name: String,
+    },
     /// Deletes a saved kit.
     DeleteKit {
         /// The kit.

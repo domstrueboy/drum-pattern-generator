@@ -42,8 +42,8 @@ export const ru: Labels = {
   presets: { rock: "Рок", hipHop: "Хип-хоп", electro: "Электро", jazz: "Джаз", metal: "Метал" },
   kits: "Установка",
   myKits: "Мои установки",
-  newKit: "Новая установка",
-  edit: "Изменить",
+  copy: "Копировать",
+  rename: "Переименовать",
   delete: "Удалить",
   deleteSure: "Удалить?",
   name: "Название",
@@ -53,7 +53,6 @@ export const ru: Labels = {
   removeFile: "Убрать файл",
   fill: "Где нет файла",
   save: "Сохранить",
-  cancel: "Отмена",
   kitErrors: {
     load: (instrument, detail) => `${instrument}: файл не загрузился - ${detail}`,
     needsNormal: "Сначала выберите обычный сэмпл",

@@ -78,7 +78,10 @@ fn a_feel_moves_the_snare_and_drops_only_the_kicks_under_it() {
     parts.set_feel(Feel::HalfTime);
     let half = parts.build();
     let threes: Vec<u32> = (0..4).map(|bar| bar * 48 + 24).collect();
-    assert_eq!(ticks(&half, Instrument::Snare, Some(HitKind::Normal)), threes);
+    assert_eq!(
+        ticks(&half, Instrument::Snare, Some(HitKind::Normal)),
+        threes
+    );
     let kept: Vec<u32> = ticks(&basic, Instrument::Kick, None)
         .into_iter()
         .filter(|t| !threes.contains(t))

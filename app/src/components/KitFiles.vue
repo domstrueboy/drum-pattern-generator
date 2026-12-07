@@ -1,31 +1,40 @@
 <script setup lang="ts">
-// The kit editor: a file for any instrument, a preset for the rest, a
-// name. Only the snare has ghost notes, so only it offers a ghost file. A
-// picked file plays at once; Cancel goes back to the kit from before.
+// The saved kit playing: its name, a file for any drum, the preset for
+// the rest. Only the snare has ghost notes, so only it offers a ghost
+// file. Every change plays and is kept at once.
 import { ref, watch } from "vue";
 import { INSTRUMENTS, PRESETS, color, label } from "../instruments";
 import { useLabels } from "../labels";
-import type { EditorState, Instrument, KitError, Layer } from "../session";
+import type { FilesView, Instrument, Layer } from "../session";
+import { useConfirm } from "../useConfirm";
 import { useSession } from "../useSession";
-import KitErrorLine from "./KitErrorLine.vue";
 import NameField from "./NameField.vue";
 
-const props = defineProps<{ editor: EditorState; error: KitError | null }>();
+const props = defineProps<{ id: number; name: string; files: FilesView }>();
 const { send, pickSample } = useSession();
 const t = useLabels();
 /** The files an instrument takes: a ghost only where the groove plays ghost notes. */
 const layers = (i: Instrument): Layer[] => (i === "snare" ? ["normal", "ghost"] : ["normal"]);
 
-// The name is typed here and sent with Save; a kit opened afresh brings its own.
-const name = ref(props.editor.name);
+// The name is typed here and sent with Rename; another kit brings its own.
+const typed = ref(props.name);
 watch(
-  () => props.editor.editing,
-  () => (name.value = props.editor.name),
+  () => [props.id, props.name],
+  () => (typed.value = props.name),
 );
+const renamable = () => typed.value.trim() !== "" && typed.value.trim() !== props.name;
+function rename() {
+  if (renamable()) send({ type: "renameKit", id: props.id, name: typed.value });
+}
+
+// Delete takes two presses: the copied files go with the kit.
+const { armed, press } = useConfirm((id) => send({ type: "deleteKit", id }));
 </script>
 
 <template>
-  <NameField id="kit-name" v-model="name" />
+  <NameField id="kit-name" v-model="typed" @submit="rename">
+    <button :disabled="!renamable()" @click="rename">{{ t.rename }}</button>
+  </NameField>
 
   <div v-for="i in INSTRUMENTS" :key="i" class="instrument">
     <span class="name" :style="{ color: color(i) }">{{ label(t, i) }}</span>
@@ -33,13 +42,13 @@ watch(
       <span class="layer">{{ layer === "normal" ? t.normalSample : t.ghostSample }}</span>
       <button
         class="pick"
-        :disabled="layer === 'ghost' && !editor[i].normal"
+        :disabled="layer === 'ghost' && !files[i].normal"
         @click="pickSample(i, layer)"
       >
-        {{ editor[i][layer] ?? t.pickFile }}
+        {{ files[i][layer] ?? t.pickFile }}
       </button>
       <button
-        v-if="editor[i][layer]"
+        v-if="files[i][layer]"
         :aria-label="t.removeFile"
         :title="t.removeFile"
         @click="send({ type: 'clearSample', instrument: i, layer })"
@@ -55,7 +64,7 @@ watch(
       <button
         v-for="p in PRESETS"
         :key="p"
-        :class="{ selected: editor.fill === p }"
+        :class="{ selected: files.fill === p }"
         @click="send({ type: 'kitFill', preset: p })"
       >
         {{ t.presets[p] }}
@@ -63,13 +72,10 @@ watch(
     </div>
   </div>
 
-  <KitErrorLine :error="error" />
-
   <div class="options">
-    <button class="on" :disabled="!name.trim()" @click="send({ type: 'saveKit', name })">
-      {{ t.save }}
+    <button :class="{ on: armed === id }" @click="press(id)">
+      {{ armed === id ? t.deleteSure : t.delete }}
     </button>
-    <button @click="send({ type: 'cancelKit' })">{{ t.cancel }}</button>
   </div>
 </template>
 

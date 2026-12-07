@@ -85,8 +85,9 @@ fn an_unknown_command_is_an_error() {
 #[test]
 fn kit_commands_read_from_the_ui_json() {
     assert_eq!(
-        parse(r#"{"type":"saveKit","name":"Studio"}"#),
-        Command::SaveKit {
+        parse(r#"{"type":"renameKit","id":3,"name":"Studio"}"#),
+        Command::RenameKit {
+            id: 3,
             name: "Studio".into()
         }
     );

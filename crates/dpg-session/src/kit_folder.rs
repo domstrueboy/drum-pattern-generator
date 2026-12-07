@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use crate::id_folder::{ids, invalid, next_id};
 use crate::names::{InstrumentName, PresetName};
 use crate::user_kit::{Layer, NeedsNormal, Sample, UserKit};
+use crate::whole_file::write_whole;
 
 #[cfg(test)]
 #[path = "kit_folder_tests.rs"]
@@ -138,6 +139,14 @@ impl KitFolder {
         }
         fs::rename(&new, &folder)?;
         Ok(id)
+    }
+
+    /// Names the kit saved as `id` anew; its files stay as they are.
+    pub fn rename(&self, id: u32, name: &str) -> io::Result<()> {
+        let mut manifest = self.manifest(id)?;
+        manifest.name = name.to_string();
+        let json = serde_json::to_vec_pretty(&manifest).map_err(io::Error::other)?;
+        write_whole(&self.folder(id).join(MANIFEST), json)
     }
 
     /// Removes the kit saved as `id`.

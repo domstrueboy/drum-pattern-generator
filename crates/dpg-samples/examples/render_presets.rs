@@ -38,10 +38,7 @@ fn groove(preset: Preset) -> Vec<f32> {
     let eighth = RATE as usize * 60 / 100 / 2;
     let mut out = vec![0f32; 16 * eighth + RATE as usize * 2];
     let mut add = |instrument, at: usize, gain: f32| {
-        for (o, x) in out[at * eighth..]
-            .iter_mut()
-            .zip(sound(preset, instrument))
-        {
+        for (o, x) in out[at * eighth..].iter_mut().zip(sound(preset, instrument)) {
             *o += x * gain;
         }
     };
@@ -71,7 +68,9 @@ fn write_wav(path: &Path, samples: &[f32]) {
     let mut writer = hound::WavWriter::create(path, spec).expect("the file can be written");
     for x in samples {
         let sample = (x.clamp(-1.0, 1.0) * 32_767.0) as i16;
-        writer.write_sample(sample).expect("the file can be written");
+        writer
+            .write_sample(sample)
+            .expect("the file can be written");
     }
     writer.finalize().expect("the file can be written");
 }
