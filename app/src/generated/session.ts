@@ -121,7 +121,7 @@ name: string, } | { "type": "deleteKit",
 /**
  * The kit.
  */
-id: number, } | { "type": "bars", 
+id: number, } | { "type": "restorePresets" } | { "type": "bars", 
 /**
  * 1 to 4.
  */
@@ -309,7 +309,7 @@ export type Fader = "drums" | "metronome" | InstrumentName;
 export type FeelName = "basic" | "half" | "double";
 
 /**
- * A saved kit's files, as the Sound menu lists them.
+ * The kit playing's files, as the Sound menu lists them.
  */
 export type FilesView = { 
 /**
@@ -685,9 +685,13 @@ kit: KitView,
  */
 kits: Array<KitEntry>, 
 /**
- * The saved kit playing's files; `None` while a preset plays.
+ * The kit playing's files - a preset's edits, or a saved kit's.
  */
-files: FilesView | null, 
+files: FilesView, 
+/**
+ * The presets with edits, marked in the Sound menu.
+ */
+editedPresets: Array<PresetName>, 
 /**
  * Why the last kit command failed, until the next command.
  */

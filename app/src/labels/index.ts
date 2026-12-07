@@ -58,6 +58,10 @@ export interface Labels {
   /** Saves the kit playing as a new kit of the user's own. */
   copy: string;
   rename: string;
+  /** Takes every edited preset back to its factory sounds. */
+  restorePresets: string;
+  /** Restore's second press, to be sure. */
+  restoreSure: string;
   delete: string;
   /** Delete's second press, to be sure. */
   deleteSure: string;

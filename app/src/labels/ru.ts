@@ -44,6 +44,8 @@ export const ru: Labels = {
   myKits: "Мои установки",
   copy: "Копировать",
   rename: "Переименовать",
+  restorePresets: "Восстановить заводские пресеты",
+  restoreSure: "Восстановить все пресеты?",
   delete: "Удалить",
   deleteSure: "Удалить?",
   name: "Название",

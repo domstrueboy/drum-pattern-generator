@@ -78,17 +78,17 @@ pub enum Command {
         /// The preset.
         preset: PresetName,
     },
-    /// The saved kit playing: takes a file away, kept at once; the preset
-    /// plays instead of a normal sample, the normal sample instead of a
-    /// ghost.
+    /// The kit playing - a preset too: takes a file away, kept at once;
+    /// the preset plays instead of a normal sample, the normal sample
+    /// instead of a ghost.
     ClearSample {
         /// Whose file.
         instrument: InstrumentName,
         /// Which of its two.
         layer: Layer,
     },
-    /// Copies the kit playing - a preset too - files and all, as a new
-    /// saved kit, which then plays.
+    /// Copies the kit playing - a preset with its edits - files and all,
+    /// as a new saved kit, which then plays.
     CopyKit {
         /// What the Sound menu will list it as.
         name: String,
@@ -105,6 +105,8 @@ pub enum Command {
         /// The kit.
         id: u32,
     },
+    /// Deletes every preset's edits: each plays its factory sounds again.
+    RestorePresets,
     /// The pattern's length.
     Bars {
         /// 1 to 4.

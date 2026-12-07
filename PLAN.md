@@ -100,9 +100,9 @@ Ordered. One step at a time, each a commit.
 ### Next session - start here
 
 1. **Step 9.8, the kit model** - planned (2026-12-07), in three:
-   9.8a done (no editor: changes kept at once, Copy, Rename). Next:
-   9.8b (presets edited and restored), then 9.8c (a load button on each
-   drum's row, 9e). Each sub-step a commit; the phone after 9.8c.
+   9.8a and 9.8b done (changes kept at once, Copy, Rename; presets
+   edited and restored). Next: 9.8c (a load button on each drum's row,
+   9e). The phone after 9.8c.
 2. **Step 9.9, the triplet grid** - waits on spec question 2 (the
    author). It takes the review's #1 and #14 along; #19 goes with
    whichever step opens those files.
@@ -610,7 +610,13 @@ saved kit playing - built, saved, then played, or left as it was with
 the error. `copyKit` saves the kit playing as a new kit, a preset's as
 one with no files; `renameKit` rewrites only `kit.json`. The snapshot's
 `files` replaces `editor`; `KitFiles.vue` replaces `KitEditor.vue`.
-Without a kit folder no kit is made).
+Without a kit folder no kit is made), 9.8b (a preset takes files as
+its edits, in `presets/{name}/` beside `kits/` - `PresetEdits`, sharing
+`kit.json` and its writing with saved kits; a preset with no file left
+is the factory one again, its folder gone. The session holds every
+choice as a kit and where it's kept; `files` is always there, and
+`editedPresets` marks `Rock *`. `restorePresets` deletes the folder;
+the preset playing goes back with it. `state.json` unchanged).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of

@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use dpg_session::{GrooveFolder, KitFolder, Session, StateFile, write_whole};
+use dpg_session::{GrooveFolder, KitFolder, PresetEdits, Session, StateFile, write_whole};
 use tauri::{AppHandle, Manager};
 
 use crate::App;
@@ -14,6 +14,7 @@ use crate::App;
 /// the session starts fresh.
 pub(crate) fn attach(session: &mut Session, data: &Path) {
     session.set_kit_folder(KitFolder::new(data.join("kits")));
+    session.set_preset_edits(PresetEdits::new(data.join("presets")));
     session.set_groove_folder(GrooveFolder::new(data.join("grooves")));
     let state = std::fs::read_to_string(state_file(data))
         .ok()

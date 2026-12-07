@@ -102,6 +102,10 @@ fn kit_commands_read_from_the_ui_json() {
         parse(r#"{"type":"soundKit","id":3}"#),
         Command::SoundKit { id: 3 }
     );
+    assert_eq!(
+        parse(r#"{"type":"restorePresets"}"#),
+        Command::RestorePresets
+    );
 }
 
 #[test]

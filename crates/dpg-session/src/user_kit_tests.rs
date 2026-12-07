@@ -68,3 +68,16 @@ fn a_file_that_isnt_audio_names_its_instrument() {
     let (instrument, _) = kit.build(48_000).unwrap_err();
     assert_eq!(instrument, Instrument::Crash);
 }
+
+#[test]
+fn a_kit_without_files_is_its_fill() {
+    let mut kit = UserKit::new(Preset::Metal);
+    assert!(!kit.has_files());
+    assert_eq!(
+        kit.build(48_000).unwrap(),
+        crate::session_kit::preset_kit(Preset::Metal, 48_000)
+    );
+    kit.set(Instrument::Kick, Layer::Normal, sample("kick", 60.0))
+        .unwrap();
+    assert!(kit.has_files());
+}

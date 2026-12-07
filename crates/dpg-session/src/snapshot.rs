@@ -63,8 +63,10 @@ pub struct Snapshot {
     pub kit: KitView,
     /// The user's saved kits, listed after the presets.
     pub kits: Vec<KitEntry>,
-    /// The saved kit playing's files; `None` while a preset plays.
-    pub files: Option<FilesView>,
+    /// The kit playing's files - a preset's edits, or a saved kit's.
+    pub files: FilesView,
+    /// The presets with edits, marked in the Sound menu.
+    pub edited_presets: Vec<PresetName>,
     /// Why the last kit command failed, until the next command.
     pub kit_error: Option<KitError>,
     /// The user's saved grooves, oldest first.
@@ -254,7 +256,7 @@ pub enum KitView {
     Saved(u32),
 }
 
-/// A saved kit's files, as the Sound menu lists them.
+/// The kit playing's files, as the Sound menu lists them.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
@@ -356,7 +358,8 @@ impl Session {
             metronome_sound: remote.click_sound().into(),
             kit: self.snapshot_kit(),
             kits: self.kits.clone(),
-            files: self.saved_kit().map(|kit| {
+            files: {
+                let kit = &self.choice.kit;
                 let samples = |i: Instrument| kit.samples(i).into();
                 FilesView {
                     fill: kit.fill.into(),
@@ -365,7 +368,8 @@ impl Session {
                     kick: samples(Instrument::Kick),
                     crash: samples(Instrument::Crash),
                 }
-            }),
+            },
+            edited_presets: self.edited.iter().map(|&p| p.into()).collect(),
             kit_error: self.kit_error.clone(),
             grooves: self.groove_list.clone(),
             grooves_error: self.grooves_error.clone(),

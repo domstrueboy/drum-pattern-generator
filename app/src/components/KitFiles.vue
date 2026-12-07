@@ -1,30 +1,33 @@
 <script setup lang="ts">
-// The saved kit playing: its name, a file for any drum, the preset for
-// the rest. Only the snare has ghost notes, so only it offers a ghost
-// file. Every change plays and is kept at once.
+// The kit playing: a file for any drum, the preset for the rest; a saved
+// kit also has its name, its fill and Delete. Only the snare has ghost
+// notes, so only it offers a ghost file. Every change plays and is kept
+// at once - into a preset too, as its edits.
 import { ref, watch } from "vue";
 import { INSTRUMENTS, PRESETS, color, label } from "../instruments";
 import { useLabels } from "../labels";
-import type { FilesView, Instrument, Layer } from "../session";
+import type { FilesView, Instrument, KitEntry, Layer } from "../session";
 import { useConfirm } from "../useConfirm";
 import { useSession } from "../useSession";
 import NameField from "./NameField.vue";
 
-const props = defineProps<{ id: number; name: string; files: FilesView }>();
+/** `kit` is the saved kit playing; none while a preset plays. */
+const props = defineProps<{ kit?: KitEntry; files: FilesView }>();
 const { send, pickSample } = useSession();
 const t = useLabels();
 /** The files an instrument takes: a ghost only where the groove plays ghost notes. */
 const layers = (i: Instrument): Layer[] => (i === "snare" ? ["normal", "ghost"] : ["normal"]);
 
 // The name is typed here and sent with Rename; another kit brings its own.
-const typed = ref(props.name);
+const typed = ref(props.kit?.name ?? "");
 watch(
-  () => [props.id, props.name],
-  () => (typed.value = props.name),
+  () => [props.kit?.id, props.kit?.name],
+  () => (typed.value = props.kit?.name ?? ""),
 );
-const renamable = () => typed.value.trim() !== "" && typed.value.trim() !== props.name;
+const renamable = () =>
+  !!props.kit && typed.value.trim() !== "" && typed.value.trim() !== props.kit.name;
 function rename() {
-  if (renamable()) send({ type: "renameKit", id: props.id, name: typed.value });
+  if (props.kit && renamable()) send({ type: "renameKit", id: props.kit.id, name: typed.value });
 }
 
 // Delete takes two presses: the copied files go with the kit.
@@ -32,7 +35,7 @@ const { armed, press } = useConfirm((id) => send({ type: "deleteKit", id }));
 </script>
 
 <template>
-  <NameField id="kit-name" v-model="typed" @submit="rename">
+  <NameField v-if="kit" id="kit-name" v-model="typed" @submit="rename">
     <button :disabled="!renamable()" @click="rename">{{ t.rename }}</button>
   </NameField>
 
@@ -58,7 +61,7 @@ const { armed, press } = useConfirm((id) => send({ type: "deleteKit", id }));
     </div>
   </div>
 
-  <div class="field">
+  <div v-if="kit" class="field">
     <span class="caption">{{ t.fill }}</span>
     <div class="options">
       <button
@@ -72,9 +75,9 @@ const { armed, press } = useConfirm((id) => send({ type: "deleteKit", id }));
     </div>
   </div>
 
-  <div class="options">
-    <button :class="{ on: armed === id }" @click="press(id)">
-      {{ armed === id ? t.deleteSure : t.delete }}
+  <div v-if="kit" class="options">
+    <button :class="{ on: armed === kit.id }" @click="press(kit.id)">
+      {{ armed === kit.id ? t.deleteSure : t.delete }}
     </button>
   </div>
 </template>

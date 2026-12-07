@@ -16,6 +16,7 @@ use crate::groove_folder::{GrooveEntry, GrooveFolder};
 use crate::kit_folder::{KitEntry, KitFolder};
 use crate::parts::Parts;
 use crate::playhead::Glide;
+use crate::preset_edits::PresetEdits;
 use crate::session_kit::{Choice, preset_kit};
 use crate::settings::{Language, Rotation, Theme, View};
 use crate::snapshot::{GroovesError, KitError};
@@ -37,6 +38,9 @@ pub struct Session {
     pub(crate) kit_folder: Option<KitFolder>,
     /// The saved kits, read again after each change to them.
     pub(crate) kits: Vec<KitEntry>,
+    pub(crate) preset_edits: Option<PresetEdits>,
+    /// The presets with edits, read again after each change to them.
+    pub(crate) edited: Vec<Preset>,
     pub(crate) kit_error: Option<KitError>,
     /// The kit the engine plays.
     pub(crate) kit: Kit,
@@ -70,9 +74,11 @@ impl Session {
             theme: Theme::default(),
             rng,
             glide: Glide::default(),
-            choice: Choice::Preset(Preset::default()),
+            choice: Choice::factory(Preset::default()),
             kit_folder: None,
             kits: Vec::new(),
+            preset_edits: None,
+            edited: Vec::new(),
             kit_error: None,
             kit,
             groove_folder: None,
@@ -155,6 +161,7 @@ impl Session {
             Command::CopyKit { name } => self.copy_kit(&name),
             Command::RenameKit { id, name } => self.rename_kit(id, &name),
             Command::DeleteKit { id } => self.delete_kit(id),
+            Command::RestorePresets => self.restore_presets(),
             Command::Subdivision { value } => remote.set_subdivision(value.into()),
             Command::View { view } => self.view = view,
             Command::Theme { theme } => self.theme = theme,

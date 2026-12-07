@@ -15,9 +15,9 @@ mod tests;
 /// The audio files the picker offers.
 const AUDIO: [&str; 5] = ["wav", "flac", "mp3", "m4a", "aac"];
 
-/// Opens the system's picker and gives the saved kit playing the file
-/// chosen for `instrument`'s `layer`. Async, awaiting the picker without holding
-/// a thread, and the session is locked only to decode the file.
+/// Opens the system's picker and gives the kit playing the file chosen
+/// for `instrument`'s `layer`. Async, awaiting the picker without
+/// holding a thread, and the session is locked only to decode the file.
 #[tauri::command]
 pub(crate) async fn pick_sample(
     handle: AppHandle,

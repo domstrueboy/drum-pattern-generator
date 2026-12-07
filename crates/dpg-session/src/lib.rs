@@ -12,6 +12,7 @@ mod names;
 mod notation;
 mod parts;
 mod playhead;
+mod preset_edits;
 mod session;
 mod session_grooves;
 mod session_kit;
@@ -38,6 +39,7 @@ pub use parts::{
     RandomPart, RandomStep,
 };
 pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, blink, lights};
+pub use preset_edits::PresetEdits;
 pub use session::Session;
 pub use settings::{Language, Rotation, Theme, View};
 pub use snapshot::{

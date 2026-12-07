@@ -289,18 +289,19 @@ for now.
   same way.
 - **Kept at once:** every change to a kit is kept as it's made, as on
   the DP-2000 - no Save or Cancel (the user, 2026-12-07).
-- **The kit playing's files:** with a saved kit playing, the Sound menu
-  lists its files - the snare's ghost too - each with a button to pick
-  it and one to remove it; the preset playing where there's no file;
-  Rename; and Delete, two presses to be sure.
-
-Planned (steps 9.8b and 9.8c):
-
+- **The kit playing's files:** the Sound menu lists the kit playing's
+  files - the snare's ghost too - each with a button to pick it and one
+  to remove it; the preset playing where there's no file. A saved kit
+  also has its fill, Rename, and Delete, two presses to be sure.
 - **Presets are editable and restorable:** a file picked while a preset
-  plays edits the preset. It can be reset to its factory sounds - all
-  presets together, by one **Restore factory presets** under the
-  presets in the Sound menu, shown while any is edited, two presses to
-  be sure (the user, 2026-12-07). An edited preset is marked: `Rock *`.
+  plays edits the preset; it stays the preset, marked `Rock *`, and
+  plays its edits whenever chosen. Removing its last file makes it the
+  factory preset again. **Restore factory presets**, under the presets,
+  shown while any is edited, takes them all back at once, two presses to
+  be sure (the user, 2026-12-07). Saved kits stay as they are.
+
+Planned (step 9.8c):
+
 - **A sound per drum:** each drum's row has a load button; it picks the
   drum's normal file into the kit playing (the user, 2026-12-07).
 

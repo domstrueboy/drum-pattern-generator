@@ -3,7 +3,7 @@
 
 use std::fs;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use drum_patterns::Instrument;
 use serde::{Deserialize, Serialize};
@@ -45,7 +45,7 @@ struct ManifestSample {
     file: String,
 }
 
-const MANIFEST: &str = "kit.json";
+pub(crate) const MANIFEST: &str = "kit.json";
 
 /// A folder of saved kits, one folder each, named by id.
 #[derive(Debug, Clone)]
@@ -79,65 +79,14 @@ impl KitFolder {
 
     /// The kit saved as `id`, files and all.
     pub fn load(&self, id: u32) -> io::Result<UserKit> {
-        let manifest = self.manifest(id)?;
-        let mut kit = UserKit::new(manifest.fill.into());
-        kit.name = manifest.name;
-        // Normal samples first: a ghost needs one beside it.
-        let mut samples = manifest.samples;
-        samples.sort_by_key(|s| s.layer == Layer::Ghost);
-        for s in samples {
-            let bytes = fs::read(self.folder(id).join(&s.file))?;
-            kit.set(
-                s.instrument.into(),
-                s.layer,
-                Some(Sample::new(s.name, bytes)),
-            )
-            .map_err(|NeedsNormal| invalid("a ghost sample without a normal one"))?;
-        }
-        Ok(kit)
+        read_kit(&self.folder(id))
     }
 
     /// Saves `kit` as `id`, replacing what was there, or as a new kit with
-    /// `None`. Returns its id. The old copy stays until the new one is
-    /// whole.
+    /// `None`. Returns its id.
     pub fn save(&self, id: Option<u32>, kit: &UserKit) -> io::Result<u32> {
         let id = id.unwrap_or_else(|| next_id(&self.ids()));
-        let new = self.dir.join(format!("{id}.new"));
-        if new.exists() {
-            fs::remove_dir_all(&new)?;
-        }
-        fs::create_dir_all(&new)?;
-        let mut samples = Vec::new();
-        for instrument in Instrument::ALL {
-            let s = kit.samples(instrument);
-            for (layer, sample) in [(Layer::Normal, &s.normal), (Layer::Ghost, &s.ghost)] {
-                let Some(sample) = sample else { continue };
-                let name = InstrumentName::from(instrument);
-                let mut file = format!("{}-{}", json_name(&name), json_name(&layer));
-                if let Some(ext) = sample.extension() {
-                    file = format!("{file}.{}", ext.to_ascii_lowercase());
-                }
-                fs::write(new.join(&file), &sample.bytes)?;
-                samples.push(ManifestSample {
-                    instrument: name,
-                    layer,
-                    name: sample.name.clone(),
-                    file,
-                });
-            }
-        }
-        let manifest = Manifest {
-            name: kit.name.clone(),
-            fill: kit.fill.into(),
-            samples,
-        };
-        let json = serde_json::to_vec_pretty(&manifest).map_err(io::Error::other)?;
-        fs::write(new.join(MANIFEST), json)?;
-        let folder = self.folder(id);
-        if folder.exists() {
-            fs::remove_dir_all(&folder)?;
-        }
-        fs::rename(&new, &folder)?;
+        write_kit(&self.dir, &id.to_string(), kit)?;
         Ok(id)
     }
 
@@ -159,8 +108,7 @@ impl KitFolder {
     }
 
     fn manifest(&self, id: u32) -> io::Result<Manifest> {
-        let json = fs::read(self.folder(id).join(MANIFEST))?;
-        serde_json::from_slice(&json).map_err(invalid)
+        read_manifest(&self.folder(id))
     }
 
     /// The ids of the kit folders; other entries are ignored.
@@ -169,8 +117,74 @@ impl KitFolder {
     }
 }
 
+/// The kit kept in `folder`, files and all.
+pub(crate) fn read_kit(folder: &Path) -> io::Result<UserKit> {
+    let manifest = read_manifest(folder)?;
+    let mut kit = UserKit::new(manifest.fill.into());
+    kit.name = manifest.name;
+    // Normal samples first: a ghost needs one beside it.
+    let mut samples = manifest.samples;
+    samples.sort_by_key(|s| s.layer == Layer::Ghost);
+    for s in samples {
+        let bytes = fs::read(folder.join(&s.file))?;
+        kit.set(
+            s.instrument.into(),
+            s.layer,
+            Some(Sample::new(s.name, bytes)),
+        )
+        .map_err(|NeedsNormal| invalid("a ghost sample without a normal one"))?;
+    }
+    Ok(kit)
+}
+
+/// Keeps `kit` in `dir`'s folder `name`, replacing what was there. The
+/// old copy stays until the new one is whole.
+pub(crate) fn write_kit(dir: &Path, name: &str, kit: &UserKit) -> io::Result<()> {
+    let new = dir.join(format!("{name}.new"));
+    if new.exists() {
+        fs::remove_dir_all(&new)?;
+    }
+    fs::create_dir_all(&new)?;
+    let mut samples = Vec::new();
+    for instrument in Instrument::ALL {
+        let s = kit.samples(instrument);
+        for (layer, sample) in [(Layer::Normal, &s.normal), (Layer::Ghost, &s.ghost)] {
+            let Some(sample) = sample else { continue };
+            let name = InstrumentName::from(instrument);
+            let mut file = format!("{}-{}", json_name(&name), json_name(&layer));
+            if let Some(ext) = sample.extension() {
+                file = format!("{file}.{}", ext.to_ascii_lowercase());
+            }
+            fs::write(new.join(&file), &sample.bytes)?;
+            samples.push(ManifestSample {
+                instrument: name,
+                layer,
+                name: sample.name.clone(),
+                file,
+            });
+        }
+    }
+    let manifest = Manifest {
+        name: kit.name.clone(),
+        fill: kit.fill.into(),
+        samples,
+    };
+    let json = serde_json::to_vec_pretty(&manifest).map_err(io::Error::other)?;
+    fs::write(new.join(MANIFEST), json)?;
+    let folder = dir.join(name);
+    if folder.exists() {
+        fs::remove_dir_all(&folder)?;
+    }
+    fs::rename(&new, &folder)
+}
+
+fn read_manifest(folder: &Path) -> io::Result<Manifest> {
+    let json = fs::read(folder.join(MANIFEST))?;
+    serde_json::from_slice(&json).map_err(invalid)
+}
+
 /// A name enum's JSON name, for file names that read like `kit.json`.
-fn json_name(value: &impl Serialize) -> String {
+pub(crate) fn json_name(value: &impl Serialize) -> String {
     serde_json::to_value(value)
         .ok()
         .and_then(|v| v.as_str().map(str::to_string))

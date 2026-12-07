@@ -44,6 +44,8 @@ export const en: Labels = {
   myKits: "My kits",
   copy: "Copy",
   rename: "Rename",
+  restorePresets: "Restore factory presets",
+  restoreSure: "Restore every preset?",
   delete: "Delete",
   deleteSure: "Delete?",
   name: "Name",

@@ -19,6 +19,7 @@ export type {
   HiHatAccentsName as HiHatAccents,
   InstrumentName as Instrument,
   KindName as Kind,
+  KitEntry,
   KitError,
   Language,
   Layer,

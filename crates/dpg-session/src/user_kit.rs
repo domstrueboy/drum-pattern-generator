@@ -94,6 +94,11 @@ impl UserKit {
         &self.samples[instrument.index()]
     }
 
+    /// Whether any instrument has a file; without one the kit is its fill.
+    pub fn has_files(&self) -> bool {
+        self.samples.iter().any(|s| s.normal.is_some())
+    }
+
     /// Gives the instrument's `layer` the `sample`, or takes it away with
     /// `None`. Taking the normal sample away takes the ghost with it.
     pub fn set(
