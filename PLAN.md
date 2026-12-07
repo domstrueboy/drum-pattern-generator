@@ -99,11 +99,17 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 10: the code review** - the whole codebase, before it grows
-   further. 0.3.0 went to the author first (11c).
-2. **Step 9.7** - 9.1 to 9.6 are done (see under its table); 9.7
-   waits on the author's answers to the spec's *Open questions* (9k,
-   9l, 9n, 9p), sent with 0.3.0.
+1. **Step 10c: the review's fixes** - from `.claude/plans/review.md`
+   (local, git-ignored), the findings picked under step 10, in the
+   order at the end of that file, a commit each or a few small ones
+   together. First a baseline: the checks below, `cargo doc` included
+   (the review didn't run it). Its line numbers are at `9ed7891`: read
+   each place before changing it, as earlier fixes move code.
+2. **Steps 9.7, 9.8, 9.9** - the author's answers are under step 9's
+   table. 9.7 (half and double time) is ready; 9.8 (the kit model)
+   waits on spec question 5 (the user, on the DP-2000), 9.9 (the
+   triplet grid) on question 2 (the author). The features come
+   after 10c: they land in the modules it splits.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -608,6 +614,13 @@ the tests stay green.
 | 10a | **The map:** every module and component, its purpose in a line, its size and what it depends on. Whatever can't be said in a line, or depends against the arrows in AGENTS.md, is a finding |
 | 10b | **The findings,** ranked, for the user to agree: splits, merges, dead code, duplication, names, doc comments, tests that test nothing |
 | 10c | **The fixes,** a commit per finding or a few small ones together |
+
+Done: 10a, 10b (2026-12-03): `.claude/plans/review.md` - the map and 24
+findings, with clippy, tests and `vue-tsc` clean. Picked (the user,
+2026-12-07): #2 to #19, in the file's order. #1 (konnakol and the
+notation disagree on quarter triplets) and #14 (hard-coded ticks there)
+go into 9.9, which rewrites that code - a failing test first. #20 to
+#24 wait: #20 (keep `dpg-play`) until the looper uses `Groove`.
 
 Known already, to check first:
 
