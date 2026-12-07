@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::groove_file::GrooveFile;
 use crate::id_folder::{ids, invalid, next_id};
+use crate::whole_file::write_whole;
 
 #[cfg(test)]
 #[path = "groove_folder_tests.rs"]
@@ -72,7 +73,7 @@ impl GrooveFolder {
     }
 
     /// Saves `groove` as a new groove named `name`; returns its id. Written
-    /// whole: a file beside it first, then moved into place.
+    /// whole, so a crash leaves no half a groove.
     pub fn save(&self, name: &str, groove: &GrooveFile) -> io::Result<u32> {
         let id = next_id(&self.ids());
         let saved = Saved {
@@ -80,10 +81,7 @@ impl GrooveFolder {
             groove,
         };
         let json = serde_json::to_vec_pretty(&saved).map_err(io::Error::other)?;
-        fs::create_dir_all(&self.dir)?;
-        let new = self.dir.join(format!("{id}.new"));
-        fs::write(&new, json)?;
-        fs::rename(&new, self.file(id))?;
+        write_whole(&self.file(id), json)?;
         Ok(id)
     }
 

@@ -25,18 +25,3 @@ fn percent_signs_that_arent_codes_stay() {
     assert_eq!(percent_decode("100%25 %zz %"), "100% %zz %");
     assert_eq!(percent_decode("%D0%B1%D0%BE%D1%87%D0%BA%D0%B0"), "бочка");
 }
-
-#[test]
-fn the_state_is_written_whole_over_the_old_one() {
-    let dir = std::env::temp_dir().join(format!("dpg-app-test-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    let path = dir.join("data").join("state.json");
-    write_whole(&path, "first").unwrap();
-    write_whole(&path, "second").unwrap();
-    assert_eq!(std::fs::read_to_string(&path).unwrap(), "second");
-    assert!(
-        !path.with_extension("new").exists(),
-        "nothing left beside it"
-    );
-    std::fs::remove_dir_all(&dir).unwrap();
-}

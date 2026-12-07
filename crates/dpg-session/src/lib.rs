@@ -19,6 +19,7 @@ mod settings;
 mod snapshot;
 mod state;
 mod user_kit;
+mod whole_file;
 
 #[cfg(test)]
 mod test_util;
@@ -45,3 +46,4 @@ pub use snapshot::{
 };
 pub use state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};
 pub use user_kit::{Layer, NeedsNormal, Sample, Samples, UserKit};
+pub use whole_file::write_whole;
