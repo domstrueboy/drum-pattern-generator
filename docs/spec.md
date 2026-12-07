@@ -286,8 +286,11 @@ DP-2000: kits are added, deleted and edited on purpose.
 
 - **A sound per drum:** each drum's row has a load button; the new
   sound goes into the kit playing, which is edited by it.
+- **Kept at once:** every change to a kit is kept as it's made, as on
+  the DP-2000 - no Save or Cancel (the user, 2026-12-07).
 - **Presets are editable and restorable:** a preset changed this way
-  can be reset to its factory sounds.
+  can be reset to its factory sounds - all presets together, by one
+  **Restore factory presets** (the user, 2026-12-07).
 - **Copy:** a kit - a preset too - can be copied, and the copy edited.
 - **New kit:** made from scratch on the base of an existing kit.
 
@@ -354,7 +357,8 @@ For the author. Answers replace the question with the rule.
 From the author's feedback on the 0.1.0 draft (2026-11-30); the whole
 triage is in PLAN.md, step 9. He answered the first round by
 2026-12-07: half and double time, the sound per drum and the built-in
-samples are rules now, in their sections. Numbers are kept, so the
+samples are rules now, in their sections; question 5 (editing a kit)
+the user answered the same day. Numbers are kept, so the
 answers can be traced.
 
 2. **Triplet pulses - the rest of the grid:** 8ths go to 8th triplets
@@ -367,6 +371,3 @@ answers can be traced.
      accents, the hi-hat's "и" accent - on the third of each three, as
      he first said?
    - What stays on the beat: basic's 2 and 4, the kick on the 1?
-5. **Editing a kit, as the DP-2000 does it:** is a change kept at once,
-   or only on Save? Is a preset reset one preset at a time, or all
-   together?

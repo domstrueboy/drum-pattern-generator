@@ -99,13 +99,16 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Steps 9.8, 9.9** - the author's answers are under step 9's
-   table. 9.8 (the kit model) waits on spec question 5 (the user, on
-   the DP-2000), 9.9 (the triplet grid) on question 2 (the author).
-   9.9 takes the review's #1 and #14 along; #19 goes with whichever
-   step opens those files.
-2. **The review's leftovers** - #20 to #24 in `.claude/plans/review.md`,
-   take or leave, the user's call.
+1. **Step 9.8, the kit model** - ready: spec question 5 answered (the
+   user, 2026-12-07): a change is kept at once, presets restored all
+   together.
+2. **The review's leftovers, picked** (the user, 2026-12-07): #21
+   (`render_presets` to an example), #22 (stale snapshots), #23 (the
+   picker's wait), #24 (UI leftovers) - from `.claude/plans/review.md`.
+   #20 (drop `dpg-play`) waits for the looper to use `Groove`.
+3. **Step 9.9, the triplet grid** - waits on spec question 2 (the
+   author). It takes the review's #1 and #14 along; #19 goes with
+   whichever step opens those files.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -524,7 +527,7 @@ The author's answers (relayed by the user, 2026-12-07):
 |---|---|---|
 | 9k | Both readings are right: base kicks keep avoiding basic's 2 and 4; a kick under the moved snare goes | Ready: 9.7 |
 | 9l | Everything moves to the triplet grid, "from 8 to 12", snare and kicks too | 16ths, 4т/16т and the "и" places still open (spec question 2). 9.9, after he answers |
-| 9n | Kits are added, deleted and edited on purpose; a drum's new sound edits the kit playing. Presets editable but restorable to factory; or copied and the copy edited; or a new kit on the base of an existing one. "As the Nux DP-2000 does it" | A new kit model, not our recommendation: 9.8, with 9e. When a change is kept and how presets reset is spec question 5 |
+| 9n | Kits are added, deleted and edited on purpose; a drum's new sound edits the kit playing. Presets editable but restorable to factory; or copied and the copy edited; or a new kit on the base of an existing one. "As the Nux DP-2000 does it" | A new kit model, not our recommendation: 9.8, with 9e. Spec question 5 (the user, 2026-12-07): a change is kept at once; presets restored all together |
 | 9p | Later; for now nothing but the generated sounds ships, users add their own | Closed: as today |
 
 Order:
@@ -593,8 +596,8 @@ the v2 file), 9.7 (the feel moves only the snare: `snare` writes 2 and
 4, every part is placed against them, then `snare_feel` moves the main
 hits - a kick under one goes, an accent stays, a ghost note is
 replaced. The file is unchanged; a half- or double-time groove saved
-before opens with its kicks placed afresh by the new rule. Taken: accents
-and ghost notes stay put, as the kicks do).
+before opens with its kicks placed afresh by the new rule. Accents and
+ghost notes stay put, as the kicks do - the user, 2026-12-07).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of
