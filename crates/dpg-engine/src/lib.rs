@@ -11,7 +11,6 @@ mod rules;
 mod tap;
 mod voices;
 
-pub use clicks::ClickSound;
 pub use clock::{BPM_MAX, BPM_MIN};
 pub use engine::{DEFAULT_BPM, Engine};
 pub use metronome::{Click, Subdivision, click_at};

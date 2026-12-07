@@ -1,5 +1,5 @@
-//! What the presets are made of: noise, envelopes, filters and the
-//! oscillators drum machines use. Deterministic: the same calls give the
+//! What the presets and clicks are made of: noise, envelopes, filters,
+//! the oscillators drum machines use, and levels. Deterministic: the same calls give the
 //! same samples, so a preset never changes between launches.
 
 use std::f32::consts::TAU;
@@ -20,6 +20,25 @@ impl Noise {
         self.0 = x;
         x as f32 / u32::MAX as f32 * 2.0 - 1.0
     }
+}
+
+/// The largest absolute sample.
+pub(crate) fn peak(samples: &[f32]) -> f32 {
+    samples.iter().fold(0.0, |m, s| m.max(s.abs()))
+}
+
+/// Scales `samples` so the peak lands at full scale; silence is left as
+/// it is.
+pub(crate) fn normalize(samples: &mut [f32]) {
+    let peak = peak(samples);
+    if peak > 0.0 {
+        samples.iter_mut().for_each(|x| *x /= peak);
+    }
+}
+
+/// A level in dB as a gain: 0 dB is 1, -6 dB about a half.
+pub fn db_to_gain(db: f32) -> f32 {
+    10f32.powf(db / 20.0)
 }
 
 /// Frames in `ms` at `rate`.
@@ -159,10 +178,7 @@ pub(crate) fn drive(x: f32, amount: f32) -> f32 {
 /// Peak at full scale, and the last `ms` faded to silence so no sound
 /// stops on a click.
 pub(crate) fn finish(mut samples: Vec<f32>, rate: f32, ms: f32) -> Vec<f32> {
-    let peak = samples.iter().fold(0f32, |m, x| m.max(x.abs()));
-    if peak > 0.0 {
-        samples.iter_mut().for_each(|x| *x /= peak);
-    }
+    normalize(&mut samples);
     let fade = frames(rate, ms).min(samples.len());
     let len = samples.len();
     for (i, x) in samples[len - fade..].iter_mut().enumerate() {

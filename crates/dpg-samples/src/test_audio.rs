@@ -13,10 +13,7 @@ pub fn sine(rate: u32, seconds: f32, hz: f32) -> Vec<f32> {
         .collect()
 }
 
-/// The largest absolute sample.
-pub fn peak(samples: &[f32]) -> f32 {
-    samples.iter().fold(0.0, |m, s| m.max(s.abs()))
-}
+pub(crate) use crate::dsp::peak;
 
 /// A tone's pitch from its rising zero crossings, over the middle half
 /// (codecs and filters smear the edges).

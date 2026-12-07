@@ -1,8 +1,8 @@
 //! The model's choices under the names the screen uses - `8.`, `8t`,
 //! `half` - so commands and snapshots read like the spec's menus.
 
-use dpg_engine::{ClickSound, CrashRule, Subdivision};
-use dpg_samples::Preset;
+use dpg_engine::{CrashRule, Subdivision};
+use dpg_samples::{ClickSound, Preset};
 use drum_patterns::{Feel, HiHatAccents, HitKind, Instrument, NoteValue};
 use serde::{Deserialize, Serialize};
 

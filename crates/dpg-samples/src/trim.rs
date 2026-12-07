@@ -3,6 +3,7 @@
 //! it, it only takes memory.
 
 use crate::decode::Audio;
+use crate::dsp::peak;
 
 #[cfg(test)]
 #[path = "trim_tests.rs"]
@@ -20,7 +21,7 @@ const PRE_ROLL_MS: u32 = 1;
 /// judged against the sound's own peak, so a quiet ghost trims like a loud
 /// hit. `None` when it's all silence.
 pub(crate) fn trim(audio: Audio) -> Option<Audio> {
-    let peak = audio.samples.iter().fold(0.0f32, |m, s| m.max(s.abs()));
+    let peak = peak(&audio.samples);
     if peak == 0.0 {
         return None;
     }

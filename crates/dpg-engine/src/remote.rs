@@ -5,11 +5,11 @@ use std::fmt;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use dpg_samples::Kit;
+use dpg_samples::{ClickSound, Kit};
 use drum_patterns::Pattern;
 use rtrb::{Consumer, Producer, PushError};
 
-use crate::clicks::ClickSound;
+use crate::clicks::{click_sound_from_u8, click_sound_to_u8};
 use crate::clock::{BPM_MAX, BPM_MIN};
 use crate::engine::{Garbage, Shared};
 use crate::metronome::Subdivision;
@@ -143,12 +143,12 @@ impl Remote {
     pub fn set_click_sound(&self, sound: ClickSound) {
         self.shared
             .click_sound
-            .store(sound.index(), Ordering::Relaxed);
+            .store(click_sound_to_u8(sound), Ordering::Relaxed);
     }
 
     /// The metronome's sound.
     pub fn click_sound(&self) -> ClickSound {
-        ClickSound::from_index(self.shared.click_sound.load(Ordering::Relaxed))
+        click_sound_from_u8(self.shared.click_sound.load(Ordering::Relaxed))
     }
 
     /// The mixer's faders, solo and mute.

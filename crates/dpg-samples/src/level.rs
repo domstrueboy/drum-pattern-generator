@@ -3,6 +3,7 @@
 //! and a kit's instruments keep their balance.
 
 use crate::decode::Audio;
+use crate::dsp::peak;
 
 #[cfg(test)]
 #[path = "level_tests.rs"]
@@ -12,10 +13,7 @@ mod tests;
 /// so the loudest peak lands at full scale. All silence is left as it is.
 pub(crate) fn level<'a>(sounds: impl IntoIterator<Item = &'a mut Audio>) {
     let mut sounds: Vec<&mut Audio> = sounds.into_iter().collect();
-    let peak = sounds
-        .iter()
-        .flat_map(|a| a.samples.iter())
-        .fold(0.0f32, |m, s| m.max(s.abs()));
+    let peak = sounds.iter().map(|a| peak(&a.samples)).fold(0.0, f32::max);
     if peak == 0.0 {
         return;
     }

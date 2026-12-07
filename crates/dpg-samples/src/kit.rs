@@ -6,6 +6,7 @@ use std::fmt;
 use drum_patterns::{HitKind, Instrument};
 
 use crate::decode::{Audio, DecodeError, decode};
+use crate::dsp::db_to_gain;
 use crate::level::level;
 use crate::resample::{ResampleError, resample};
 use crate::trim::trim;
@@ -101,10 +102,10 @@ impl Sound {
     /// gets its own, at the normal hit's gain.
     pub fn hit(&self, kind: HitKind) -> (&[f32], f32) {
         match (kind, &self.ghost) {
-            (HitKind::Accent, _) => (&self.normal, gain(ACCENT_DB)),
-            (HitKind::Normal, _) => (&self.normal, gain(NORMAL_DB)),
-            (HitKind::Ghost, Some(ghost)) => (ghost, gain(NORMAL_DB)),
-            (HitKind::Ghost, None) => (&self.normal, gain(GHOST_DB)),
+            (HitKind::Accent, _) => (&self.normal, db_to_gain(ACCENT_DB)),
+            (HitKind::Normal, _) => (&self.normal, db_to_gain(NORMAL_DB)),
+            (HitKind::Ghost, Some(ghost)) => (ghost, db_to_gain(NORMAL_DB)),
+            (HitKind::Ghost, None) => (&self.normal, db_to_gain(GHOST_DB)),
         }
     }
 }
@@ -141,10 +142,6 @@ impl Kit {
     pub fn set(&mut self, instrument: Instrument, sound: Sound) {
         self.sounds[instrument.index()] = Some(sound);
     }
-}
-
-fn gain(db: f32) -> f32 {
-    10f32.powf(db / 20.0)
 }
 
 fn prepare(file: SampleFile<'_>, rate: u32) -> Result<Audio, LoadError> {

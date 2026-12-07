@@ -11,7 +11,9 @@ use dpg_samples::Kit;
 use drum_patterns::{HitKind, Instrument, Pattern, TimeSignature};
 use rtrb::{Consumer, Producer, RingBuffer};
 
-use crate::clicks::{ClickSound, Clicks};
+use dpg_samples::ClickSound;
+
+use crate::clicks::{Clicks, click_sound_from_u8, click_sound_to_u8};
 use crate::clock::Clock;
 use crate::metronome::{Click, Subdivision, click_at};
 use crate::mix::{CHANNELS, Channel, MixControls, gains};
@@ -100,7 +102,7 @@ impl Engine {
             mix: MixControls::default(),
             metronome: AtomicBool::new(false),
             subdivision: AtomicU8::new(Subdivision::default().index()),
-            click_sound: AtomicU8::new(ClickSound::default().index()),
+            click_sound: AtomicU8::new(click_sound_to_u8(ClickSound::default())),
             bar_skip: AtomicU16::new(BarSkip::pack(None)),
             crash: AtomicU16::new(CrashRule::default().pack()),
         });
@@ -190,7 +192,7 @@ impl Engine {
             .metronome
             .load(Ordering::Relaxed)
             .then(|| Subdivision::from_index(shared.subdivision.load(Ordering::Relaxed)));
-        let sound = ClickSound::from_index(shared.click_sound.load(Ordering::Relaxed));
+        let sound = click_sound_from_u8(shared.click_sound.load(Ordering::Relaxed));
         let skip = BarSkip::unpack(shared.bar_skip.load(Ordering::Relaxed));
         let crash = CrashRule::unpack(shared.crash.load(Ordering::Relaxed));
         let Self {
@@ -294,7 +296,7 @@ fn click_id(sound: ClickSound, click: Click) -> SampleId {
         .iter()
         .position(|&c| c == click)
         .expect("CLICKS lists every click");
-    let sound = usize::from(sound.index());
+    let sound = sound.index();
     SampleId((FIRST_CLICK + sound * CLICKS.len() + index) as u32)
 }
 
