@@ -99,13 +99,11 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 9.8, the kit model** - done (9.8a, b, c). Next: the user
-   tries it on the phone - Copy, Rename, a preset edited and restored,
-   the load buttons, and whether the smaller kit drawing still taps
-   well.
-2. **Step 9.9, the triplet grid** - waits on spec question 2 (the
-   author). It takes the review's #1 and #14 along; #19 goes with
-   whichever step opens those files.
+1. **Step 9.9, the triplet grid** - waits on spec question 2, sent
+   to the author with 0.4.0 (11d). It takes the review's #1 and #14
+   along; #19 goes with whichever step opens those files.
+2. The author's verdict on 0.4.0 - 9.7, the kit model, and whether the
+   smaller kit drawing still taps well.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -698,6 +696,11 @@ stays and why, and the spec's four open questions.
 to 9.6 and the metronome changes. Release APK and Windows setup in the
 user's Downloads, with `Прочитай меня 0.3.0.txt`: what's new and the
 same four questions.
+
+11d (2026-12-07): a fourth draft, 0.4.0 (versionCode 4000) - 9.7 and
+9.8, and the Sound menu's fixes from the phone. Release APK (8.8 MB)
+and Windows setup (2.5 MB) in the user's Downloads, with `Прочитай
+меня 0.4.0.txt`: what's new and spec question 2, the only one open.
 
 ### 12. The looper uses `drum-patterns`
 
