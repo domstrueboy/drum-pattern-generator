@@ -213,12 +213,14 @@ Random off; **◀** brings it back.
   where they are in basic (the author, by 2026-12-07). Base kicks keep
   avoiding basic's 2 and 4, even when the snare has moved off them;
   where the moved snare lands on a kick, the snare wins and that kick
-  is left out.
+  is left out. Accents and ghost notes stay too, placed as in basic: a
+  moved hit on an accent leaves the accent (the louder of the two), on
+  a ghost note it replaces it.
 
 - **Extra accents** (Russian **Доп. акценты**) a bar: **None** (a groove starts with none), 1, 2, 3 or 4
   accented snare hits on the 8ths
   (`и 2 и 3 и 4 и`), added on top of the feel's main hits - never on
-  a main hit or a kick, and never on the 1, which is the kick's.
+  basic's 2 and 4 or a kick, and never on the 1, which is the kick's.
   **Generate** places them afresh, one bar's way repeated in every bar
   (on 8ths free in all of them); **Random** (see above) gives each bar
   its own. Choosing a count keeps the rule and the placement.

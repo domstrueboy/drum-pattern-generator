@@ -4,7 +4,7 @@ use rand::SeedableRng;
 use rand::rngs::StdRng;
 
 use super::*;
-use crate::snare::{Feel, snare, snare_accents_random};
+use crate::snare::{snare, snare_accents_random};
 use crate::time::TimeSignature;
 
 fn rng(seed: u64) -> StdRng {
@@ -14,7 +14,7 @@ fn rng(seed: u64) -> StdRng {
 /// A pattern with a basic snare and two accents a bar, then base kicks.
 fn groove(bars: u8, kicks: u8, seed: u64) -> Pattern {
     let mut p = Pattern::new(TimeSignature::FOUR_FOUR, bars).unwrap();
-    snare(&mut p, Feel::Basic);
+    snare(&mut p);
     snare_accents_random(&mut p, 2, &mut rng(seed));
     base_kicks(&mut p, kicks, &mut rng(seed + 1000));
     p
@@ -118,7 +118,7 @@ fn other_instruments_stay() {
     let p = groove(1, 2, 7);
     let snare_before = {
         let mut q = Pattern::new(TimeSignature::FOUR_FOUR, 1).unwrap();
-        snare(&mut q, Feel::Basic);
+        snare(&mut q);
         snare_accents_random(&mut q, 2, &mut rng(7));
         q.hits().to_vec()
     };

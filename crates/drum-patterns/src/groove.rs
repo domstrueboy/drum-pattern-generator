@@ -9,7 +9,7 @@ use crate::ghost_notes::ghost_notes;
 use crate::hi_hat::{HiHatAccents, hi_hat_accents, hi_hat_pulse, hi_hat_random};
 use crate::kick::{base_kicks, extra_kicks};
 use crate::pattern::{Pattern, PatternError};
-use crate::snare::{Feel, snare, snare_accents};
+use crate::snare::{Feel, snare, snare_accents, snare_feel};
 use crate::time::{NoteValue, TimeSignature};
 
 #[cfg(test)]
@@ -72,14 +72,15 @@ impl Default for Groove {
 
 impl Groove {
     /// Builds the pattern: snare, base kicks, extra kicks, ghost notes,
-    /// then hi-hat, each part fitting around those before it. Each part
+    /// each part fitting around those before it; then the feel moves the
+    /// snare's main hits, and the hi-hat goes on top. Each part
     /// draws from its own seed, so a part's count only moves the parts
     /// that avoid it.
     pub fn build(&self) -> Result<Pattern, PatternError> {
         let mut pattern = Pattern::new(self.time, self.bars)?;
         let rng = |part: u64| StdRng::seed_from_u64(mix(self.seed, part));
 
-        snare(&mut pattern, self.feel);
+        snare(&mut pattern);
         snare_accents(&mut pattern, self.accents, &mut rng(0));
         base_kicks(&mut pattern, self.base_kicks, &mut rng(1));
         extra_kicks(
@@ -89,6 +90,7 @@ impl Groove {
             &mut rng(2),
         );
         ghost_notes(&mut pattern, self.ghosts, self.ghost_level, &mut rng(3));
+        snare_feel(&mut pattern, self.feel);
         match self.hi_hat_random {
             None => hi_hat_pulse(&mut pattern, self.hi_hat),
             Some(density) => hi_hat_random(&mut pattern, self.hi_hat, density, &mut rng(4)),

@@ -119,3 +119,44 @@ fn bars_out_of_range_are_an_error() {
     };
     assert_eq!(g.build(), Err(PatternError::BarsOutOfRange(0)));
 }
+
+#[test]
+fn half_and_double_time_move_only_the_snare() {
+    for feel in [Feel::HalfTime, Feel::DoubleTime] {
+        for seed in 0..30 {
+            let basic = Groove { seed, ..busy() }.build().unwrap();
+            let moved = Groove {
+                feel,
+                seed,
+                ..busy()
+            }
+            .build()
+            .unwrap();
+            let main: Vec<u32> = moved
+                .hits_of(Instrument::Snare)
+                .filter(|h| h.kind != HitKind::Ghost)
+                .map(|h| h.tick)
+                .collect();
+            let kept: Vec<u32> = ticks(&basic, Instrument::Kick)
+                .into_iter()
+                .filter(|t| !main.contains(t))
+                .collect();
+            assert_eq!(
+                ticks(&moved, Instrument::Kick),
+                kept,
+                "{feel:?} seed {seed}"
+            );
+            assert_eq!(
+                ticks(&moved, Instrument::HiHat),
+                ticks(&basic, Instrument::HiHat),
+                "{feel:?} seed {seed}"
+            );
+            for tick in ticks(&moved, Instrument::Kick) {
+                assert!(
+                    ![12, 36].contains(&(tick % 48)),
+                    "{feel:?} seed {seed}: a kick on 2 or 4 at {tick}"
+                );
+            }
+        }
+    }
+}

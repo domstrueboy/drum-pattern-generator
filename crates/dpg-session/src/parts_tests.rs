@@ -69,6 +69,28 @@ fn a_new_ghost_count_starts_the_ladder_again() {
 }
 
 #[test]
+fn a_feel_moves_the_snare_and_drops_only_the_kicks_under_it() {
+    let (mut parts, _) = parts();
+    parts.set_bars(4);
+    parts.set_base_kicks(6);
+    parts.set_extra_kicks(2);
+    let basic = parts.build();
+    parts.set_feel(Feel::HalfTime);
+    let half = parts.build();
+    let threes: Vec<u32> = (0..4).map(|bar| bar * 48 + 24).collect();
+    assert_eq!(ticks(&half, Instrument::Snare, Some(HitKind::Normal)), threes);
+    let kept: Vec<u32> = ticks(&basic, Instrument::Kick, None)
+        .into_iter()
+        .filter(|t| !threes.contains(t))
+        .collect();
+    assert_eq!(ticks(&half, Instrument::Kick, None), kept);
+    assert_eq!(
+        ticks(&half, Instrument::HiHat, None),
+        ticks(&basic, Instrument::HiHat, None)
+    );
+}
+
+#[test]
 fn ghost_notes_move_only_the_ghost_notes() {
     let (mut parts, mut rng) = parts();
     parts.set_ghosts(2);

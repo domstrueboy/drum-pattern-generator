@@ -1,6 +1,7 @@
-//! The snare part: the feel's main hits, then accents on 8ths on top -
+//! The snare part: the main hits on 2 and 4, then accents on 8ths on top -
 //! one bar's repeated (Generate), or each bar's own (Random). Ghost notes
-//! are in `ghost_notes`.
+//! are in `ghost_notes`. Every part is placed against 2 and 4; the feel
+//! moves the main hits last, so half and double time move only the snare.
 
 use rand::Rng;
 use rand::seq::IndexedRandom;
@@ -37,18 +38,42 @@ impl Feel {
     }
 }
 
-/// Rewrites the snare as the feel's main hits in every bar; accents and
-/// ghost notes come on top. Other instruments are left alone.
-pub fn snare(pattern: &mut Pattern, feel: Feel) {
+/// Rewrites the snare as the basic feel's main hits in every bar; accents,
+/// kicks and ghost notes are placed against them, and [`snare_feel`] moves
+/// them last. Other instruments are left alone.
+pub fn snare(pattern: &mut Pattern) {
     pattern.clear(Instrument::Snare);
-    let time = pattern.time();
-    let per_bar = time.ticks_per_bar();
-    let main = feel.ticks_in_bar(time.beats() as u32, time.ticks_per_beat());
-    for bar in 0..pattern.bars() as u32 {
-        for &tick in &main {
-            set(pattern, bar * per_bar + tick, HitKind::Normal);
+    for tick in main_hits(pattern, Feel::Basic) {
+        set(pattern, tick, HitKind::Normal);
+    }
+}
+
+/// Moves the main hits to `feel`'s, once every other part is placed - so
+/// the kicks, hi-hats, accents and ghost notes stay where the basic feel
+/// put them. The moved snare wins over what it lands on: a kick there
+/// goes, a ghost note becomes the main hit; an accent stays, the louder
+/// of the two. Basic leaves the pattern as it is.
+pub fn snare_feel(pattern: &mut Pattern, feel: Feel) {
+    pattern.retain(|h| h.instrument != Instrument::Snare || h.kind != HitKind::Normal);
+    for tick in main_hits(pattern, feel) {
+        pattern.remove(tick, Instrument::Kick);
+        let accented = pattern
+            .get(tick, Instrument::Snare)
+            .is_some_and(|h| h.kind == HitKind::Accent);
+        if !accented {
+            set(pattern, tick, HitKind::Normal);
         }
     }
+}
+
+/// The ticks of `feel`'s main hits over the whole pattern.
+fn main_hits(pattern: &Pattern, feel: Feel) -> Vec<u32> {
+    let time = pattern.time();
+    let per_bar = time.ticks_per_bar();
+    let in_bar = feel.ticks_in_bar(time.beats() as u32, time.ticks_per_beat());
+    (0..pattern.bars() as u32)
+        .flat_map(|bar| in_bar.iter().map(move |&t| bar * per_bar + t))
+        .collect()
 }
 
 /// Generate's accents: `count` accented snare hits placed once and

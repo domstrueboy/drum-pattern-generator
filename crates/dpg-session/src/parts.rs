@@ -6,7 +6,7 @@ use drum_patterns::{
     EXTRA_KICK_LEVELS, Feel, GHOST_LEVELS, HI_HAT_DENSITY, HiHatAccents, MAX_BARS, NoteValue,
     Pattern, TimeSignature, base_kicks, extra_kicks, ghost_notes, ghost_notes_random,
     hi_hat_accents, hi_hat_pulse, hi_hat_random, kick_random, snare, snare_accents,
-    snare_accents_random,
+    snare_accents_random, snare_feel,
 };
 use rand::rngs::StdRng;
 use rand::{Rng, RngExt, SeedableRng};
@@ -231,7 +231,7 @@ impl Parts {
         self.hi_hat_accents = accents;
     }
 
-    /// The snare's main hits.
+    /// Where the snare's main hits go; nothing else moves.
     pub fn set_feel(&mut self, feel: Feel) {
         self.feel = feel;
     }
@@ -301,13 +301,14 @@ impl Parts {
     }
 
     /// The pattern, built in the generator's order: snare and its
-    /// accents, base kicks, extra kicks, ghost notes, hi-hat, each fitting
-    /// around those before it. Where a part's Random is on, its variant
+    /// accents, base kicks, extra kicks, ghost notes, each fitting around
+    /// those before it; then the feel moves the snare's main hits, and the
+    /// hi-hat goes on top. Where a part's Random is on, its variant
     /// plays instead of the part's other rule.
     pub fn build(&self) -> Pattern {
         let seeded = StdRng::seed_from_u64;
         let mut pattern = Pattern::new(self.time, self.bars).expect("bars are kept in range");
-        snare(&mut pattern, self.feel);
+        snare(&mut pattern);
         match self.accent_random.rng() {
             Some(mut rng) => snare_accents_random(&mut pattern, self.accents, &mut rng),
             None => snare_accents(&mut pattern, self.accents, &mut seeded(self.snare_seed)),
@@ -336,6 +337,7 @@ impl Parts {
                 ghost_notes(&mut pattern, count, level, &mut seeded(self.ghost_seed));
             }
         }
+        snare_feel(&mut pattern, self.feel);
         match self.hi_hat_random.rng() {
             Some(mut rng) => hi_hat_random(&mut pattern, self.pulse, self.density, &mut rng),
             None => hi_hat_pulse(&mut pattern, self.pulse),

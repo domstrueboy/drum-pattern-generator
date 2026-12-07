@@ -99,11 +99,11 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Steps 9.7, 9.8, 9.9** - the author's answers are under step 9's
-   table. 9.7 (half and double time) is ready; 9.8 (the kit model)
-   waits on spec question 5 (the user, on the DP-2000), 9.9 (the
-   triplet grid) on question 2 (the author). 9.9 takes the review's #1
-   and #14 along; #19 goes with whichever step opens those files.
+1. **Steps 9.8, 9.9** - the author's answers are under step 9's
+   table. 9.8 (the kit model) waits on spec question 5 (the user, on
+   the DP-2000), 9.9 (the triplet grid) on question 2 (the author).
+   9.9 takes the review's #1 and #14 along; #19 goes with whichever
+   step opens those files.
 2. **The review's leftovers** - #20 to #24 in `.claude/plans/review.md`,
    take or leave, the user's call.
 
@@ -589,7 +589,12 @@ a v2 file from before opens with them off), 9.6 (kick Random:
 `kick_random` - each bar's 1 and a count for the whole pattern on any
 free 16th, in place of base and extra kicks, which turn it off; its
 spread shared with ghost Random in `spread.rs`. Three fields added to
-the v2 file).
+the v2 file), 9.7 (the feel moves only the snare: `snare` writes 2 and
+4, every part is placed against them, then `snare_feel` moves the main
+hits - a kick under one goes, an accent stays, a ghost note is
+replaced. The file is unchanged; a half- or double-time groove saved
+before opens with its kicks placed afresh by the new rule. Taken: accents
+and ghost notes stay put, as the kicks do).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of

@@ -5,7 +5,7 @@ use rand::rngs::StdRng;
 
 use super::*;
 use crate::kick::base_kicks;
-use crate::snare::{Feel, snare, snare_accents};
+use crate::snare::{snare, snare_accents};
 use crate::time::TimeSignature;
 
 fn rng(seed: u64) -> StdRng {
@@ -16,7 +16,7 @@ fn rng(seed: u64) -> StdRng {
 /// then the snare's settings and kicks before ghost notes.
 fn before_ghosts(bars: u8, seed: u64) -> Pattern {
     let mut p = Pattern::new(TimeSignature::FOUR_FOUR, bars).unwrap();
-    snare(&mut p, Feel::Basic);
+    snare(&mut p);
     snare_accents(&mut p, 2, &mut rng(seed));
     base_kicks(&mut p, 2, &mut rng(seed + 1000));
     p
