@@ -105,7 +105,6 @@ mod random {
     use rand::rngs::StdRng;
 
     use super::*;
-    use crate::variants::Variants;
 
     fn random_hats(bars: u8, pulse: NoteValue, density: u8, seed: u64) -> Pattern {
         let mut p = Pattern::new(TimeSignature::FOUR_FOUR, bars).unwrap();
@@ -205,17 +204,12 @@ mod random {
     }
 
     #[test]
-    fn variants_differ_and_rebuild_the_same() {
-        let v = Variants::new(2026, 6);
-        let build = |index: u8| {
-            let mut p = Pattern::new(TimeSignature::FOUR_FOUR, 1).unwrap();
-            let rng = &mut v.rng::<StdRng>(index);
-            hi_hat_random(&mut p, NoteValue::Sixteenth, HI_HAT_DENSITY, rng);
-            hat_ticks(&p)
-        };
-        let all: HashSet<Vec<u32>> = (0..6).map(build).collect();
+    fn seeds_differ_and_one_seed_rebuilds_the_same() {
+        let build =
+            |seed: u64| hat_ticks(&random_hats(1, NoteValue::Sixteenth, HI_HAT_DENSITY, seed));
+        let all: HashSet<Vec<u32>> = (2026..2032).map(build).collect();
         assert_eq!(all.len(), 6);
-        assert_eq!(build(4), build(4));
+        assert_eq!(build(2030), build(2030));
     }
 
     #[test]

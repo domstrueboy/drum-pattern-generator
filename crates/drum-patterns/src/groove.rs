@@ -11,7 +11,6 @@ use crate::kick::{base_kicks, extra_kicks};
 use crate::pattern::{Pattern, PatternError};
 use crate::snare::{Feel, snare, snare_accents};
 use crate::time::{NoteValue, TimeSignature};
-use crate::variants::mix;
 
 #[cfg(test)]
 #[path = "groove_tests.rs"]
@@ -97,4 +96,11 @@ impl Groove {
         hi_hat_accents(&mut pattern, self.hi_hat_accents);
         Ok(pattern)
     }
+}
+
+/// Seed number `n` drawn from `seed`: the same pair always gives the same
+/// seed, and nearby `n` give seeds far apart.
+fn mix(seed: u64, n: u64) -> u64 {
+    const GOLDEN: u64 = 0x9E37_79B9_7F4A_7C15;
+    seed ^ (n + 1).wrapping_mul(GOLDEN)
 }

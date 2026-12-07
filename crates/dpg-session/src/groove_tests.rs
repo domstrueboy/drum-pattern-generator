@@ -132,8 +132,13 @@ fn a_version_1_file_opens_with_its_first_lap_and_its_variants_heard() {
     let file = GrooveFile::from_json(&json.to_string()).unwrap();
     assert_eq!(file.version, GROOVE_VERSION);
     assert_eq!(file.hits, saved.groove().hits, "the first lap");
-    let set = Variants::new(11, 4);
-    let seeds: Vec<u64> = (0..4).map(|i| set.seed(i)).collect();
+    // Version 1's seeds for the set (11, 4), worked out once.
+    let seeds = vec![
+        11_400_714_819_323_198_494,
+        4_354_685_564_936_845_345,
+        15_755_400_384_260_043_828,
+        8_709_371_129_873_690_719,
+    ];
     assert_eq!(
         file.parts.hi_hat_variants,
         HistoryFile { seeds, index: 2 },

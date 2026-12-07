@@ -12,7 +12,6 @@ mod pattern;
 mod snare;
 mod spread;
 mod time;
-mod variants;
 
 pub use count::{CountLabel, CountMark, count};
 pub use ghost_notes::{GHOST_LEVELS, ghost_notes, ghost_notes_random};
@@ -23,4 +22,3 @@ pub use konnakol::{KonnakolMark, Syllable, konnakol};
 pub use pattern::{Hit, HitKind, Instrument, MAX_BARS, Pattern, PatternError};
 pub use snare::{Feel, snare, snare_accents, snare_accents_random};
 pub use time::{NoteValue, TICKS_PER_QUARTER, TimeSignature};
-pub use variants::Variants;

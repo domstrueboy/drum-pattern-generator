@@ -32,8 +32,8 @@ pub const HI_HAT_DENSITY: u8 = 50;
 /// Rewrites the hi-hat as a random part on the `pulse`'s grid. Every beat
 /// the pulse lands on keeps its hit; each other hit is kept with a chance
 /// of `density` percent (clamped to 100), and a bar left empty keeps one
-/// at random. The grid is [`hi_hat_pulse`]'s. For Random, give it a
-/// variant's RNG (see [`crate::Variants`]).
+/// at random. The grid is [`hi_hat_pulse`]'s. The same RNG state always
+/// writes the same hi-hat, so a Random variant kept by its seed comes back.
 pub fn hi_hat_random(pattern: &mut Pattern, pulse: NoteValue, density: u8, rng: &mut impl Rng) {
     pattern.clear(Instrument::HiHat);
     let time = pattern.time();

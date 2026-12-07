@@ -5,9 +5,7 @@
 //! version is brought up to this one as it's read.
 
 use dpg_engine::{BPM_MAX, BPM_MIN, BarSkip};
-use drum_patterns::{
-    EXTRA_KICK_LEVELS, GHOST_LEVELS, Hit, MAX_BARS, Pattern, TimeSignature, Variants,
-};
+use drum_patterns::{EXTRA_KICK_LEVELS, GHOST_LEVELS, Hit, MAX_BARS, Pattern, TimeSignature};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -230,17 +228,26 @@ fn upgrade_v1(json: &mut Value) -> Result<(), GrooveError> {
         .ok_or_else(shape)?;
     let set = parts.remove("hiHatSet").ok_or_else(shape)?;
     let (seed, count, index): (u64, u8, u8) = serde_json::from_value(set).map_err(unreadable)?;
-    let variants = Variants::new(seed, count);
-    if variants.count() != count || index >= count {
+    if !(1..=V1_MAX_VARIANTS).contains(&count) || index >= count {
         return Err(Invalid("hi-hat variants"));
     }
-    let seeds: Vec<u64> = (0..count).map(|i| variants.seed(i)).collect();
+    let seeds: Vec<u64> = (0..count).map(|i| v1_seed(seed, i)).collect();
     parts.insert(
         "hiHatVariants".into(),
         json!({ "seeds": seeds, "index": index }),
     );
     file.insert("version".into(), GROOVE_VERSION.into());
     Ok(())
+}
+
+/// The most variants a version 1 set held.
+const V1_MAX_VARIANTS: u8 = 24;
+
+/// The seed version 1 drew variant `index` of a set from. Frozen: a
+/// change would bring old files back with other hi-hats.
+fn v1_seed(seed: u64, index: u8) -> u64 {
+    const GOLDEN: u64 = 0x9E37_79B9_7F4A_7C15;
+    seed ^ (u64::from(index) + 1).wrapping_mul(GOLDEN)
 }
 
 /// A groove opened: what the session takes from it.
