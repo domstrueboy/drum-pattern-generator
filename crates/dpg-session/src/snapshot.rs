@@ -21,9 +21,30 @@ use crate::user_kit::Samples;
 #[path = "snapshot_tests.rs"]
 mod tests;
 
+/// What every call from the UI returns: the output's state, always, and
+/// the session's once an output has opened. The shell fills it in.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
+pub struct AppSnapshot {
+    /// Why there's no sound, if there isn't.
+    pub error: Option<String>,
+    /// The output device's name.
+    pub device: String,
+    /// The output's sample rate.
+    pub rate: u32,
+    /// The output's latency, in milliseconds.
+    pub latency_ms: f64,
+    /// Blocks the output missed since it opened.
+    pub xruns: u32,
+    /// The session; `None` until an output has opened.
+    pub session: Option<Snapshot>,
+}
+
 /// The whole screen's state.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct Snapshot {
     /// Whether the groove plays.
     pub playing: bool,
@@ -85,6 +106,7 @@ pub struct Snapshot {
 /// The menus' ranges, so the UI never keeps its own copy.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct Limits {
     /// Most ghost notes, accents or kicks a bar.
     pub count: u8,
@@ -103,6 +125,7 @@ pub const LIMITS: Limits = Limits {
 
 /// Bar skip's choice.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct BarSkipView {
     /// Bars heard.
     pub play: u8,
@@ -113,6 +136,7 @@ pub struct BarSkipView {
 /// The Hi-hat submenu's state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct HiHatView {
     /// The pulse.
     pub pulse: PulseName,
@@ -127,6 +151,7 @@ pub struct HiHatView {
 /// The Snare submenu's state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct SnareView {
     /// The time feel.
     pub feel: FeelName,
@@ -147,6 +172,7 @@ pub struct SnareView {
 /// A part's Random, as its buttons show it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct RandomView {
     /// Whether Random plays rather than the part's other rule.
     pub on: bool,
@@ -169,6 +195,7 @@ impl From<&Random> for RandomView {
 /// The Kick submenu's state.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct KickView {
     /// Base kicks a bar.
     pub base: u8,
@@ -185,6 +212,7 @@ pub struct KickView {
 /// The faders, solos and mutes.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct MixerView {
     /// The Drums fader, 0 to 1.
     pub drums: f32,
@@ -202,6 +230,7 @@ pub struct MixerView {
 
 /// One instrument's fader, S and M.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct ChannelView {
     /// 0 to 1.
     pub level: f32,
@@ -215,6 +244,7 @@ pub struct ChannelView {
 /// `{"saved": 3}`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum KitView {
     /// A preset.
     Preset(PresetName),
@@ -225,6 +255,7 @@ pub enum KitView {
 /// The kit editor's state.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct EditorView {
     /// The saved kit being changed; `None` for a new kit.
     pub editing: Option<u32>,
@@ -245,6 +276,7 @@ pub struct EditorView {
 /// One instrument's files in the editor, by the names they were picked
 /// under.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct SamplesView {
     /// The normal sample's file.
     pub normal: Option<String>,
@@ -269,6 +301,7 @@ impl From<&Samples> for SamplesView {
     rename_all = "camelCase",
     rename_all_fields = "camelCase"
 )]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum KitError {
     /// An instrument's file couldn't be made into a sound.
     Load {
@@ -296,6 +329,7 @@ pub enum KitError {
     rename_all = "camelCase",
     rename_all_fields = "camelCase"
 )]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum GroovesError {
     /// Save without a name.
     NoName,

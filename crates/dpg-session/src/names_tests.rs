@@ -47,3 +47,11 @@ fn every_crash_rule_goes_there_and_back() {
         assert_eq!(CrashRule::from(CrashName::from(rule)), rule);
     }
 }
+
+#[test]
+fn the_count_and_konnakol_go_as_names_not_letters() {
+    let json = |v| serde_json::to_string(&v).unwrap();
+    assert_eq!(json(CountName::Beat(3)), r#"{"beat":3}"#);
+    assert_eq!(json(CountName::And), "\"and\"");
+    assert_eq!(serde_json::to_string(&SyllableName::Ki).unwrap(), "\"ki\"");
+}

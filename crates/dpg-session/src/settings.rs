@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 /// How the notation lays out several bars.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum View {
     /// All bars visible, one under another.
     #[default]
@@ -18,6 +19,7 @@ pub enum View {
 /// light. A light one turns the screen to dark ink.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum Theme {
     /// Near black: the screen's first look.
     #[default]
@@ -41,6 +43,7 @@ pub enum Theme {
 /// The screen's language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum Language {
     /// The phone's own: Russian on a Russian phone, else English.
     #[default]
@@ -55,6 +58,7 @@ pub enum Language {
 /// phone's own portrait.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum Rotation {
     /// Upright: the screen's first look.
     Portrait,

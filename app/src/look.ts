@@ -2,8 +2,7 @@
 // light. Each is a soft pairing of two close colours; a light one turns
 // the screen to dark ink.
 
-/** A theme's name, as the session holds it. */
-export type Theme = "black" | "navy" | "plum" | "green" | "white" | "cream" | "rose" | "sky";
+import type { Theme } from "./session";
 
 export interface Look {
   /** The main colour. */

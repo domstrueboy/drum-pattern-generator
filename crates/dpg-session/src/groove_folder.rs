@@ -19,6 +19,7 @@ mod tests;
 
 /// A saved groove as the Grooves menu lists it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct GrooveEntry {
     /// Its file's name; never reused while the groove exists.
     pub id: u32,

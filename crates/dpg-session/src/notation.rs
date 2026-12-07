@@ -5,10 +5,10 @@
 
 use std::collections::BTreeMap;
 
-use drum_patterns::{CountLabel, Pattern, Syllable, count, konnakol};
+use drum_patterns::{Pattern, count, konnakol};
 use serde::Serialize;
 
-use crate::names::{InstrumentName, KindName};
+use crate::names::{CountName, InstrumentName, KindName, SyllableName};
 
 #[cfg(test)]
 #[path = "notation_tests.rs"]
@@ -16,8 +16,9 @@ mod tests;
 
 /// One pass through the pattern, ready to draw.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct Notation {
-    /// The 8th count, `1 и 2 и ...`, over the whole pattern.
+    /// The 8th count, `1 and 2 and ...`, over the whole pattern.
     pub count: Vec<CountView>,
     /// Each bar's groups, in order.
     pub bars: Vec<Vec<Group>>,
@@ -25,15 +26,17 @@ pub struct Notation {
 
 /// One label of the count.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct CountView {
     /// From the pattern's start.
     pub tick: u32,
-    /// A beat's number, or `и`.
-    pub label: String,
+    /// A beat's number, or the 8th between.
+    pub label: CountName,
 }
 
 /// A beat - or two, under one quarter-triplet bracket - beamed together.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct Group {
     /// Where it starts, from the pattern's start.
     pub tick: u32,
@@ -47,6 +50,7 @@ pub struct Group {
 
 /// A tuplet bracket: `notes` in the time of `occupied`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct Tuplet {
     /// Notes written - 3 for a triplet.
     pub notes: u8,
@@ -56,6 +60,7 @@ pub struct Tuplet {
 
 /// A note or a rest.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct Event {
     /// Where it sits, from the pattern's start.
     pub tick: u32,
@@ -72,12 +77,13 @@ pub struct Event {
     pub label: Option<String>,
     /// What is struck; empty for a rest.
     pub hits: Vec<NoteHit>,
-    /// The konnakol syllable's letter, on notes only.
-    pub konnakol: Option<&'static str>,
+    /// The konnakol syllable, on notes only.
+    pub konnakol: Option<SyllableName>,
 }
 
 /// One instrument in a note.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct NoteHit {
     /// What is struck.
     pub instrument: InstrumentName,
@@ -109,9 +115,9 @@ pub fn notation(pattern: &Pattern) -> Notation {
             kind: hit.kind.into(),
         });
     }
-    let syllables: BTreeMap<u32, &'static str> = konnakol(pattern)
+    let syllables: BTreeMap<u32, SyllableName> = konnakol(pattern)
         .into_iter()
-        .map(|m| (m.tick, letter(m.syllable)))
+        .map(|m| (m.tick, m.syllable.into()))
         .collect();
     let speller = Speller {
         notes: &notes,
@@ -152,10 +158,7 @@ pub fn notation(pattern: &Pattern) -> Notation {
             .into_iter()
             .map(|m| CountView {
                 tick: m.tick,
-                label: match m.label {
-                    CountLabel::Beat(n) => n.to_string(),
-                    CountLabel::And => "и".into(),
-                },
+                label: m.label.into(),
             })
             .collect(),
         bars,
@@ -192,7 +195,7 @@ const QUARTER_TRIPLETS: Grid = Grid {
 
 struct Speller<'a> {
     notes: &'a BTreeMap<u32, Vec<NoteHit>>,
-    syllables: &'a BTreeMap<u32, &'static str>,
+    syllables: &'a BTreeMap<u32, SyllableName>,
 }
 
 impl Speller<'_> {
@@ -305,13 +308,6 @@ fn written(value: u8, units: u32) -> (u8, u8) {
         (value / units as u8, 0)
     } else {
         (value / (units / 3 * 2) as u8, 1)
-    }
-}
-
-fn letter(syllable: Syllable) -> &'static str {
-    match syllable {
-        Syllable::Ta => "т",
-        Syllable::Ka | Syllable::Ki => "к",
     }
 }
 

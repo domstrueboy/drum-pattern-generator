@@ -88,6 +88,7 @@ impl Random {
 /// A part with a Random.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum RandomPart {
     /// Hi-hats on the pulse's grid.
     HiHat,
@@ -102,6 +103,7 @@ pub enum RandomPart {
 /// A press of Random's buttons.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum RandomStep {
     /// Random itself: a fresh variant.
     Fresh,

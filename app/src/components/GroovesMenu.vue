@@ -19,7 +19,7 @@ const t = useLabels();
 const name = ref("");
 async function save() {
   await send({ type: "saveGroove", name: name.value });
-  if (!state.value?.groovesError) name.value = "";
+  if (!state.value?.session?.groovesError) name.value = "";
 }
 
 // Delete takes two presses.

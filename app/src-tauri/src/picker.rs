@@ -1,12 +1,12 @@
 //! Picking a sample: the system's picker, and the file read here, in
 //! Rust, so the UI never touches a file.
 
-use dpg_session::{InstrumentName, Layer, Sample};
+use dpg_session::{AppSnapshot, InstrumentName, Layer, Sample};
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 use tauri_plugin_fs::FsExt;
 
-use crate::{App, AppSnapshot, with_session};
+use crate::{App, with_session};
 
 #[cfg(test)]
 #[path = "picker_tests.rs"]

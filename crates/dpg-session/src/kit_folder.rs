@@ -18,6 +18,7 @@ mod tests;
 
 /// A saved kit as the Sound menu lists it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct KitEntry {
     /// Its folder's name; never reused while the kit exists.
     pub id: u32,

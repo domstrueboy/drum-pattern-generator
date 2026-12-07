@@ -15,6 +15,7 @@ mod tests;
 /// Which of an instrument's two samples.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum Layer {
     /// Played for normal hits and, louder, for accents.
     Normal,

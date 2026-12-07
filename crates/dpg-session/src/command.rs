@@ -17,6 +17,7 @@ mod tests;
 /// A fader on the screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum Fader {
     /// Over every drum.
     Drums,
@@ -34,6 +35,7 @@ pub enum Fader {
     rename_all = "camelCase",
     rename_all_fields = "camelCase"
 )]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum Command {
     /// Start, or Stop while playing.
     StartStop,

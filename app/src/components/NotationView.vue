@@ -89,8 +89,8 @@ const countRows = computed(() =>
       .filter((c) => inBar(c.tick, bar))
       .map((c) => ({
         x: layout.xAt(c.tick),
-        label: t.letters[c.label] ?? c.label,
-        beat: c.label !== "и",
+        label: c.label === "and" ? t.and : String(c.label.beat),
+        beat: c.label !== "and",
       })),
   ),
 );
@@ -152,10 +152,10 @@ function value(label: string) {
           <template v-for="n in layouts[bar]?.notes ?? []" :key="n.tick">
             <span
               v-if="n.event.konnakol"
-              :class="{ ta: n.event.konnakol === 'т' }"
+              :class="{ ta: n.event.konnakol === 'ta' }"
               :style="{ left: `${n.x}px` }"
             >
-              {{ t.letters[n.event.konnakol] ?? n.event.konnakol }}
+              {{ t.syllables[n.event.konnakol] }}
             </span>
           </template>
         </div>

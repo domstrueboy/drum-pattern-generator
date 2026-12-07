@@ -29,8 +29,8 @@ pub use groove_file::{GROOVE_VERSION, GrooveError, GrooveFile, HitFile, PartsFil
 pub use groove_folder::{GrooveEntry, GrooveFolder};
 pub use kit_folder::{KitEntry, KitFolder};
 pub use names::{
-    ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
-    PulseName, SubdivisionName,
+    ClickSoundName, CountName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName,
+    PresetName, PulseName, SubdivisionName, SyllableName,
 };
 pub use notation::{CountView, Event, Group, Notation, NoteHit, Tuplet, notation};
 pub use parts::{
@@ -41,8 +41,8 @@ pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, blink, lights
 pub use session::Session;
 pub use settings::{Language, Rotation, Theme, View};
 pub use snapshot::{
-    BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, KickView, KitError, KitView,
-    LIMITS, Limits, MixerView, RandomView, SamplesView, Snapshot, SnareView,
+    AppSnapshot, BarSkipView, ChannelView, EditorView, GroovesError, HiHatView, KickView, KitError,
+    KitView, LIMITS, Limits, MixerView, RandomView, SamplesView, Snapshot, SnareView,
 };
 pub use state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};
 pub use user_kit::{Layer, NeedsNormal, Sample, Samples, UserKit};

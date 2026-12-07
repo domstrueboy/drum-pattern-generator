@@ -1,21 +1,21 @@
 import { onMounted, onUnmounted, ref, watch } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import type { Command, Instrument, Layer, Playhead, Snapshot } from "./session";
+import type { AppSnapshot, Command, Instrument, Layer, Playhead } from "./session";
 
 // One snapshot for the whole screen: every component reads the same one.
-const state = ref<Snapshot | null>(null);
+const state = ref<AppSnapshot | null>(null);
 
 async function send(command: Command) {
-  state.value = await invoke<Snapshot>("send", { command });
+  state.value = await invoke<AppSnapshot>("send", { command });
 }
 
 /** Opens the system's file picker for the kit editor; Rust reads the file. */
 async function pickSample(instrument: Instrument, layer: Layer) {
-  state.value = await invoke<Snapshot>("pick_sample", { instrument, layer });
+  state.value = await invoke<AppSnapshot>("pick_sample", { instrument, layer });
 }
 
 async function refresh() {
-  state.value = await invoke<Snapshot>("snapshot");
+  state.value = await invoke<AppSnapshot>("snapshot");
 }
 
 /** The session's latest snapshot, and a way to send it commands. */

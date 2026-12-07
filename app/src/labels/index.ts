@@ -1,0 +1,147 @@
+// Every label on the screen, in each language: the one Settings chose,
+// or the phone's. Reading a label during render follows a change of
+// language at once. Each language's words are in its own file.
+
+import { shallowRef } from "vue";
+import type {
+  ClickSound,
+  Crash,
+  DrumInstrument,
+  Feel,
+  HiHatAccents,
+  Language,
+  Preset,
+  Pulse,
+  Subdivision,
+  Syllable,
+  Theme,
+} from "../session";
+import { en } from "./en";
+import { ru } from "./ru";
+
+export interface Labels {
+  bars: string;
+  stacked: string;
+  scrolled: string;
+  barSkip: string;
+  metronome: string;
+  bpm: string;
+  less: string;
+  more: string;
+  muchLess: string;
+  muchMore: string;
+  clickSounds: Record<ClickSound, string>;
+  subdivisions: Record<Subdivision, string>;
+  theme: string;
+  sound: string;
+  grooves: string;
+  settings: string;
+  tapTempo: string;
+  start: string;
+  stop: string;
+  drums: string;
+  instruments: Record<DrumInstrument, string>;
+  solo: string;
+  mute: string;
+  notation: string;
+  kit: string;
+  /** The count's 8th between beats: 1 & 2 &. */
+  and: string;
+  /** Konnakol's syllables, as written under the notes. */
+  syllables: Record<Syllable, string>;
+  /** The triplet mark in the note-value row: 8t. */
+  triplet: string;
+  back: string;
+  presets: Record<Preset, string>;
+  kits: string;
+  myKits: string;
+  newKit: string;
+  edit: string;
+  delete: string;
+  /** Delete's second press, to be sure. */
+  deleteSure: string;
+  name: string;
+  normalSample: string;
+  ghostSample: string;
+  pickFile: string;
+  removeFile: string;
+  /** The preset playing where the kit has no file. */
+  fill: string;
+  save: string;
+  cancel: string;
+  kitErrors: {
+    load: (instrument: string, detail: string) => string;
+    needsNormal: string;
+    noName: string;
+    storage: (detail: string) => string;
+  };
+  myGrooves: string;
+  open: string;
+  groovesErrors: { noName: string; storage: (detail: string) => string };
+  screenOff: string;
+  /** What Play with the screen off does, on and off. */
+  screenOffHint: { on: string; off: string };
+  on: string;
+  language: string;
+  /** Each language in itself, so it's found whatever the screen reads. */
+  languages: Record<Language, string>;
+  holdRotation: string;
+  freeRotation: string;
+  fewer: string;
+  plenty: string;
+  themeRows: { dark: string; light: string };
+  themes: Record<Theme, string>;
+  crash: string;
+  crashNever: string;
+  crashOnce: string;
+  /** "Every 4 bars" and on, from the bar count. */
+  crashEvery: (bars: number) => string;
+  invert: string;
+  off: string;
+  pulse: string;
+  pulses: Record<Pulse, string>;
+  random: string;
+  previousVariant: string;
+  nextVariant: string;
+  /** The ghost notes Random frame's caption. */
+  wholePattern: string;
+  density: string;
+  feel: string;
+  feels: Record<Feel, string>;
+  accents: string;
+  /** The snare's accents: hits added on top of the time feel's. */
+  extraAccents: string;
+  hiHatAccents: Record<HiHatAccents, string>;
+  none: string;
+  ghosts: string;
+  generate: string;
+  difficulty: string;
+  baseKicks: string;
+  extraKicks: string;
+}
+
+const phone: Labels = navigator.language.toLowerCase().startsWith("ru") ? ru : en;
+const chosen = shallowRef<Labels>(phone);
+
+/** Each label read from the language chosen now. */
+const labels = new Proxy({} as Labels, {
+  get: (_, key) => chosen.value[key as keyof Labels],
+});
+
+/** Switches every label to Settings' language. */
+export function setLanguage(language: Language) {
+  chosen.value = language === "english" ? en : language === "russian" ? ru : phone;
+  document.documentElement.lang = chosen.value === ru ? "ru" : "en";
+}
+
+/** The labels in the screen's language. */
+export function useLabels(): Labels {
+  return labels;
+}
+
+/** Where the crash plays, as its menu names it. */
+export function crashLabel(rule: Crash): string {
+  if (rule === "never") return labels.crashNever;
+  if (rule === "once") return labels.crashOnce;
+  return labels.crashEvery(rule.every);
+}

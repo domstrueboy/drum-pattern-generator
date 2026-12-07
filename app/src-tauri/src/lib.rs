@@ -15,8 +15,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::Instant;
 
-use dpg_session::{Command, Playhead, Session, Snapshot};
-use serde::Serialize;
+use dpg_session::{AppSnapshot, Command, Playhead, Session};
 use tauri::{Manager, State};
 
 use crate::output::Audio;
@@ -38,20 +37,6 @@ pub(crate) struct Shell {
 pub(crate) struct App {
     pub(crate) shell: Mutex<Shell>,
     pub(crate) started: Instant,
-}
-
-/// The session's state plus the output's.
-#[derive(Serialize, Default)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct AppSnapshot {
-    /// Why there's no sound, if there isn't.
-    error: Option<String>,
-    device: String,
-    rate: u32,
-    latency_ms: f64,
-    xruns: u32,
-    #[serde(flatten)]
-    session: Option<Snapshot>,
 }
 
 /// Runs `f` on the session, once the output is open, then reports the

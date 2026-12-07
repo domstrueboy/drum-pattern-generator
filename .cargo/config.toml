@@ -1,0 +1,3 @@
+[env]
+# Where dpg-session's tests write the UI's wire types (ts-rs).
+TS_RS_EXPORT_DIR = { value = "app/src/generated", relative = true }

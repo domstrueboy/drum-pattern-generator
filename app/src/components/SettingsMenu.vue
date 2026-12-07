@@ -3,8 +3,8 @@
 // own colours; a choice shows at once and the menu stays open to try
 // another. Then Play with the screen off, and the language.
 import { useLabels } from "../labels";
-import { DARK, LIGHT, LOOKS, type Theme } from "../look";
-import type { Language, SessionState } from "../session";
+import { DARK, LIGHT, LOOKS } from "../look";
+import type { Language, SessionState, Theme } from "../session";
 import { useSession } from "../useSession";
 import MenuPanel from "./MenuPanel.vue";
 

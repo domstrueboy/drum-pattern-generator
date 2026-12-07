@@ -10,16 +10,14 @@ import NotationView from "./components/NotationView.vue";
 import TransportRow from "./components/TransportRow.vue";
 import { setLanguage } from "./labels";
 import { LOOKS } from "./look";
-import { ROTATIONS, type SessionState } from "./session";
+import { ROTATIONS } from "./session";
 import { usePlayhead, useRefresh, useSession } from "./useSession";
 
 const { state } = useSession();
 useRefresh();
 
 // The session's part, once an output has opened.
-const s = computed(() =>
-  state.value?.bpm !== undefined ? (state.value as SessionState) : null,
-);
+const s = computed(() => state.value?.session ?? null);
 
 // Settings' theme: its colours, and dark ink on a light one.
 watchEffect(() => {

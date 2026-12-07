@@ -18,6 +18,7 @@ mod tests;
 
 /// Where the sound is in the notation, and the kit's lights.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct Playhead {
     /// The tick within the pattern, between whole ticks while gliding.
     pub tick: f64,
@@ -31,6 +32,7 @@ pub struct Playhead {
 /// hard it is, fading over [`LIGHT_SECONDS`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct Lit {
     /// The hi-hat.
     pub hi_hat: f32,

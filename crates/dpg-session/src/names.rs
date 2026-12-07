@@ -3,7 +3,7 @@
 
 use dpg_engine::{CrashRule, Subdivision};
 use dpg_samples::{ClickSound, Preset};
-use drum_patterns::{Feel, HiHatAccents, HitKind, Instrument, NoteValue};
+use drum_patterns::{CountLabel, Feel, HiHatAccents, HitKind, Instrument, NoteValue, Syllable};
 use serde::{Deserialize, Serialize};
 
 #[cfg(test)]
@@ -15,6 +15,7 @@ macro_rules! names {
     ($(#[$meta:meta])* $name:ident => $model:ty { $($variant:ident = $label:literal => $value:path),* $(,)? }) => {
         $(#[$meta])*
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+        #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
         pub enum $name {
             $(
                 #[doc = concat!("`", $label, "`")]
@@ -125,10 +126,20 @@ names! {
     }
 }
 
+names! {
+    /// A konnakol syllable; the UI writes it in the screen's language.
+    SyllableName => Syllable {
+        Ta = "ta" => Syllable::Ta,
+        Ka = "ka" => Syllable::Ka,
+        Ki = "ki" => Syllable::Ki,
+    }
+}
+
 /// Where the crash plays, as its menu writes it: `"never"`, `"once"` or
 /// `{"every": 4}`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum CrashName {
     /// Not at all.
     Never,
@@ -154,6 +165,27 @@ impl From<CrashRule> for CrashName {
             CrashRule::Never => Self::Never,
             CrashRule::Once => Self::Once,
             CrashRule::Every(bars) => Self::Every(bars),
+        }
+    }
+}
+
+/// One label of the 8th count: `{"beat": 1}` or `"and"`; the UI writes it
+/// in the screen's language.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
+pub enum CountName {
+    /// A beat, numbered from 1 in each bar.
+    Beat(u8),
+    /// The 8th between beats.
+    And,
+}
+
+impl From<CountLabel> for CountName {
+    fn from(label: CountLabel) -> Self {
+        match label {
+            CountLabel::Beat(n) => Self::Beat(n),
+            CountLabel::And => Self::And,
         }
     }
 }

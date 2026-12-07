@@ -185,7 +185,16 @@ fn konnakol_sits_under_notes_only() {
         .flat_map(|g| &g.events)
         .map(|e| e.konnakol)
         .collect();
-    assert_eq!(syllables[..4], [Some("т"), Some("к"), Some("т"), None]);
+    use SyllableName::{Ka, Ta};
+    assert_eq!(syllables[..4], [Some(Ta), Some(Ka), Some(Ta), None]);
+}
+
+#[test]
+fn a_triplets_middle_note_is_ki_not_ka() {
+    let n = notation(&bar(&[0, 4, 8]));
+    let syllables: Vec<_> = n.bars[0][0].events.iter().map(|e| e.konnakol).collect();
+    use SyllableName::{Ki, Ta};
+    assert_eq!(syllables, [Some(Ta), Some(Ki), Some(Ta)]);
 }
 
 #[test]
@@ -195,7 +204,11 @@ fn the_count_says_each_8th() {
         .into_iter()
         .map(|c| c.label)
         .collect();
-    assert_eq!(labels, ["1", "и", "2", "и", "3", "и", "4", "и"]);
+    use CountName::{And, Beat};
+    assert_eq!(
+        labels,
+        [Beat(1), And, Beat(2), And, Beat(3), And, Beat(4), And]
+    );
 }
 
 #[test]
