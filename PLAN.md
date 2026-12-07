@@ -516,6 +516,15 @@ Decided (the user, 2026-12-01): 9b, 9c, 9d, 9f, 9g, 9h, 9i, 9j and 9m
 agreed, as recommended; 9o - menus stay under the kit, so nothing on
 the screen moves. 9e waits for 9n, which waits for the author.
 
+The author's answers (relayed by the user, 2026-12-07):
+
+| # | He says | Now |
+|---|---|---|
+| 9k | Both readings are right: base kicks keep avoiding basic's 2 and 4; a kick under the moved snare goes | Ready: 9.7 |
+| 9l | Everything moves to the triplet grid, "from 8 to 12", snare and kicks too | 16ths, 4т/16т and the "и" places still open (spec question 2). 9.9, after he answers |
+| 9n | Kits are added, deleted and edited on purpose; a drum's new sound edits the kit playing. Presets editable but restorable to factory; or copied and the copy edited; or a new kit on the base of an existing one. "As the Nux DP-2000 does it" | A new kit model, not our recommendation: 9.8, with 9e. When a change is kept and how presets reset is spec question 5 |
+| 9p | Later; for now nothing but the generated sounds ships, users add their own | Closed: as today |
+
 Order:
 
 | Sub-step | What |
@@ -526,7 +535,9 @@ Order:
 | 9.4 | 9g: hi-hat Random endless, back and forward. Changes the groove file: version 2, reading version 1 (grooves are saved on the test phone now) |
 | 9.5 | 9h, 9i: accents and ghost notes repeat each bar; Random beside each |
 | 9.6 | 9j: kick Random |
-| 9.7 | 9k, 9l, 9n with 9e, 9p - once the author answers |
+| 9.7 | 9k: half and double time move only the snare; kicks placed against basic's 2 and 4, a kick under the moved snare left out. In `drum-patterns`, so the looper gets it |
+| 9.8 | 9n with 9e: the kit model - presets edited and restored, copy, new from a kit, a load button on each drum's row, narrower drum buttons |
+| 9.9 | 9l: the triplet grid - once the author answers spec question 2 |
 
 What each touches (planned 2026-12-02). Every sub-step also updates
 the spec, both languages' labels and this file.

@@ -185,6 +185,10 @@ Random off; **◀** brings it back.
   starts over with each loop of it (the author, 2026-11-30): 1 bar
   repeats every bar; 2 bars drift for 2 bars, then start again. The
   last gap before the loop is shorter: in 1 bar of 8., a 16th.
+  A triplet pulse (4т, 8т, 16т) takes the whole groove onto the
+  triplet grid, snare and kicks too: what sits on 8ths - 8 a bar -
+  sits on 8th triplets, 12 a bar (the author, by 2026-12-07). The rest
+  of the rule is an open question (2).
 - **Accents:** off, on the beats (`1 2 3 4`, the default), or on the
   `и` between them, as in disco or funk - on the hits the pulse lands
   there; a pulse that never lands on the `и` (8th triplets) gets none.
@@ -204,6 +208,12 @@ Random off; **◀** brings it back.
   | basic | beats 2 and 4 |
   | half time | beat 3 only |
   | double time | every "и" - four a bar: 2 and 4 counted at double speed |
+
+  Half and double time move only the snare; kicks and hi-hats stay
+  where they are in basic (the author, by 2026-12-07). Base kicks keep
+  avoiding basic's 2 and 4, even when the snare has moved off them;
+  where the moved snare lands on a kick, the snare wins and that kick
+  is left out.
 
 - **Extra accents** (Russian **Доп. акценты**) a bar: **None** (a groove starts with none), 1, 2, 3 or 4
   accented snare hits on the 8ths
@@ -269,6 +279,19 @@ Users can also make their own kits from their own samples and save them;
 a saved kit is listed with the presets and chosen the same way.
 Recording happens outside the app for now.
 
+Planned (step 9.8), the author's rule, by 2026-12-07, after his Nux
+DP-2000: kits are added, deleted and edited on purpose.
+
+- **A sound per drum:** each drum's row has a load button; the new
+  sound goes into the kit playing, which is edited by it.
+- **Presets are editable and restorable:** a preset changed this way
+  can be reset to its factory sounds.
+- **Copy:** a kit - a preset too - can be copied, and the copy edited.
+- **New kit:** made from scratch on the base of an existing kit.
+
+The app ships only its own synthesized sounds; any other sound is the
+user's, added by them (the author, by 2026-12-07).
+
 Accents and ghost notes: each instrument holds 1 or 2 samples, and the
 user can assign each one.
 
@@ -327,21 +350,21 @@ ship, a drawing of our own stands in.
 For the author. Answers replace the question with the rule.
 
 From the author's feedback on the 0.1.0 draft (2026-11-30); the whole
-triage is in PLAN.md, step 9. He offered to explain the first two in
-person.
+triage is in PLAN.md, step 9. He answered the first round by
+2026-12-07: half and double time, the sound per drum and the built-in
+samples are rules now, in their sections. Numbers are kept, so the
+answers can be traced.
 
-1. **Half and double time:** only the snare moves; kicks and hi-hats
-   stay, and where the snare lands on a kick, the snare wins. Our
-   reading: base kicks are still placed away from the basic feel's 2
-   and 4, and a kick under the new snare is left out. Right?
-2. **Triplet pulses:** how does each part follow a triplet hi-hat -
-   the displaced kicks on the triplet grid, the "и" accent on the third
-   of three? Which other hits move, and where to?
-3. **A sound per drum:** with a load icon on each drum's row, where
-   does the new sound go? Our recommendation: into a kit of one's own,
-   made from the kit playing and saved at once; naming and deleting
-   kits stay in the Sound menu.
-4. **Samples from Addictive Drums or Slate** can't be built into the
-   app: their licences allow playing them, not handing them out. What
-   could ship: a free (CC0) kit, a kit he records himself, or a
-   licence bought for it. Which?
+2. **Triplet pulses - the rest of the grid:** 8ths go to 8th triplets
+   (12 a bar), snare and kicks too. Then:
+   - Do the 16ths - ghost notes, extra kicks - go to 16th triplets
+     (24 a bar)?
+   - Does 4т take the 8th-triplet grid as 8т does, and 16т the 16th
+     triplets?
+   - Where do the "и"-based places go: double time's snare, extra
+     accents, the hi-hat's "и" accent - on the third of each three, as
+     he first said?
+   - What stays on the beat: basic's 2 and 4, the kick on the 1?
+5. **Editing a kit, as the DP-2000 does it:** is a change kept at once,
+   or only on Save? Is a preset reset one preset at a time, or all
+   together?
