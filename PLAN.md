@@ -71,7 +71,8 @@ Settled; worth not re-litigating without a new reason.
 ## Open decisions
 
 - **Licence.** MIT for now, as the looper (the user, 2026-11-30); the
-  author has a say before the repo goes public.
+  author has a say before the repo goes public. Selling the app (step
+  16) may change it.
 - **Remote.** A GitHub repo on the personal account, private for now
   (the user, 2026-11-30); public only if the author agrees.
 
@@ -104,6 +105,12 @@ Ordered. One step at a time, each a commit.
    along; #19 goes with whichever step opens those files.
 2. The author's verdict on 0.4.0 - 9.7, the kit model, and whether the
    smaller kit drawing still taps well.
+3. Then, in this order: step 14 (notes by hand, after 9.9 - the
+   triplet grid decides where a note can go; its five questions go to
+   the user first), step 15 (the UI/UX
+   session, once every function is in). Steps 12 and 13 don't depend
+   on them. Step 16 (distribution and income) after the first real
+   release - its model may be wanted before step 15's choice.
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -510,7 +517,7 @@ placeholders to him too.
 | 9o | Submenus open right under the button pressed (Bar skip under the Bars row) | Clash | The user's call (2026-11-30): every menu under the kit, so nothing moves. The user settles it |
 | 9p | Presets from Addictive Drums or Slate samples | Licence | Can't ship (rule 5, their licences). Options: a CC0 kit, a kit he records himself, a licence bought. Ask him |
 | - | Trim a sample: a waveform with start and end handles | Later | Silence at both ends is cut already (`dpg-samples` trim); an editor goes to *Later* |
-| - | Tap notes into the staff, the menus following | Later | Big: the menus would have to read a hand-made groove. To discuss |
+| - | Tap notes into the staff, the menus following | Later | Big: the menus would have to read a hand-made groove. Step 14 (the user, 2026-12-07) |
 
 Decided (the user, 2026-12-01): 9b, 9c, 9d, 9f, 9g, 9h, 9i, 9j and 9m
 agreed, as recommended; 9o - menus stay under the kit, so nothing on
@@ -710,12 +717,106 @@ In looper-pedal's step 14.
 
 Needs a Mac and an Apple developer account.
 
+### 14. Notes by hand
+
+Asked by the author (2026-11-30) and taken up by the user (2026-12-07):
+tap to add or remove a note. After 9.9, as the triplet grid decides
+where a note may go.
+
+**Decided (the user, 2026-12-07):** a tapped note adds to the generated
+pattern, and the settings follow as if the generator had placed it.
+
+How (the agent's reading, to confirm): a tapped note is a **pin** of its
+part. The part's count includes it, and the generator places the rest
+around it - so a pin is a note the generator was told to keep, not an
+edit laid over the result. A note tapped away is a pin too: a place the
+generator must leave empty, the count one less.
+
+| Tapped | Joins | The setting |
+|---|---|---|
+| Snare, full, off the main hits | Accents | Generate: +1, at that place in every bar (it repeats them). Random: +1 in that bar |
+| Snare, ghost | Ghost notes | Generate: +1 a bar, in every bar. Random: +1 for the pattern, in that bar |
+| Kick on an 8th | Base kicks | +1 a bar - question 2 |
+| Kick between the 8ths | Extra kicks | +1 a bar - question 2; Random: +1 for the pattern |
+| Snare main hit, any hi-hat | - | No count to follow: a plain edit, the part marked `Hi-hat *`, cleared by its Pulse, Feel or Random |
+
+About 1.5 times 9.8, in four:
+
+| Sub-step | What |
+|---|---|
+| 14a | `drum-patterns`: each generator takes pins - places it must fill and must leave empty - and places the rest around them. New functions beside today's, so the looper's calls stay as they are; tests |
+| 14b | `dpg-session`: pins per part, a tap turned into a pin and a count, the menus' counts following. Kept in the groove file and `state.json` (a field added, v2 stays); tests |
+| 14c | The UI: where a tap lands and what it places |
+| 14d | The menus: the counts shown, a part with plain edits marked |
+
+Open, for the user before 14a:
+
+1. **Generate or Random on a part with pins.** (a) Keeps the pins,
+   places the rest afresh; (b) places everything afresh, the pins
+   gone, the count kept. Recommended: (a) - a tap is meant; a pin
+   goes by tapping it away.
+2. **Kicks, whose count is a bar's but whose places differ in each
+   bar.** A kick tapped into bar 2 of 4: (a) the count +1, the other
+   bars getting one more each at random; (b) that bar only, the menu
+   showing a range (`2-3`). Recommended: (a) - the setting stays one
+   number, as the user decided.
+3. **A count lowered below its pins** (3 tapped, the menu set to 2).
+   Recommended: the latest pin goes.
+4. **Where to tap.** A bar across a phone gives a 16th about 20 px - a
+   triplet 16th 14 - under the 40 px every button keeps. Options: (a)
+   on the notes as drawn, too small to hit; (b) an edit mode: a grid, a
+   row per drum, a column per step, 40 px each, one bar or half a bar
+   at a time, the notation above showing the result; (c) tap near a
+   note, then nudge it with arrows. Recommended: (b).
+5. **What a tap places:** a cycle - none, normal, accent, ghost (the
+   snare's) - or long press for the kind. Recommended: the cycle, as
+   step sequencers do.
+
+### 15. A UI/UX session
+
+Asked by the user (2026-12-07), once every function is in (after
+step 14): the agent studies how the app is used and suggests a
+smoother, more convenient UI. No code until the user picks.
+
+| Sub-step | What |
+|---|---|
+| 15a | **The walk-through:** the main tasks done on the test phone, recorded with screenshots - start a groove, change each part, a kit of one's own, save and open a groove, play along. Each friction a finding: taps, scrolling, what's hidden, what's far from what it changes |
+| 15b | **The variants:** for each area, two or three UI ideas, drawn as mockups the user can compare, with what each costs to build |
+| 15c | **The choice,** then the build, a step per area |
+
+Known already, to look at first: menus open under the kit, so a menu
+needs scrolling to reach (9o, the user's call - open again here); the
+Sound menu has grown long; the status bar covers the page when
+scrolled; the kit drawing's taps (about 34 px since 9.8c).
+
+### 16. Distribution and income
+
+Asked by the user (2026-12-07): after the first real release, find out
+how to get the app to its people and earn a little from it - the US
+market first, others if they pay off. Research first, no code until
+the user picks.
+
+| Sub-step | What |
+|---|---|
+| 16a | **The research**, a report with sources and a recommendation: who buys (drummers, learners, teachers, schools) and where they look; the competitors and their prices; the stores (Google Play, later the App Store, for Windows the Microsoft Store, itch.io or a site of our own); the markets (the US, then the EU, the UK, others - prices per country); the models (paid, free with a one-time unlock, tips, a subscription; no ads in a practice tool); what each costs to set up - fees, a merchant account, taxes and payouts where the user lives, store rules on privacy and content |
+| 16b | **The choice,** with the author: the spec is his, so his share and his say come before any price |
+| 16c | **The setup:** store listings (text, screenshots, a short video, in English first), the price or the unlock in the app, the payout |
+
+To settle on the way:
+
+- **The licence.** MIT and a public repo let anyone build the app free;
+  selling it then means selling the convenience. A paid app may want
+  the repo private or another licence - decided with the author
+  (*Open decisions*).
+- **What may be sold.** Only sounds we may ship (rule 5): a kit sold
+  inside the app needs its own licence.
+- **If the app goes free with a paid unlock,** what's locked shapes the
+  screen - then 16a's model should be known before step 15's choice.
+
 ## Later (unordered)
 
 - A sample editor: a waveform with start and end handles (the author,
   2026-11-30). Silence at both ends is already cut on loading.
-- Tapping notes into the staff, the menus following (the author,
-  2026-11-30).
 - Tune the presets and the six clicks by ear - good enough for the MVP
   (the user, 2026-11-30). `render_presets` writes them to `samples/`.
 - Recording samples inside the app (needs the mic and an input stream -
