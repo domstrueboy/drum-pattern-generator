@@ -807,6 +807,15 @@ needs scrolling to reach (9o, the user's call - open again here); the
 Sound menu has grown long; the status bar covers the page when
 scrolled; the kit drawing's taps (about 34 px since 9.8c).
 
+Asked by the user (2026-12-10):
+
+- **Tempo in a block of its own:** BPM and Tap tempo together - the
+  tempo is the drums' as much as the metronome's - and the metronome's
+  band one line, without the BPM. The spec's screen table changes with
+  it.
+- **The menus look raw** - Sound, Grooves and Settings above all: a
+  real design for them, not only a tidy-up.
+
 ### 16. Distribution and income
 
 Asked by the user (2026-12-07): after the first real release, find out
@@ -833,8 +842,21 @@ To settle on the way:
 
 ## Later (unordered)
 
-- A sample editor: a waveform with start and end handles (the author,
-  2026-11-30). Silence at both ends is already cut on loading.
+- A sample's level and length: a waveform with start and end handles
+  (the author, 2026-11-30) - silence at both ends is already cut on
+  loading - and a level per file: the user's own samples play quieter
+  than the presets (the user, 2026-12-10). Options: a gain per file in
+  `kit.json`, set by ear; or each file matched to the presets' level on
+  loading. The drum's fader only moves all of its sounds together.
+- **Modes** (the user, 2026-12-10), one app, chosen at the start or in
+  Settings:
+  - *Pattern notes* - today's: generate, read and practise a groove.
+  - *Song*, as a drum pedal plays it: a song in parts (intro, verse,
+    chorus, outro), each a groove, with fills and transitions between
+    them, moved on by a tap - and, for hands-free playing, a footswitch
+    (Bluetooth or MIDI) to look into.
+  - *The looper's drum machine* - with step 12; maybe a bass line
+    following the groove, to think through.
 - Tune the presets and the six clicks by ear - good enough for the MVP
   (the user, 2026-11-30). `render_presets` writes them to `samples/`.
 - Recording samples inside the app (needs the mic and an input stream -
