@@ -4,7 +4,8 @@
 use serde::Deserialize;
 
 use crate::names::{
-    CrashName, FeelName, HiHatAccentsName, InstrumentName, PresetName, PulseName, SubdivisionName,
+    CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName, PulseName,
+    SubdivisionName,
 };
 use crate::parts::{RandomPart, RandomStep};
 use crate::settings::{Language, Rotation, Theme, View};
@@ -197,6 +198,17 @@ pub enum Command {
     },
     /// Extra kicks' Generate.
     GenerateExtraKicks,
+    /// A note set by hand: tapped in, changed or tapped away. The part
+    /// it belongs to follows - its count changes - and nothing else moves.
+    Note {
+        /// The drum: hi-hat, snare or kick.
+        instrument: InstrumentName,
+        /// Ticks from the pattern's start.
+        tick: u32,
+        /// How hard; `null` takes the note away.
+        #[serde(default)]
+        kind: Option<KindName>,
+    },
     /// Saves the groove playing as a new saved groove.
     SaveGroove {
         /// What the Grooves menu will list it as.

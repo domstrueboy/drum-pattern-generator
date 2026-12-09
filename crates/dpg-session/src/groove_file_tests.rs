@@ -1,4 +1,5 @@
 use dpg_engine::Engine;
+use drum_patterns::Instrument;
 
 use super::*;
 use crate::command::Command;
@@ -156,6 +157,68 @@ fn a_version_1_set_out_of_range_is_refused() {
         GrooveFile::from_json(&json.to_string()),
         Err(GrooveError::Invalid("hi-hat variants"))
     );
+}
+
+/// [`worked_groove`] with a ghost note tapped in, a hi-hat tapped away
+/// and the snare's first main hit made an accent.
+fn tapped_groove() -> (Session, Engine) {
+    let (mut s, engine) = worked_groove();
+    let free = (0..96)
+        .step_by(3)
+        .find(|&t| t % 6 != 0 && s.pattern.get(t, Instrument::Snare).is_none())
+        .unwrap();
+    for (instrument, tick, kind) in [
+        (InstrumentName::Snare, free, Some(KindName::Ghost)),
+        (InstrumentName::HiHat, 0, None),
+        (InstrumentName::Snare, 12, Some(KindName::Accent)),
+    ] {
+        s.apply(
+            Command::Note {
+                instrument,
+                tick,
+                kind,
+            },
+            0.0,
+        );
+    }
+    (s, engine)
+}
+
+#[test]
+fn notes_set_by_hand_are_saved_and_opened() {
+    let (saved, _a) = tapped_groove();
+    let json = saved.groove().to_json();
+    assert!(json.contains("\"taps\""));
+    let file = GrooveFile::from_json(&json).unwrap();
+    let (mut other, _b) = session(99);
+    other.open_groove(&file).unwrap();
+    assert_eq!(other.groove(), saved.groove());
+    assert_eq!(other.parts.taps, saved.parts.taps);
+    assert_eq!(other.parts.build(), saved.parts.build());
+}
+
+#[test]
+fn a_groove_with_nothing_set_by_hand_writes_no_taps() {
+    let (saved, _a) = worked_groove();
+    assert!(!saved.groove().to_json().contains("taps"));
+}
+
+#[test]
+fn notes_set_by_hand_past_the_end_are_refused() {
+    let (saved, _a) = tapped_groove();
+    let (mut other, _b) = session(3);
+    let mut late = saved.groove();
+    late.parts.taps.edits[0].tick = 96;
+    assert_eq!(
+        other.open_groove(&late),
+        Err(GrooveError::Invalid("notes set by hand"))
+    );
+    let mut crash = saved.groove();
+    crash.parts.taps.edits[0].instrument = InstrumentName::Crash;
+    assert!(other.open_groove(&crash).is_err());
+    let mut pin = saved.groove();
+    pin.parts.taps.ghosts.as_mut().unwrap().on.push(500);
+    assert!(other.open_groove(&pin).is_err());
 }
 
 #[test]

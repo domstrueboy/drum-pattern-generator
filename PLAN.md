@@ -750,7 +750,7 @@ About 1.5 times 9.8, in four:
 | Sub-step | What |
 |---|---|
 | 14a | Done (2026-12-10): `drum-patterns` `Pins` - ticks tapped in and tapped away; each counted generator (accents, ghost notes, base, extra and Random kicks) takes them and places the rest around them. The looper's way in, `Groove`, passes none and is unchanged |
-| 14b | `dpg-session`: pins per part, a tap turned into a pin and a count, the menus' counts following. Kept in the groove file and `state.json` (a field added, v2 stays); tests |
+| 14b | Done (2026-12-10): `dpg-session` `Taps` and the `note` command (`{instrument, tick, kind}`, `kind: null` takes it away): pins per counted part, edits for the rest, the counts following (`Parts::shown`, the menus' setters). Kept in the groove file's `parts.taps` - left out while empty, so v2 stays - and so in `state.json`; tests |
 | 14c | The UI: where a tap lands and what it places |
 | 14d | The menus: the counts shown (a range for kicks, rule 2 - what +, - and Generate do on a range, to settle then), a part with plain edits marked |
 
@@ -765,16 +765,18 @@ Decided (the user, 2026-12-07), as rules for 14a and 14b:
 3. **A count lowered below its pins** (3 tapped, the menu set to 2):
    the latest pin goes.
 
-How a count meets its pins (14a): the menu's count is what an untouched
-bar gets; a pin tapped in adds one to its bar, a pin tapped away takes
-one - so the session keeps the count and the pins, and shows the sum.
-A repeated part (Generate's accents and ghosts) counts its pins within
-one bar, so every bar changes alike; the rest count from the pattern's
-start. A pin stays even where the generator would never go - a kick on
-a snare. A bar's 1 tapped away under kick Random takes no count: the
-1s are outside it. Pins with no generator - the snare's main hits, the
-hi-hat - are 14b's plain edits; so is a pinned kick the feel's moved
-snare lands on (`snare_feel` removes it - 14b puts it back).
+How taps work (14a, 14b - the agent's choices, for the user to check):
+
+| Case | Rule |
+|---|---|
+| The first tap | Pins the whole groove: every counted part keeps the notes it plays as pins, its count at zero. A tap then moves nothing else - without it, a pin would shift the parts placed around it |
+| A menu's count | The count plus its pins - what `shown` gives, a range for a part each bar keeps. More adds notes around the pins; fewer takes from the count, then the latest pins (rule 3) |
+| Where a tap goes | Snare accent: Accents. Snare ghost off the main hits: Ghost notes. Kick: base (on an 8th), extra (between) or kick Random's. Generate's accents and ghosts repeat, so a tap there changes every bar |
+| Plain edits | The hi-hat; the snare's main hits; a normal snare off them; a ghost on a main hit's place. Pulse, Density and hi-hat Random clear the hi-hat's; Feel clears those on the main hits |
+| Generate, Random | Make their part afresh, its pins gone, its count as they left it (rule 1). A range gives the highest bar's - for now, 14d settles it |
+| Kicks and the feel | A pinned kick stays under the moved snare of half or double time; a kick not pinned still gives way (9k) |
+| Kick Random's 1s | Not counted: one tapped away stays empty and the count stays |
+| Bars | Taps in the bars kept stay; bars added repeat the bars there before |
 
 Open, for the user before 14c:
 

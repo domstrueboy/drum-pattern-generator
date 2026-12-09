@@ -3,14 +3,16 @@
 //! the parts placed around it may move.
 
 use drum_patterns::{
-    EXTRA_KICK_LEVELS, Feel, GHOST_LEVELS, HI_HAT_DENSITY, HiHatAccents, MAX_BARS, NoteValue,
-    Pattern, Pins, TimeSignature, base_kicks, extra_kicks, ghost_notes, ghost_notes_random,
+    EXTRA_KICK_LEVELS, Feel, GHOST_LEVELS, HI_HAT_DENSITY, HiHatAccents, Instrument, MAX_BARS,
+    NoteValue, Pattern, TimeSignature, base_kicks, extra_kicks, ghost_notes, ghost_notes_random,
     hi_hat_accents, hi_hat_pulse, hi_hat_random, kick_random, snare, snare_accents,
     snare_accents_random, snare_feel,
 };
 use rand::rngs::StdRng;
 use rand::{Rng, RngExt, SeedableRng};
 use serde::Deserialize;
+
+use crate::taps::{Counted, Taps};
 
 #[cfg(test)]
 #[path = "parts_tests.rs"]
@@ -135,11 +137,6 @@ impl Ladder {
         self.level
     }
 
-    /// A new count starts the ladder again from the easiest level.
-    fn set_count(&mut self, count: u8) {
-        *self = Self::new(count.min(MAX_COUNT));
-    }
-
     fn raise(&mut self, top: u8) {
         self.level = (self.level + 1).min(top);
     }
@@ -169,6 +166,8 @@ pub struct Parts {
     pub(crate) ghost_random: Random,
     pub(crate) kick_random_count: u8,
     pub(crate) kick_random: Random,
+    /// The notes set by hand.
+    pub(crate) taps: Taps,
 }
 
 impl Parts {
@@ -196,22 +195,30 @@ impl Parts {
             ghost_random: Random::default(),
             kick_random_count: KICK_RANDOM_COUNT,
             kick_random: Random::default(),
+            taps: Taps::default(),
         }
     }
 
     /// The pattern's length, 1 to [`MAX_BARS`].
+    /// Notes set by hand in the bars kept stay; bars added repeat them.
     pub fn set_bars(&mut self, bars: u8) {
-        self.bars = bars.clamp(1, MAX_BARS);
+        let bars = bars.clamp(1, MAX_BARS);
+        self.fit_taps(bars);
+        self.bars = bars;
     }
 
-    /// A pulse plays in full: choosing one turns Random off.
+    /// A pulse plays in full: choosing one turns Random off and the
+    /// hi-hat set by hand goes.
     pub fn set_pulse(&mut self, pulse: NoteValue) {
+        self.drop_edits(Instrument::HiHat);
         self.pulse = pulse;
         self.hi_hat_random.on = false;
     }
 
-    /// A press of a part's Random buttons.
+    /// A press of a part's Random buttons. The part is made afresh: its
+    /// notes set by hand go, its count stays as they left it.
     pub fn random(&mut self, part: RandomPart, step: RandomStep, rng: &mut impl Rng) {
+        self.unpin_random(part);
         let random = match part {
             RandomPart::HiHat => &mut self.hi_hat_random,
             RandomPart::Accents => &mut self.accent_random,
@@ -223,6 +230,7 @@ impl Parts {
 
     /// The share of Random's off-beat hits kept, in percent.
     pub fn set_density(&mut self, percent: u8) {
+        self.drop_edits(Instrument::HiHat);
         self.density = percent.min(100);
     }
 
@@ -231,33 +239,41 @@ impl Parts {
         self.hi_hat_accents = accents;
     }
 
-    /// Where the snare's main hits go; nothing else moves.
+    /// Where the snare's main hits go; nothing else moves. Main hits set
+    /// by hand go.
     pub fn set_feel(&mut self, feel: Feel) {
+        self.drop_main_hit_edits();
         self.feel = feel;
     }
 
     /// Accents a bar, where they were as far as the count allows - by
     /// Generate's rule or Random's, whichever plays.
     pub fn set_accents(&mut self, count: u8) {
-        self.accents = count.min(MAX_COUNT);
+        self.recount(Counted::Accents, count);
     }
 
     /// Generate: one bar's accents placed afresh, repeated in every bar;
     /// Random off.
     pub fn generate_accents(&mut self, rng: &mut impl Rng) {
+        self.unpin(Counted::Accents);
         self.snare_seed = rng.random();
         self.accent_random.on = false;
     }
 
     /// Ghost notes a bar, from the easiest level again; Random off.
     pub fn set_ghosts(&mut self, count: u8) {
-        self.ghosts.set_count(count);
-        self.ghost_random.on = false;
+        if self.ghost_random.on {
+            self.unpin(Counted::Ghosts);
+            self.ghost_random.on = false;
+        }
+        self.recount(Counted::Ghosts, count);
+        self.ghosts.level = 1;
     }
 
     /// Generate: one bar's ghost notes a level harder, placed afresh and
     /// repeated in every bar; Random off.
     pub fn generate_ghosts(&mut self, rng: &mut impl Rng) {
+        self.unpin(Counted::Ghosts);
         self.ghosts.raise(GHOST_LEVELS);
         self.ghost_seed = rng.random();
         self.ghost_random.on = false;
@@ -266,81 +282,107 @@ impl Parts {
     /// Ghost notes Random spreads over the whole pattern, 1 to
     /// [`MAX_COUNT`].
     pub fn set_ghost_random_count(&mut self, count: u8) {
-        self.ghost_random_count = count.clamp(1, MAX_COUNT);
+        let count = count.clamp(1, MAX_COUNT);
+        if self.ghost_random.on {
+            self.recount(Counted::Ghosts, count);
+        } else {
+            self.ghost_random_count = count;
+        }
     }
 
     /// Base kicks a bar, where they were as far as the count allows.
     pub fn set_base_kicks(&mut self, count: u8) {
-        self.base_kicks = count.min(MAX_COUNT);
-        self.kick_random.on = false;
+        self.kicks_by_hand();
+        self.recount(Counted::BaseKicks, count);
     }
 
     /// Generate: the base kicks placed afresh.
     pub fn generate_base_kicks(&mut self, rng: &mut impl Rng) {
+        self.kicks_by_hand();
+        self.unpin(Counted::BaseKicks);
         self.base_kick_seed = rng.random();
-        self.kick_random.on = false;
     }
 
     /// Extra kicks a bar, from the easiest level again.
     pub fn set_extra_kicks(&mut self, count: u8) {
-        self.extra_kicks.set_count(count);
-        self.kick_random.on = false;
+        self.kicks_by_hand();
+        self.recount(Counted::ExtraKicks, count);
+        self.extra_kicks.level = 1;
     }
 
     /// Generate: extra kicks a level harder, placed afresh.
     pub fn generate_extra_kicks(&mut self, rng: &mut impl Rng) {
+        self.kicks_by_hand();
+        self.unpin(Counted::ExtraKicks);
         self.extra_kicks.raise(EXTRA_KICK_LEVELS);
         self.extra_kick_seed = rng.random();
-        self.kick_random.on = false;
+    }
+
+    /// Base and extra kicks play: kick Random, if on, goes - its pins too.
+    fn kicks_by_hand(&mut self) {
+        if self.kick_random.on {
+            self.unpin(Counted::Kicks);
+            self.kick_random.on = false;
+        }
     }
 
     /// How many kicks Random adds to each bar's 1, over the whole
     /// pattern.
     pub fn set_kick_random_count(&mut self, count: u8) {
-        self.kick_random_count = count.clamp(1, MAX_COUNT);
+        let count = count.clamp(1, MAX_COUNT);
+        if self.kick_random.on {
+            self.recount(Counted::Kicks, count);
+        } else {
+            self.kick_random_count = count;
+        }
     }
 
     /// The pattern, built in the generator's order: snare and its
     /// accents, base kicks, extra kicks, ghost notes, each fitting around
     /// those before it; then the feel moves the snare's main hits, and the
     /// hi-hat goes on top. Where a part's Random is on, its variant
-    /// plays instead of the part's other rule.
+    /// plays instead of the part's other rule. Notes set by hand go last.
     pub fn build(&self) -> Pattern {
         let seeded = StdRng::seed_from_u64;
-        // Pins come in step 14b.
-        let none = &Pins::NONE;
         let mut pattern = Pattern::new(self.time, self.bars).expect("bars are kept in range");
         snare(&mut pattern);
         match self.accent_random.rng() {
             Some(mut rng) => {
-                snare_accents_random(&mut pattern, self.accents, none, &mut rng);
+                let pins = self.pins(Counted::Accents);
+                snare_accents_random(&mut pattern, self.accents, &pins, &mut rng);
             }
             None => snare_accents(
                 &mut pattern,
                 self.accents,
-                none,
+                &self.pins(Counted::Accents),
                 &mut seeded(self.snare_seed),
             ),
         }
         match self.kick_random.rng() {
-            Some(mut rng) => kick_random(&mut pattern, self.kick_random_count, none, &mut rng),
+            Some(mut rng) => {
+                let pins = self.pins(Counted::Kicks);
+                kick_random(&mut pattern, self.kick_random_count, &pins, &mut rng);
+            }
             None => {
                 let base = &mut seeded(self.base_kick_seed);
-                base_kicks(&mut pattern, self.base_kicks, none, base);
+                let pins = self.pins(Counted::BaseKicks);
+                base_kicks(&mut pattern, self.base_kicks, &pins, base);
                 let (count, level) = (self.extra_kicks.count, self.extra_kicks.level);
                 extra_kicks(
                     &mut pattern,
                     count,
                     level,
-                    none,
+                    &self.pins(Counted::ExtraKicks),
                     &mut seeded(self.extra_kick_seed),
                 );
             }
         }
         let level = self.ghosts.level;
+        let ghost_pins = self.pins(Counted::Ghosts);
         match self.ghost_random.rng() {
             Some(mut rng) => {
-                ghost_notes_random(&mut pattern, self.ghost_random_count, level, none, &mut rng);
+                let count = self.ghost_random_count;
+                ghost_notes_random(&mut pattern, count, level, &ghost_pins, &mut rng);
             }
             None => {
                 let count = self.ghosts.count;
@@ -348,7 +390,7 @@ impl Parts {
                     &mut pattern,
                     count,
                     level,
-                    none,
+                    &ghost_pins,
                     &mut seeded(self.ghost_seed),
                 );
             }
@@ -359,6 +401,7 @@ impl Parts {
             None => hi_hat_pulse(&mut pattern, self.pulse),
         }
         hi_hat_accents(&mut pattern, self.hi_hat_accents);
+        self.lay_taps(&mut pattern);
         pattern
     }
 }

@@ -189,7 +189,19 @@ count: number, } | { "type": "generateBaseKicks" } | { "type": "extraKicks",
 /**
  * Kicks a bar.
  */
-count: number, } | { "type": "generateExtraKicks" } | { "type": "saveGroove", 
+count: number, } | { "type": "generateExtraKicks" } | { "type": "note", 
+/**
+ * The drum: hi-hat, snare or kick.
+ */
+instrument: InstrumentName, 
+/**
+ * Ticks from the pattern's start.
+ */
+tick: number, 
+/**
+ * How hard; `null` takes the note away.
+ */
+kind: KindName | null, } | { "type": "saveGroove", 
 /**
  * What the Grooves menu will list it as.
  */

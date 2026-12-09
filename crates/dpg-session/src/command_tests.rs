@@ -56,6 +56,22 @@ fn commands_read_from_the_ui_json() {
         Command::KickRandomCount { count: 5 }
     );
     assert_eq!(
+        parse(r#"{"type":"note","instrument":"snare","tick":9,"kind":"ghost"}"#),
+        Command::Note {
+            instrument: InstrumentName::Snare,
+            tick: 9,
+            kind: Some(KindName::Ghost)
+        }
+    );
+    assert_eq!(
+        parse(r#"{"type":"note","instrument":"kick","tick":0}"#),
+        Command::Note {
+            instrument: InstrumentName::Kick,
+            tick: 0,
+            kind: None
+        }
+    );
+    assert_eq!(
         parse(r#"{"type":"view","view":"scrolled"}"#),
         Command::View {
             view: View::Scrolled

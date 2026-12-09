@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 
 use crate::names::{CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PulseName};
 use crate::parts::{Ladder, MAX_COUNT, MAX_VARIANTS, Parts, Random};
+use crate::taps::{Edit, Tapped, Taps};
 
 #[cfg(test)]
 #[path = "groove_file_tests.rs"]
@@ -109,6 +110,62 @@ pub struct PartsFile {
     /// The kicks Random's variants heard and the one playing.
     #[serde(default)]
     pub kick_variants: RandomFile,
+    /// The notes set by hand; left out while there are none.
+    #[serde(default, skip_serializing_if = "TapsFile::is_empty")]
+    pub taps: TapsFile,
+}
+
+/// The notes set by hand: each counted part's pins, once tapped, and the
+/// edits where no count follows.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TapsFile {
+    /// The snare accents'.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accents: Option<TappedFile>,
+    /// The ghost notes'.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ghosts: Option<TappedFile>,
+    /// The base kicks'.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub base_kicks: Option<TappedFile>,
+    /// The extra kicks'.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub extra_kicks: Option<TappedFile>,
+    /// Kick Random's.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kicks: Option<TappedFile>,
+    /// Hits set or taken away where no count follows.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub edits: Vec<EditFile>,
+}
+
+impl TapsFile {
+    /// Whether nothing was set by hand.
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+}
+
+/// A part's pins.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TappedFile {
+    /// The notes, in the order they were pinned.
+    pub on: Vec<u32>,
+    /// Places kept empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub off: Vec<u32>,
+}
+
+/// A hit set or taken away by hand.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EditFile {
+    /// Ticks from the first bar's start.
+    pub tick: u32,
+    /// What is hit.
+    pub instrument: InstrumentName,
+    /// How hard; `null` takes the hit away.
+    pub kind: Option<KindName>,
 }
 
 fn ghost_random_count() -> u8 {
@@ -318,6 +375,7 @@ impl PartsFile {
             kick_random_count: p.kick_random_count,
             kick_random: p.kick_random.on,
             kick_variants: history(&p.kick_random),
+            taps: TapsFile::pack(&p.taps),
         }
     }
 
@@ -356,12 +414,17 @@ impl PartsFile {
         if self.density > 100 {
             return Err(Invalid("density"));
         }
-        if !(1..=MAX_COUNT).contains(&self.ghost_random_count) {
+        // A part pinned by hand keeps its count at zero.
+        let lowest = |tapped: &Option<TappedFile>| u8::from(tapped.is_none());
+        if !(lowest(&self.taps.ghosts)..=MAX_COUNT).contains(&self.ghost_random_count) {
             return Err(Invalid("ghost notes Random count"));
         }
-        if !(1..=MAX_COUNT).contains(&self.kick_random_count) {
+        if !(lowest(&self.taps.kicks)..=MAX_COUNT).contains(&self.kick_random_count) {
             return Err(Invalid("kicks Random count"));
         }
+        let taps = self
+            .taps
+            .unpack(time.ticks_per_bar() * u32::from(self.bars))?;
         Ok(Parts {
             time,
             bars: self.bars,
@@ -383,6 +446,68 @@ impl PartsFile {
             ghost_random: random(self.ghost_random, &self.ghost_variants, "ghost variants")?,
             kick_random_count: self.kick_random_count,
             kick_random: random(self.kick_random, &self.kick_variants, "kick variants")?,
+            taps,
+        })
+    }
+}
+
+impl TapsFile {
+    fn pack(taps: &Taps) -> Self {
+        let tapped = |t: &Option<Tapped>| {
+            t.as_ref().map(|t| TappedFile {
+                on: t.on.clone(),
+                off: t.off.clone(),
+            })
+        };
+        Self {
+            accents: tapped(&taps.accents),
+            ghosts: tapped(&taps.ghosts),
+            base_kicks: tapped(&taps.base_kicks),
+            extra_kicks: tapped(&taps.extra_kicks),
+            kicks: tapped(&taps.kicks),
+            edits: taps
+                .edits
+                .iter()
+                .map(|e| EditFile {
+                    tick: e.tick,
+                    instrument: e.instrument.into(),
+                    kind: e.kind.map(Into::into),
+                })
+                .collect(),
+        }
+    }
+
+    /// Every tick checked against the pattern's length, `len`.
+    fn unpack(&self, len: u32) -> Result<Taps, GrooveError> {
+        let invalid = GrooveError::Invalid("notes set by hand");
+        let tapped = |t: &Option<TappedFile>| match t {
+            None => Ok(None),
+            Some(t) if t.on.iter().chain(&t.off).all(|&tick| tick < len) => Ok(Some(Tapped {
+                on: t.on.clone(),
+                off: t.off.clone(),
+            })),
+            Some(_) => Err(invalid.clone()),
+        };
+        let edits = self
+            .edits
+            .iter()
+            .map(|e| match e.instrument {
+                InstrumentName::Crash => Err(invalid.clone()),
+                _ if e.tick >= len => Err(invalid.clone()),
+                instrument => Ok(Edit {
+                    tick: e.tick,
+                    instrument: instrument.into(),
+                    kind: e.kind.map(Into::into),
+                }),
+            })
+            .collect::<Result<_, _>>()?;
+        Ok(Taps {
+            accents: tapped(&self.accents)?,
+            ghosts: tapped(&self.ghosts)?,
+            base_kicks: tapped(&self.base_kicks)?,
+            extra_kicks: tapped(&self.extra_kicks)?,
+            kicks: tapped(&self.kicks)?,
+            edits,
         })
     }
 }

@@ -209,6 +209,11 @@ impl Session {
             Command::GenerateBaseKicks => self.change(Parts::generate_base_kicks),
             Command::ExtraKicks { count } => self.change(|p, _| p.set_extra_kicks(count)),
             Command::GenerateExtraKicks => self.change(Parts::generate_extra_kicks),
+            Command::Note {
+                instrument,
+                tick,
+                kind,
+            } => self.change(|p, _| p.set_note(tick, instrument.into(), kind.map(Into::into))),
         }
     }
 

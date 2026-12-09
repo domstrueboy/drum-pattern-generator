@@ -19,6 +19,7 @@ mod session_kit;
 mod settings;
 mod snapshot;
 mod state;
+mod taps;
 mod user_kit;
 mod whole_file;
 
@@ -26,7 +27,10 @@ mod whole_file;
 mod test_util;
 
 pub use command::{Command, Fader};
-pub use groove_file::{GROOVE_VERSION, GrooveError, GrooveFile, HitFile, PartsFile, RandomFile};
+pub use groove_file::{
+    EditFile, GROOVE_VERSION, GrooveError, GrooveFile, HitFile, PartsFile, RandomFile, TappedFile,
+    TapsFile,
+};
 pub use groove_folder::{GrooveEntry, GrooveFolder};
 pub use kit_folder::{KitEntry, KitFolder};
 pub use names::{
