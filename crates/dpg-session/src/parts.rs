@@ -4,7 +4,7 @@
 
 use drum_patterns::{
     EXTRA_KICK_LEVELS, Feel, GHOST_LEVELS, HI_HAT_DENSITY, HiHatAccents, MAX_BARS, NoteValue,
-    Pattern, TimeSignature, base_kicks, extra_kicks, ghost_notes, ghost_notes_random,
+    Pattern, Pins, TimeSignature, base_kicks, extra_kicks, ghost_notes, ghost_notes_random,
     hi_hat_accents, hi_hat_pulse, hi_hat_random, kick_random, snare, snare_accents,
     snare_accents_random, snare_feel,
 };
@@ -307,22 +307,32 @@ impl Parts {
     /// plays instead of the part's other rule.
     pub fn build(&self) -> Pattern {
         let seeded = StdRng::seed_from_u64;
+        // Pins come in step 14b.
+        let none = &Pins::NONE;
         let mut pattern = Pattern::new(self.time, self.bars).expect("bars are kept in range");
         snare(&mut pattern);
         match self.accent_random.rng() {
-            Some(mut rng) => snare_accents_random(&mut pattern, self.accents, &mut rng),
-            None => snare_accents(&mut pattern, self.accents, &mut seeded(self.snare_seed)),
+            Some(mut rng) => {
+                snare_accents_random(&mut pattern, self.accents, none, &mut rng);
+            }
+            None => snare_accents(
+                &mut pattern,
+                self.accents,
+                none,
+                &mut seeded(self.snare_seed),
+            ),
         }
         match self.kick_random.rng() {
-            Some(mut rng) => kick_random(&mut pattern, self.kick_random_count, &mut rng),
+            Some(mut rng) => kick_random(&mut pattern, self.kick_random_count, none, &mut rng),
             None => {
                 let base = &mut seeded(self.base_kick_seed);
-                base_kicks(&mut pattern, self.base_kicks, base);
+                base_kicks(&mut pattern, self.base_kicks, none, base);
                 let (count, level) = (self.extra_kicks.count, self.extra_kicks.level);
                 extra_kicks(
                     &mut pattern,
                     count,
                     level,
+                    none,
                     &mut seeded(self.extra_kick_seed),
                 );
             }
@@ -330,11 +340,17 @@ impl Parts {
         let level = self.ghosts.level;
         match self.ghost_random.rng() {
             Some(mut rng) => {
-                ghost_notes_random(&mut pattern, self.ghost_random_count, level, &mut rng);
+                ghost_notes_random(&mut pattern, self.ghost_random_count, level, none, &mut rng);
             }
             None => {
                 let count = self.ghosts.count;
-                ghost_notes(&mut pattern, count, level, &mut seeded(self.ghost_seed));
+                ghost_notes(
+                    &mut pattern,
+                    count,
+                    level,
+                    none,
+                    &mut seeded(self.ghost_seed),
+                );
             }
         }
         snare_feel(&mut pattern, self.feel);

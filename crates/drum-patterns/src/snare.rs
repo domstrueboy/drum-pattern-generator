@@ -7,6 +7,7 @@ use rand::Rng;
 use rand::seq::IndexedRandom;
 
 use crate::pattern::{Hit, HitKind, Instrument, Pattern};
+use crate::pins::Pins;
 use crate::time::NoteValue;
 
 #[cfg(test)]
@@ -79,17 +80,24 @@ fn main_hits(pattern: &Pattern, feel: Feel) -> Vec<u32> {
 /// Generate's accents: `count` accented snare hits placed once and
 /// repeated in every bar, on 8ths free in each - never on the 1, which is
 /// the kick's, a main hit or a kick already written. Asking for more than
-/// the free 8ths places one on each. Main hits, ghost notes and other
-/// instruments are left alone.
-pub fn snare_accents(pattern: &mut Pattern, count: u8, rng: &mut impl Rng) {
+/// the free 8ths places one on each. `pins` count within one bar and
+/// repeat like the rest. Main hits, ghost notes and other instruments are
+/// left alone.
+pub fn snare_accents(pattern: &mut Pattern, count: u8, pins: &Pins, rng: &mut impl Rng) {
     clear_accents(pattern);
     let per_bar = pattern.time().ticks_per_bar();
     let bars = pattern.bars() as u32;
     let everywhere: Vec<u32> = free_eighths(pattern, 0)
         .into_iter()
         .filter(|&t| (1..bars).all(|bar| is_free(pattern, bar * per_bar + t)))
+        .filter(|&t| !pins.holds(t))
         .collect();
-    let chosen: Vec<u32> = everywhere.sample(rng, count as usize).copied().collect();
+    let placed = (count as usize).saturating_sub(pins.off_in(0..per_bar));
+    let chosen: Vec<u32> = everywhere
+        .sample(rng, placed)
+        .copied()
+        .chain(pins.on_in(0..per_bar))
+        .collect();
     for bar in 0..bars {
         for &tick in &chosen {
             set(pattern, bar * per_bar + tick, HitKind::Accent);
@@ -98,16 +106,25 @@ pub fn snare_accents(pattern: &mut Pattern, count: u8, rng: &mut impl Rng) {
 }
 
 /// Random's accents: as [`snare_accents`], but each bar gets its own - a
-/// 1-bar pattern repeats them.
-pub fn snare_accents_random(pattern: &mut Pattern, count: u8, rng: &mut impl Rng) {
+/// 1-bar pattern repeats them - and `pins` count from the pattern's
+/// start.
+pub fn snare_accents_random(pattern: &mut Pattern, count: u8, pins: &Pins, rng: &mut impl Rng) {
     clear_accents(pattern);
     let per_bar = pattern.time().ticks_per_bar();
     for bar in 0..pattern.bars() as u32 {
+        let ticks = bar * per_bar..(bar + 1) * per_bar;
         let free: Vec<u32> = free_eighths(pattern, bar)
             .into_iter()
             .map(|t| bar * per_bar + t)
+            .filter(|&t| !pins.holds(t))
             .collect();
-        for &tick in free.sample(rng, count as usize) {
+        let placed = (count as usize).saturating_sub(pins.off_in(ticks.clone()));
+        let chosen: Vec<u32> = free
+            .sample(rng, placed)
+            .copied()
+            .chain(pins.on_in(ticks))
+            .collect();
+        for tick in chosen {
             set(pattern, tick, HitKind::Accent);
         }
     }

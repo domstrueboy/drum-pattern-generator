@@ -9,6 +9,7 @@ mod kick;
 mod konnakol;
 mod ladder;
 mod pattern;
+mod pins;
 mod snare;
 mod spread;
 mod time;
@@ -20,5 +21,6 @@ pub use hi_hat::{HI_HAT_DENSITY, HiHatAccents, hi_hat_accents, hi_hat_pulse, hi_
 pub use kick::{EXTRA_KICK_LEVELS, base_kicks, extra_kicks, kick_random};
 pub use konnakol::{KonnakolMark, Syllable, konnakol};
 pub use pattern::{Hit, HitKind, Instrument, MAX_BARS, Pattern, PatternError};
+pub use pins::Pins;
 pub use snare::{Feel, snare, snare_accents, snare_accents_random, snare_feel};
 pub use time::{NoteValue, TICKS_PER_QUARTER, TimeSignature};

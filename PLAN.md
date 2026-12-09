@@ -749,7 +749,7 @@ About 1.5 times 9.8, in four:
 
 | Sub-step | What |
 |---|---|
-| 14a | `drum-patterns`: each generator takes pins - places it must fill and must leave empty - and places the rest around them. New functions beside today's, so the looper's calls stay as they are; tests |
+| 14a | Done (2026-12-10): `drum-patterns` `Pins` - ticks tapped in and tapped away; each counted generator (accents, ghost notes, base, extra and Random kicks) takes them and places the rest around them. The looper's way in, `Groove`, passes none and is unchanged |
 | 14b | `dpg-session`: pins per part, a tap turned into a pin and a count, the menus' counts following. Kept in the groove file and `state.json` (a field added, v2 stays); tests |
 | 14c | The UI: where a tap lands and what it places |
 | 14d | The menus: the counts shown (a range for kicks, rule 2 - what +, - and Generate do on a range, to settle then), a part with plain edits marked |
@@ -764,6 +764,17 @@ Decided (the user, 2026-12-07), as rules for 14a and 14b:
    the bars' counts as a range (`2-3`) once they differ.
 3. **A count lowered below its pins** (3 tapped, the menu set to 2):
    the latest pin goes.
+
+How a count meets its pins (14a): the menu's count is what an untouched
+bar gets; a pin tapped in adds one to its bar, a pin tapped away takes
+one - so the session keeps the count and the pins, and shows the sum.
+A repeated part (Generate's accents and ghosts) counts its pins within
+one bar, so every bar changes alike; the rest count from the pattern's
+start. A pin stays even where the generator would never go - a kick on
+a snare. A bar's 1 tapped away under kick Random takes no count: the
+1s are outside it. Pins with no generator - the snare's main hits, the
+hi-hat - are 14b's plain edits; so is a pinned kick the feel's moved
+snare lands on (`snare_feel` removes it - 14b puts it back).
 
 Open, for the user before 14c:
 

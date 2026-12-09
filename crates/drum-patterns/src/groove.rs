@@ -9,6 +9,7 @@ use crate::ghost_notes::ghost_notes;
 use crate::hi_hat::{HiHatAccents, hi_hat_accents, hi_hat_pulse, hi_hat_random};
 use crate::kick::{base_kicks, extra_kicks};
 use crate::pattern::{Pattern, PatternError};
+use crate::pins::Pins;
 use crate::snare::{Feel, snare, snare_accents, snare_feel};
 use crate::time::{NoteValue, TimeSignature};
 
@@ -81,15 +82,22 @@ impl Groove {
         let rng = |part: u64| StdRng::seed_from_u64(mix(self.seed, part));
 
         snare(&mut pattern);
-        snare_accents(&mut pattern, self.accents, &mut rng(0));
-        base_kicks(&mut pattern, self.base_kicks, &mut rng(1));
+        snare_accents(&mut pattern, self.accents, &Pins::NONE, &mut rng(0));
+        base_kicks(&mut pattern, self.base_kicks, &Pins::NONE, &mut rng(1));
         extra_kicks(
             &mut pattern,
             self.extra_kicks,
             self.extra_kick_level,
+            &Pins::NONE,
             &mut rng(2),
         );
-        ghost_notes(&mut pattern, self.ghosts, self.ghost_level, &mut rng(3));
+        ghost_notes(
+            &mut pattern,
+            self.ghosts,
+            self.ghost_level,
+            &Pins::NONE,
+            &mut rng(3),
+        );
         snare_feel(&mut pattern, self.feel);
         match self.hi_hat_random {
             None => hi_hat_pulse(&mut pattern, self.hi_hat),

@@ -13,6 +13,7 @@ use rand::Rng;
 
 use crate::ladder;
 use crate::pattern::{Hit, HitKind, Instrument, Pattern};
+use crate::pins::Pins;
 use crate::spread::spread;
 use crate::time::NoteValue;
 
@@ -26,17 +27,21 @@ pub const GHOST_LEVELS: u8 = 4;
 /// Generate's ghost notes: `count` a bar at difficulty `level` (1 to
 /// [`GHOST_LEVELS`]; 0 counts as 1), placed once and repeated in every
 /// bar, on 16ths the level allows in each - never on another snare hit.
-/// Main hits, accents and other instruments are left alone.
-pub fn ghost_notes(pattern: &mut Pattern, count: u8, level: u8, rng: &mut impl Rng) {
+/// `pins` count within one bar and repeat like the rest. Main hits,
+/// accents and other instruments are left alone.
+pub fn ghost_notes(pattern: &mut Pattern, count: u8, level: u8, pins: &Pins, rng: &mut impl Rng) {
     let rules = Rules::new(pattern, level);
     let (per_bar, bars) = (rules.per_bar, pattern.bars() as u32);
     let everywhere = |level: u8| -> Vec<u32> {
         (0..per_bar)
             .step_by(NoteValue::Sixteenth.ticks() as usize)
+            .filter(|&t| !pins.holds(t))
             .filter(|&t| (0..bars).all(|bar| rules.allows(level, bar * per_bar + t)))
             .collect()
     };
-    let chosen = rules.pick(everywhere, count as usize, rng);
+    let placed = (count as usize).saturating_sub(pins.off_in(0..per_bar));
+    let mut chosen = rules.pick(everywhere, placed, rng);
+    chosen.extend(pins.on_in(0..per_bar));
     for bar in 0..bars {
         for &tick in &chosen {
             set(pattern, bar * per_bar + tick);
@@ -47,19 +52,31 @@ pub fn ghost_notes(pattern: &mut Pattern, count: u8, level: u8, rng: &mut impl R
 /// Random's ghost notes: `count` for the whole pattern, spread evenly
 /// over its bars - the bars that get one more chosen at random - each
 /// bar placed on its own, at difficulty `level` as [`ghost_notes`].
-pub fn ghost_notes_random(pattern: &mut Pattern, count: u8, level: u8, rng: &mut impl Rng) {
+/// `pins` count from the pattern's start, adding to the count or taking
+/// from it.
+pub fn ghost_notes_random(
+    pattern: &mut Pattern,
+    count: u8,
+    level: u8,
+    pins: &Pins,
+    rng: &mut impl Rng,
+) {
     let rules = Rules::new(pattern, level);
     let (per_bar, bars) = (rules.per_bar, pattern.bars() as u32);
-    let shares = spread(count, bars, rng);
+    let off = pins.off_in(0..pattern.len_ticks());
+    let placed = u8::try_from((count as usize).saturating_sub(off)).expect("at most count");
+    let shares = spread(placed, bars, rng);
     for (bar, &n) in (0..bars).zip(&shares) {
         let start = bar * per_bar;
         let in_bar = |level: u8| -> Vec<u32> {
             (start..start + per_bar)
                 .step_by(NoteValue::Sixteenth.ticks() as usize)
-                .filter(|&t| rules.allows(level, t))
+                .filter(|&t| rules.allows(level, t) && !pins.holds(t))
                 .collect()
         };
-        for tick in rules.pick(in_bar, n, rng) {
+        let mut chosen = rules.pick(in_bar, n, rng);
+        chosen.extend(pins.on_in(start..start + per_bar));
+        for tick in chosen {
             set(pattern, tick);
         }
     }

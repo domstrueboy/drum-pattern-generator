@@ -17,22 +17,22 @@ fn rng(seed: u64) -> StdRng {
 fn before_ghosts(bars: u8, seed: u64) -> Pattern {
     let mut p = Pattern::new(TimeSignature::FOUR_FOUR, bars).unwrap();
     snare(&mut p);
-    snare_accents(&mut p, 2, &mut rng(seed));
-    base_kicks(&mut p, 2, &mut rng(seed + 1000));
+    snare_accents(&mut p, 2, &Pins::NONE, &mut rng(seed));
+    base_kicks(&mut p, 2, &Pins::NONE, &mut rng(seed + 1000));
     p
 }
 
 /// [`before_ghosts`], then Generate's ghost notes.
 fn groove(bars: u8, ghosts: u8, level: u8, seed: u64) -> Pattern {
     let mut p = before_ghosts(bars, seed);
-    ghost_notes(&mut p, ghosts, level, &mut rng(seed + 2000));
+    ghost_notes(&mut p, ghosts, level, &Pins::NONE, &mut rng(seed + 2000));
     p
 }
 
 /// [`before_ghosts`], then Random's ghost notes.
 fn random(bars: u8, ghosts: u8, level: u8, seed: u64) -> Pattern {
     let mut p = before_ghosts(bars, seed);
-    ghost_notes_random(&mut p, ghosts, level, &mut rng(seed + 2000));
+    ghost_notes_random(&mut p, ghosts, level, &Pins::NONE, &mut rng(seed + 2000));
     p
 }
 
@@ -168,7 +168,7 @@ fn generating_again_replaces_only_the_ghosts() {
     let accents = snare_of(&p, HitKind::Accent);
     let kicks_before = kicks(&p);
 
-    ghost_notes(&mut p, 1, 1, &mut rng(42));
+    ghost_notes(&mut p, 1, 1, &Pins::NONE, &mut rng(42));
 
     assert_eq!(ghosts(&p).len(), 1);
     assert_eq!(snare_of(&p, HitKind::Normal), normal);
@@ -251,5 +251,43 @@ fn random_keeps_the_level_s_rules() {
                 "seed {seed}: {tick} is by an accent"
             );
         }
+    }
+}
+
+fn ghosts_in_bar(p: &Pattern, bar: u32) -> Vec<u32> {
+    p.hits_of(Instrument::Snare)
+        .filter(|h| h.kind == HitKind::Ghost && h.tick / 48 == bar)
+        .map(|h| h.tick % 48)
+        .collect()
+}
+
+#[test]
+fn pinned_ghost_notes_repeat_in_every_bar_and_count() {
+    for seed in 0..20 {
+        let mut p = before_ghosts(2, seed);
+        ghost_notes(&mut p, 1, 3, &Pins::new([3], []), &mut rng(seed));
+        for bar in 0..2 {
+            let ghosts = ghosts_in_bar(&p, bar);
+            assert_eq!(ghosts.len(), 2, "seed {seed}: {ghosts:?}");
+            assert!(ghosts.contains(&3), "seed {seed}: {ghosts:?}");
+        }
+
+        ghost_notes(&mut p, 2, 3, &Pins::new([], [3]), &mut rng(seed));
+        for bar in 0..2 {
+            let ghosts = ghosts_in_bar(&p, bar);
+            assert_eq!(ghosts.len(), 1, "seed {seed}: {ghosts:?}");
+            assert!(!ghosts.contains(&3), "seed {seed}: {ghosts:?}");
+        }
+    }
+}
+
+#[test]
+fn a_random_ghost_note_pinned_adds_to_the_patterns_count() {
+    for seed in 0..20 {
+        let mut p = before_ghosts(2, seed);
+        ghost_notes_random(&mut p, 2, 3, &Pins::new([48 + 3], []), &mut rng(seed));
+        let (first, second) = (ghosts_in_bar(&p, 0), ghosts_in_bar(&p, 1));
+        assert_eq!(first.len() + second.len(), 3, "seed {seed}");
+        assert!(second.contains(&3), "seed {seed}: {second:?}");
     }
 }

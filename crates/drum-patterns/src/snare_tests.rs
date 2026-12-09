@@ -10,7 +10,12 @@ use crate::time::TimeSignature;
 fn written(bars: u8, feel: Feel, accents: u8, seed: u64) -> Pattern {
     let mut p = Pattern::new(TimeSignature::FOUR_FOUR, bars).unwrap();
     snare(&mut p);
-    snare_accents_random(&mut p, accents, &mut StdRng::seed_from_u64(seed));
+    snare_accents_random(
+        &mut p,
+        accents,
+        &Pins::NONE,
+        &mut StdRng::seed_from_u64(seed),
+    );
     snare_feel(&mut p, feel);
     p
 }
@@ -18,7 +23,7 @@ fn written(bars: u8, feel: Feel, accents: u8, seed: u64) -> Pattern {
 /// Generate's accents, one bar's repeated, then the feel.
 fn repeated(p: &mut Pattern, feel: Feel, accents: u8, seed: u64) {
     snare(p);
-    snare_accents(p, accents, &mut StdRng::seed_from_u64(seed));
+    snare_accents(p, accents, &Pins::NONE, &mut StdRng::seed_from_u64(seed));
     snare_feel(p, feel);
 }
 
@@ -154,7 +159,7 @@ fn basic_leaves_the_pattern_as_it_is() {
     for seed in 0..20 {
         let mut p = with_kicks(&[0, 6, 30, 48, 66]);
         snare(&mut p);
-        snare_accents_random(&mut p, 3, &mut StdRng::seed_from_u64(seed));
+        snare_accents_random(&mut p, 3, &Pins::NONE, &mut StdRng::seed_from_u64(seed));
         let before = p.clone();
         snare_feel(&mut p, Feel::Basic);
         assert_eq!(p, before, "seed {seed}");
@@ -211,7 +216,7 @@ fn accents_avoid_the_kicks() {
     for seed in 0..50 {
         let mut p = with_kicks(&kicks);
         snare(&mut p);
-        snare_accents_random(&mut p, 4, &mut StdRng::seed_from_u64(seed));
+        snare_accents_random(&mut p, 4, &Pins::NONE, &mut StdRng::seed_from_u64(seed));
         for tick in ticks_of(&p, HitKind::Accent) {
             assert!(
                 !kicks.contains(&tick),
@@ -226,7 +231,7 @@ fn kicks_on_every_free_8th_leave_no_room_for_accents() {
     // Basic leaves 1, 1и, 2и, 3, 3и, 4и free in bar 1.
     let mut p = with_kicks(&[0, 6, 18, 24, 30, 42]);
     snare(&mut p);
-    snare_accents_random(&mut p, 4, &mut StdRng::seed_from_u64(1));
+    snare_accents_random(&mut p, 4, &Pins::NONE, &mut StdRng::seed_from_u64(1));
     assert!(ticks_of(&p, HitKind::Accent).iter().all(|&t| t >= 48));
     assert_eq!(
         ticks_of(&p, HitKind::Accent).len(),
@@ -290,8 +295,64 @@ fn accents_again_replace_only_the_accents() {
     let mut p = written(1, Feel::Basic, 2, 1);
     p.set(Hit::new(3, Instrument::Snare, HitKind::Ghost))
         .unwrap();
-    snare_accents(&mut p, 1, &mut StdRng::seed_from_u64(2));
+    snare_accents(&mut p, 1, &Pins::NONE, &mut StdRng::seed_from_u64(2));
     assert_eq!(ticks_of(&p, HitKind::Accent).len(), 1);
     assert_eq!(ticks_of(&p, HitKind::Normal), [12, 36]);
     assert_eq!(ticks_of(&p, HitKind::Ghost), [3]);
+}
+
+fn accents_in_bar(p: &Pattern, bar: u32) -> Vec<u32> {
+    ticks_of(p, HitKind::Accent)
+        .into_iter()
+        .filter(|t| t / 48 == bar)
+        .map(|t| t % 48)
+        .collect()
+}
+
+/// Two bars of the basic snare, then Generate's accents with `pins`.
+fn pinned(accents: u8, pins: &Pins, seed: u64) -> Pattern {
+    let mut p = Pattern::new(TimeSignature::FOUR_FOUR, 2).unwrap();
+    snare(&mut p);
+    snare_accents(&mut p, accents, pins, &mut StdRng::seed_from_u64(seed));
+    p
+}
+
+#[test]
+fn a_pinned_accent_adds_one_to_every_bar() {
+    let pins = Pins::new([30], []);
+    for seed in 0..20 {
+        let p = pinned(2, &pins, seed);
+        for bar in 0..2 {
+            let accents = accents_in_bar(&p, bar);
+            assert_eq!(accents.len(), 3, "seed {seed}: {accents:?}");
+            assert!(accents.contains(&30), "seed {seed}: {accents:?}");
+        }
+    }
+}
+
+#[test]
+fn an_accent_tapped_away_leaves_its_place_and_one_fewer() {
+    let pins = Pins::new([], [30]);
+    for seed in 0..20 {
+        let p = pinned(2, &pins, seed);
+        for bar in 0..2 {
+            let accents = accents_in_bar(&p, bar);
+            assert_eq!(accents.len(), 1, "seed {seed}: {accents:?}");
+            assert!(!accents.contains(&30), "seed {seed}: {accents:?}");
+        }
+    }
+}
+
+#[test]
+fn a_random_accent_pinned_in_one_bar_adds_to_that_bar_only() {
+    let pins = Pins::new([48 + 30], []);
+    for seed in 0..20 {
+        let mut p = Pattern::new(TimeSignature::FOUR_FOUR, 2).unwrap();
+        snare(&mut p);
+        snare_accents_random(&mut p, 2, &pins, &mut StdRng::seed_from_u64(seed));
+        assert_eq!(accents_in_bar(&p, 0).len(), 2, "seed {seed}");
+        let second = accents_in_bar(&p, 1);
+        assert_eq!(second.len(), 3, "seed {seed}: {second:?}");
+        assert!(second.contains(&30), "seed {seed}: {second:?}");
+    }
 }
