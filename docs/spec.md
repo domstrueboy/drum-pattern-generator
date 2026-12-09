@@ -267,6 +267,33 @@ Random off; **◀** brings it back.
   whole pattern**: its count, then the buttons. A base or extra kicks
   count, or either Generate, turns it off.
 
+## Notes by hand
+
+Step 14; the screen's part - where to tap, what a tap places - is still
+open. The rules (the user, 2026-12-07 and 2026-12-10):
+
+- A tapped note joins the generated pattern, and the menus follow as if
+  the generator had placed it: a ghost note tapped in makes the ghost
+  notes' count one more. Generate's accents and ghost notes repeat in
+  every bar, so a tap there changes every bar.
+- The first tap holds the whole groove as it is, so a tap never moves
+  another note.
+- **Generate** or **Random** makes its part afresh: the part's taps go,
+  its count stays as they left it.
+- Kicks and Random's accents keep a count a bar: a tap changes its own
+  bar, and the menu shows the bars' counts as a range, `2–3`. **-** and
+  **+** then move every bar by one; Generate takes the count most bars
+  have, the higher of a tie.
+- A count lowered below the taps drops the latest tap.
+- The hi-hat and the snare's main hits have no count to follow: a tap
+  there is a plain edit, and the drum's button and menu are marked, as
+  an edited preset is (`Hi-hat *`). A new pulse, Density or hi-hat
+  Random clears the hi-hat's; a new feel clears those on the main hits.
+- A tapped kick stays under the snare that half or double time moves
+  onto it.
+- More bars repeat the bars tapped; fewer keep the taps in the bars
+  left.
+
 ## Sound menu
 
 Five preset kits; one choice switches the whole kit - hi-hat, snare,

@@ -207,8 +207,8 @@ fn kicks_report_their_counts() {
             Command::GenerateExtraKicks,
         ],
     );
-    assert_eq!(s.kick.base, 3);
-    assert_eq!(s.kick.extra, 1);
+    assert_eq!((s.kick.base.low, s.kick.base.high), (3, 3));
+    assert_eq!((s.kick.extra.low, s.kick.extra.high), (1, 1));
     assert_eq!(s.kick.extra_level, 2);
 }
 
@@ -399,4 +399,31 @@ fn drums_off_leave_the_metronome_and_keep_the_fader() {
     assert!(s.metronome);
     let s = apply(&mut session, &[Command::Drums]);
     assert!(s.mixer.drums_on);
+}
+
+#[test]
+fn a_note_set_by_hand_shows_in_the_menus_counts_and_marks() {
+    let (mut session, _engine) = session(1);
+    session.apply(Command::Bars { count: 2 }, 0.0);
+    let note = |instrument, tick, kind| Command::Note {
+        instrument,
+        tick,
+        kind,
+    };
+    let free = (48..96)
+        .step_by(6)
+        .find(|&t| {
+            let p = &session.pattern;
+            p.get(t, Instrument::Snare).is_none() && p.get(t, Instrument::Kick).is_none()
+        })
+        .unwrap();
+    session.apply(
+        note(InstrumentName::Kick, free, Some(KindName::Normal)),
+        0.0,
+    );
+    session.apply(note(InstrumentName::HiHat, 0, None), 0.0);
+    let s = session.snapshot();
+    assert_eq!((s.kick.base.low, s.kick.base.high), (2, 3));
+    assert!(s.hi_hat.edited);
+    assert!(!s.snare.edited && !s.kick.edited);
 }

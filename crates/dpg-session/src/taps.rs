@@ -89,6 +89,18 @@ pub struct Taps {
     pub(crate) edits: Vec<Edit>,
 }
 
+/// The counts the menus show; a part each bar keeps its own as its
+/// lowest and highest bar's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct MenuCounts {
+    pub(crate) accents: (u8, u8),
+    pub(crate) ghosts: u8,
+    pub(crate) ghost_random: u8,
+    pub(crate) base_kicks: (u8, u8),
+    pub(crate) extra_kicks: (u8, u8),
+    pub(crate) kick_random: u8,
+}
+
 /// A part a menu counts.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Counted {
@@ -170,35 +182,38 @@ impl Parts {
     /// lowest and highest bar's for a part each bar keeps its own.
     pub(crate) fn shown(&self, part: Counted) -> (u8, u8) {
         let count = self.count(part);
-        let Some(tapped) = self.tapped(part) else {
+        let tapped = self.tapped(part);
+        if tapped.is_none() {
             return (count, count);
-        };
-        let pinned = |ticks: &Range<u32>| -> usize {
-            match part {
-                Counted::Kicks => tapped
-                    .on
-                    .iter()
-                    .filter(|t| ticks.contains(t) && **t % self.per_bar() != 0)
-                    .count(),
-                _ => tapped.on_in(ticks),
-            }
-        };
-        let total = |n: usize| u8::try_from(count as usize + n).unwrap_or(u8::MAX);
+        }
         match self.span(part) {
             Span::Repeated => {
-                let n = total(pinned(&(0..self.per_bar())));
+                let n = self.shown_in(part, &(0..self.per_bar()));
                 (n, n)
             }
             Span::Pattern => {
-                let n = total(pinned(&(0..self.len_ticks())));
+                let n = self.shown_in(part, &(0..self.len_ticks()));
                 (n, n)
             }
             Span::EachBar => {
-                let bars = self.bar_ranges().map(|b| total(pinned(&b)));
-                let (low, high) = bars.fold((u8::MAX, 0), |(l, h), n| (l.min(n), h.max(n)));
-                (low, high)
+                let bars = self.bar_ranges().map(|b| self.shown_in(part, &b));
+                bars.fold((u8::MAX, 0), |(l, h), n| (l.min(n), h.max(n)))
             }
         }
+    }
+
+    /// A pinned part's count within `ticks`: its count and its pins there
+    /// - kick Random's 1s aside.
+    fn shown_in(&self, part: Counted, ticks: &Range<u32>) -> u8 {
+        let pinned = self.tapped(part).map_or(0, |tapped| match part {
+            Counted::Kicks => tapped
+                .on
+                .iter()
+                .filter(|t| ticks.contains(t) && **t % self.per_bar() != 0)
+                .count(),
+            _ => tapped.on_in(ticks),
+        });
+        u8::try_from(self.count(part) as usize + pinned).unwrap_or(u8::MAX)
     }
 
     /// A menu's new count for a pinned part: more adds to the count; fewer
@@ -238,13 +253,54 @@ impl Parts {
     }
 
     /// Makes a part afresh - its Generate or Random: its pins go, and its
-    /// count stays as they left it.
+    /// count stays as they left it - for a part each bar keeps, the count
+    /// most bars have, the higher of a tie.
     pub(crate) fn unpin(&mut self, part: Counted) {
-        if self.tapped(part).is_some() {
-            let (_, shown) = self.shown(part);
-            *self.count_mut(part) = shown.min(MAX_COUNT);
-            *self.tapped_slot(part) = None;
+        if self.tapped(part).is_none() {
+            return;
         }
+        let count = match self.span(part) {
+            Span::EachBar => {
+                let bars: Vec<u8> = self.bar_ranges().map(|b| self.shown_in(part, &b)).collect();
+                let most = |n: &u8| bars.iter().filter(|b| *b == n).count();
+                let usual = bars.iter().max_by_key(|n| (most(n), **n));
+                usual.copied().unwrap_or_default()
+            }
+            _ => self.shown(part).1,
+        };
+        *self.count_mut(part) = count.min(MAX_COUNT);
+        *self.tapped_slot(part) = None;
+    }
+
+    /// The counts the menus show: each part playing, its count plus its
+    /// pins; a part not playing, its own count.
+    pub(crate) fn menu_counts(&self) -> MenuCounts {
+        let own = |part: Counted| {
+            let count = self.count(part);
+            (count, count)
+        };
+        let ghosts = self.shown(Counted::Ghosts).1;
+        let (generate, random) = match self.ghost_random.on() {
+            true => (self.ghosts.count, ghosts),
+            false => (ghosts, self.ghost_random_count),
+        };
+        let kicks = |part| match self.active(part) {
+            true => self.shown(part),
+            false => own(part),
+        };
+        MenuCounts {
+            accents: self.shown(Counted::Accents),
+            ghosts: generate,
+            ghost_random: random,
+            base_kicks: kicks(Counted::BaseKicks),
+            extra_kicks: kicks(Counted::ExtraKicks),
+            kick_random: kicks(Counted::Kicks).1,
+        }
+    }
+
+    /// Whether `instrument` has notes set by hand outside its counts.
+    pub(crate) fn edited(&self, instrument: Instrument) -> bool {
+        self.taps.edits.iter().any(|e| e.instrument == instrument)
     }
 
     /// A press of a Random's buttons makes its part afresh.

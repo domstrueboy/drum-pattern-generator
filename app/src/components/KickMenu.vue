@@ -15,18 +15,19 @@ const t = useLabels();
 </script>
 
 <template>
-  <MenuPanel :title="t.instruments.kick" color="var(--kick)">
+  <MenuPanel :title="t.instruments.kick + (s.kick.edited ? ' *' : '')" color="var(--kick)">
     <div class="field">
       <span class="caption">{{ t.baseKicks }}</span>
       <div class="options">
         <CountStepper
-          :value="s.kick.base"
+          :value="s.kick.base.high"
+          :low="s.kick.base.low"
           :min="0"
           :max="s.limits.count"
           :label="t.baseKicks"
           @change="(count) => send({ type: 'baseKicks', count })"
         />
-        <button :disabled="s.kick.base === 0" @click="send({ type: 'generateBaseKicks' })">
+        <button :disabled="s.kick.base.high === 0" @click="send({ type: 'generateBaseKicks' })">
           {{ t.generate }}
         </button>
       </div>
@@ -35,16 +36,17 @@ const t = useLabels();
       <span class="caption">{{ t.extraKicks }}</span>
       <div class="options">
         <CountStepper
-          :value="s.kick.extra"
+          :value="s.kick.extra.high"
+          :low="s.kick.extra.low"
           :min="0"
           :max="s.limits.count"
           :label="t.extraKicks"
           @change="(count) => send({ type: 'extraKicks', count })"
         />
-        <button :disabled="s.kick.extra === 0" @click="send({ type: 'generateExtraKicks' })">
+        <button :disabled="s.kick.extra.high === 0" @click="send({ type: 'generateExtraKicks' })">
           {{ t.generate }}
         </button>
-        <span v-if="s.kick.extra > 0" class="level">
+        <span v-if="s.kick.extra.high > 0" class="level">
           {{ t.difficulty }} {{ s.kick.extraLevel }}/{{ s.limits.extraKickLevels }}
         </span>
       </div>

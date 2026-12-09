@@ -23,7 +23,7 @@ function density(event: Event) {
 </script>
 
 <template>
-  <MenuPanel :title="t.instruments.hiHat" color="var(--hi-hat)">
+  <MenuPanel :title="t.instruments.hiHat + (s.hiHat.edited ? ' *' : '')" color="var(--hi-hat)">
     <div class="field">
       <span class="caption">{{ t.pulse }}</span>
       <div class="pulses">

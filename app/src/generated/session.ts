@@ -36,6 +36,20 @@ xruns: number,
 session: Snapshot | null, };
 
 /**
+ * A count a bar, as a menu shows it: the lowest and the highest bar's,
+ * the same unless notes set by hand made the bars differ.
+ */
+export type BarCount = { 
+/**
+ * The lowest bar's.
+ */
+low: number, 
+/**
+ * The highest bar's: what - and + count from.
+ */
+high: number, };
+
+/**
  * Bar skip's choice.
  */
 export type BarSkipView = { 
@@ -413,7 +427,11 @@ density: number,
 /**
  * Where the hits are accented.
  */
-accents: HiHatAccentsName, };
+accents: HiHatAccentsName, 
+/**
+ * Whether notes were set by hand: the hi-hat is marked.
+ */
+edited: boolean, };
 
 /**
  * An instrument.
@@ -427,11 +445,11 @@ export type KickView = {
 /**
  * Base kicks a bar.
  */
-base: number, 
+base: BarCount, 
 /**
  * Extra kicks a bar.
  */
-extra: number, 
+extra: BarCount, 
 /**
  * The extra kicks' level, from 1.
  */
@@ -443,7 +461,12 @@ randomCount: number,
 /**
  * Random, playing instead of base and extra kicks while on.
  */
-random: RandomView, };
+random: RandomView, 
+/**
+ * Whether notes were set by hand outside the counts: the kick is
+ * marked.
+ */
+edited: boolean, };
 
 /**
  * How hard a hit is.
@@ -792,7 +815,7 @@ feel: FeelName,
 /**
  * Accents a bar.
  */
-accents: number, 
+accents: BarCount, 
 /**
  * Ghost notes a bar.
  */
@@ -812,7 +835,12 @@ ghostRandomCount: number,
 /**
  * Ghost notes' Random.
  */
-ghostRandom: RandomView, };
+ghostRandom: RandomView, 
+/**
+ * Whether notes were set by hand outside the counts - on the main
+ * hits' places, say: the snare is marked.
+ */
+edited: boolean, };
 
 /**
  * The metronome's clicks a beat, as its buttons write them.

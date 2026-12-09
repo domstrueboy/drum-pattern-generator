@@ -150,6 +150,26 @@ pub struct HiHatView {
     pub density: u8,
     /// Where the hits are accented.
     pub accents: HiHatAccentsName,
+    /// Whether notes were set by hand: the hi-hat is marked.
+    pub edited: bool,
+}
+
+/// A count a bar, as a menu shows it: the lowest and the highest bar's,
+/// the same unless notes set by hand made the bars differ.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
+pub struct BarCount {
+    /// The lowest bar's.
+    pub low: u8,
+    /// The highest bar's: what - and + count from.
+    pub high: u8,
+}
+
+impl From<(u8, u8)> for BarCount {
+    fn from((low, high): (u8, u8)) -> Self {
+        Self { low, high }
+    }
 }
 
 /// The Snare submenu's state.
@@ -160,7 +180,7 @@ pub struct SnareView {
     /// The time feel.
     pub feel: FeelName,
     /// Accents a bar.
-    pub accents: u8,
+    pub accents: BarCount,
     /// Ghost notes a bar.
     pub ghosts: u8,
     /// The ghost notes' level, from 1.
@@ -171,6 +191,9 @@ pub struct SnareView {
     pub ghost_random_count: u8,
     /// Ghost notes' Random.
     pub ghost_random: RandomView,
+    /// Whether notes were set by hand outside the counts - on the main
+    /// hits' places, say: the snare is marked.
+    pub edited: bool,
 }
 
 /// A part's Random, as its buttons show it.
@@ -202,15 +225,18 @@ impl From<&Random> for RandomView {
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct KickView {
     /// Base kicks a bar.
-    pub base: u8,
+    pub base: BarCount,
     /// Extra kicks a bar.
-    pub extra: u8,
+    pub extra: BarCount,
     /// The extra kicks' level, from 1.
     pub extra_level: u8,
     /// Kicks Random adds to each bar's 1 over the whole pattern.
     pub random_count: u8,
     /// Random, playing instead of base and extra kicks while on.
     pub random: RandomView,
+    /// Whether notes were set by hand outside the counts: the kick is
+    /// marked.
+    pub edited: bool,
 }
 
 /// The faders, solos and mutes.
@@ -344,6 +370,7 @@ impl Session {
     pub fn snapshot(&self) -> Snapshot {
         let remote = &self.remote;
         let parts = &self.parts;
+        let counts = parts.menu_counts();
         let mix = remote.mix().snapshot();
         let channel = |c: Channel| ChannelView {
             level: mix.levels[c.index()],
@@ -389,22 +416,25 @@ impl Session {
                 random: (&parts.hi_hat_random).into(),
                 density: parts.density,
                 accents: parts.hi_hat_accents.into(),
+                edited: parts.edited(Instrument::HiHat),
             },
             snare: SnareView {
                 feel: parts.feel.into(),
-                accents: parts.accents,
-                ghosts: parts.ghosts.count(),
+                accents: counts.accents.into(),
+                ghosts: counts.ghosts,
                 ghost_level: parts.ghosts.level(),
                 accent_random: (&parts.accent_random).into(),
-                ghost_random_count: parts.ghost_random_count,
+                ghost_random_count: counts.ghost_random,
                 ghost_random: (&parts.ghost_random).into(),
+                edited: parts.edited(Instrument::Snare),
             },
             kick: KickView {
-                base: parts.base_kicks,
-                extra: parts.extra_kicks.count(),
+                base: counts.base_kicks.into(),
+                extra: counts.extra_kicks.into(),
                 extra_level: parts.extra_kicks.level(),
-                random_count: parts.kick_random_count,
+                random_count: counts.kick_random,
                 random: (&parts.kick_random).into(),
+                edited: parts.edited(Instrument::Kick),
             },
             mixer: MixerView {
                 drums: mix.drums,

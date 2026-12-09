@@ -246,3 +246,50 @@ fn an_accent_changed_to_a_ghost_moves_between_their_counts() {
     assert_eq!(parts.shown(Counted::Ghosts), (3, 3));
     assert_eq!(parts.taps.edits, []);
 }
+
+#[test]
+fn plus_and_minus_on_a_range_move_every_bar() {
+    let (mut parts, _) = worked();
+    let tick = free_eighth(&parts, 1);
+    parts.set_note(tick, KICK, Some(HitKind::Normal));
+    assert_eq!(parts.menu_counts().base_kicks, (2, 3));
+    parts.set_base_kicks(4);
+    assert_eq!(parts.menu_counts().base_kicks, (3, 4));
+    parts.set_base_kicks(3);
+    assert_eq!(parts.menu_counts().base_kicks, (2, 3));
+    parts.set_base_kicks(2);
+    assert_eq!(parts.menu_counts().base_kicks, (1, 2));
+    assert_eq!(kind_at(&parts, tick, KICK), None, "the latest pin went");
+}
+
+#[test]
+fn generate_on_a_range_takes_the_count_most_bars_have() {
+    let (mut parts, mut rng) = worked();
+    parts.set_bars(3);
+    let tick = free_eighth(&parts, 2);
+    parts.set_note(tick, KICK, Some(HitKind::Normal));
+    assert_eq!(parts.menu_counts().base_kicks, (2, 3));
+    parts.generate_base_kicks(&mut rng);
+    assert_eq!(parts.menu_counts().base_kicks, (2, 2));
+
+    parts.set_bars(2);
+    let tick = free_eighth(&parts, 1);
+    parts.set_note(tick, KICK, Some(HitKind::Normal));
+    parts.generate_base_kicks(&mut rng);
+    assert_eq!(parts.base_kicks, 3, "a tie takes the higher");
+}
+
+#[test]
+fn the_menus_show_each_parts_own_count_and_the_edits() {
+    let (mut parts, mut rng) = worked();
+    parts.set_ghost_random_count(5);
+    parts.random(RandomPart::Ghosts, RandomStep::Fresh, &mut rng);
+    let tick = free_sixteenth(&parts, 0);
+    parts.set_note(tick, SNARE, Some(HitKind::Ghost));
+    let counts = parts.menu_counts();
+    assert_eq!((counts.ghosts, counts.ghost_random), (2, 6));
+    assert_eq!(counts.kick_random, 4, "kick Random off: its own count");
+    assert!(!parts.edited(HI_HAT));
+    parts.set_note(6, HI_HAT, None);
+    assert!(parts.edited(HI_HAT) && !parts.edited(SNARE));
+}

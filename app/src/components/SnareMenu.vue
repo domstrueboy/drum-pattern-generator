@@ -18,7 +18,7 @@ const accents = [0, 1, 2, 3, 4];
 </script>
 
 <template>
-  <MenuPanel :title="t.instruments.snare" color="var(--snare)">
+  <MenuPanel :title="t.instruments.snare + (s.snare.edited ? ' *' : '')" color="var(--snare)">
     <div class="field">
       <span class="caption">{{ t.feel }}</span>
       <div class="options">
@@ -38,20 +38,23 @@ const accents = [0, 1, 2, 3, 4];
         <button
           v-for="n in accents"
           :key="n"
-          :class="{ selected: s.snare.accents === n, square: n > 0 }"
+          :class="{ selected: s.snare.accents.high === n, square: n > 0 }"
           @click="send({ type: 'accents', count: n })"
         >
           {{ n === 0 ? t.none : n }}
         </button>
+        <span v-if="s.snare.accents.low < s.snare.accents.high" class="level">
+          {{ s.snare.accents.low }}–{{ s.snare.accents.high }}
+        </span>
       </div>
       <div class="options">
-        <button :disabled="s.snare.accents === 0" @click="send({ type: 'generateAccents' })">
+        <button :disabled="s.snare.accents.high === 0" @click="send({ type: 'generateAccents' })">
           {{ t.generate }}
         </button>
         <RandomStepper
           part="accents"
           :random="s.snare.accentRandom"
-          :disabled="s.snare.accents === 0"
+          :disabled="s.snare.accents.high === 0"
         />
       </div>
     </div>

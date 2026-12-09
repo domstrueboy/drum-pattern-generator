@@ -752,7 +752,7 @@ About 1.5 times 9.8, in four:
 | 14a | Done (2026-12-10): `drum-patterns` `Pins` - ticks tapped in and tapped away; each counted generator (accents, ghost notes, base, extra and Random kicks) takes them and places the rest around them. The looper's way in, `Groove`, passes none and is unchanged |
 | 14b | Done (2026-12-10): `dpg-session` `Taps` and the `note` command (`{instrument, tick, kind}`, `kind: null` takes it away): pins per counted part, edits for the rest, the counts following (`Parts::shown`, the menus' setters). Kept in the groove file's `parts.taps` - left out while empty, so v2 stays - and so in `state.json`; tests |
 | 14c | The UI: where a tap lands and what it places |
-| 14d | The menus: the counts shown (a range for kicks, rule 2 - what +, - and Generate do on a range, to settle then), a part with plain edits marked |
+| 14d | Done (2026-12-10): the snapshot's counts are the menus' (`menu_counts`; `BarCount {low, high}` for accents, base and extra kicks), `CountStepper` shows a range (`2–3`), the accents a range beside their buttons; a drum with plain edits marked `*` on its button and menu title. The user's calls: - and + on a range move every bar by one; Generate takes the count most bars have, the higher of a tie |
 
 Decided (the user, 2026-12-07), as rules for 14a and 14b:
 
@@ -773,7 +773,7 @@ How taps work (14a, 14b - the agent's choices, for the user to check):
 | A menu's count | The count plus its pins - what `shown` gives, a range for a part each bar keeps. More adds notes around the pins; fewer takes from the count, then the latest pins (rule 3) |
 | Where a tap goes | Snare accent: Accents. Snare ghost off the main hits: Ghost notes. Kick: base (on an 8th), extra (between) or kick Random's. Generate's accents and ghosts repeat, so a tap there changes every bar |
 | Plain edits | The hi-hat; the snare's main hits; a normal snare off them; a ghost on a main hit's place. Pulse, Density and hi-hat Random clear the hi-hat's; Feel clears those on the main hits |
-| Generate, Random | Make their part afresh, its pins gone, its count as they left it (rule 1). A range gives the highest bar's - for now, 14d settles it |
+| Generate, Random | Make their part afresh, its pins gone, its count as they left it (rule 1). A range gives the count most bars have, the higher of a tie (the user, 2026-12-10) |
 | Kicks and the feel | A pinned kick stays under the moved snare of half or double time; a kick not pinned still gives way (9k) |
 | Kick Random's 1s | Not counted: one tapped away stays empty and the count stays |
 | Bars | Taps in the bars kept stay; bars added repeat the bars there before |
