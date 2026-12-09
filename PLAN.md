@@ -100,8 +100,12 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 9.9, the triplet grid** - waits on spec question 2, sent
-   to the author with 0.4.0 (11d). It takes the review's #1 and #14
+1. **Step 9.9, the triplet grid or swing** - waits on spec questions
+   2 and 6. Question 6 (swing, his idea of 2026-12-09) went to the
+   author the same day, for a talk on 2026-12-11; if swing replaces
+   the triplet grid, 9.9 becomes a swing slider - the timing shifted in
+   `dpg-engine`, the generators left on the straight grid, and step 14
+   free to start before it. It takes the review's #1 and #14
    along; #19 goes with whichever step opens those files.
 2. The author's verdict on 0.4.0 - 9.7, the kit model, and whether the
    smaller kit drawing still taps well. Until both answers come, the

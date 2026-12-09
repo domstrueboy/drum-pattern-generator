@@ -375,8 +375,9 @@ samples are rules now, in their sections; question 5 (editing a kit)
 the user answered the same day. Numbers are kept, so the
 answers can be traced.
 
-2. **Triplet pulses - the rest of the grid:** 8ths go to 8th triplets
-   (12 a bar), snare and kicks too. Then:
+2. **Triplet pulses - the rest of the grid** (open only if swing,
+   question 6, doesn't replace it): 8ths go to 8th triplets (12 a
+   bar), snare and kicks too. Then:
    - Do the 16ths - ghost notes, extra kicks - go to 16th triplets
      (24 a bar)?
    - Does 4т take the 8th-triplet grid as 8т does, and 16т the 16th
@@ -385,3 +386,21 @@ answers can be traced.
      accents, the hi-hat's "и" accent - on the third of each three, as
      he first said?
    - What stays on the beat: basic's 2 and 4, the kick on the 1?
+
+6. **Swing** (the author, 2026-12-09): a slider, as a fader, from a
+   straight pulse to its triplet - the second note of each pair moved
+   later by a percent, as in FL Studio. Sent to him the same day, for a
+   talk on 2026-12-11:
+   - Does swing replace the triplet grid? At the triplet mark it moves
+     everything on the "и" to the third of three and leaves the beats
+     alone - question 2 closed.
+   - What swings: the whole groove or only the hi-hat?
+   - One slider with a choice of 8ths or 16ths, or three at once (4ths,
+     8ths, 16ths)?
+   - Where the slider ends: the triplet (2/3 of the beat) or on to the
+     dotted (3/4)?
+   - Does the metronome's 8 and 16 click swing too?
+   - Does choosing the 8т pulse set the swing to the triplet?
+   - With 8ths swung, do the 16ths between them move in proportion?
+   - Where the slider goes: by the metronome, in the hi-hat menu, or
+     on its own?
