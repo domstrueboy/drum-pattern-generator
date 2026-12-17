@@ -9,6 +9,7 @@ use drum_patterns::{Groove, Hit, NoteValue};
 use super::*;
 use crate::metronome::Subdivision;
 use crate::rules::{BarSkip, CrashRule};
+use crate::swing::{DOTTED, STRAIGHT};
 use crate::voices::FADE_MS;
 
 const RATE: u32 = 48_000;
@@ -446,5 +447,21 @@ unsafe impl GlobalAlloc for Watch {
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
         note();
         unsafe { System.dealloc(ptr, layout) }
+    }
+}
+
+#[test]
+fn a_triplet_pattern_plays_even_whatever_the_swing() {
+    let straight = pattern(1, &[(0, Kick), (6, HiHat)]);
+    let triplet = straight.clone().with_grid(Grid::Triplet);
+    for (groove, hat) in [(straight, 9), (triplet, 6)] {
+        let (mut engine, remote) = ready(kit(100, 1.0), groove);
+        remote.set_swing(Swing::new(DOTTED, STRAIGHT));
+        remote.play();
+        let at: Vec<usize> = onsets(&render(&mut engine, BAR))
+            .into_iter()
+            .map(|(at, _)| at)
+            .collect();
+        assert_eq!(at, [0, hat * TICK]);
     }
 }

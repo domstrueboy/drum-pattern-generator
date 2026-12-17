@@ -1,4 +1,7 @@
 use dpg_engine::{DEFAULT_BPM, Engine};
+use drum_patterns::Grid;
+
+use crate::taps::Taps;
 
 use super::*;
 use crate::command::SwingNotes;
@@ -487,4 +490,71 @@ fn a_note_set_by_hand_shows_in_the_menus_counts_and_marks() {
     assert_eq!((s.kick.base.low, s.kick.base.high), (2, 3));
     assert!(s.hi_hat.edited);
     assert!(!s.snare.edited && !s.kick.edited);
+}
+
+#[test]
+fn a_triplet_pulse_puts_the_groove_on_triplets_and_nothing_swings() {
+    let (mut session, _engine) = session(1);
+    let s = apply(
+        &mut session,
+        &[
+            Command::Swing {
+                notes: SwingNotes::Eighths,
+                place: 0.75,
+            },
+            Command::Pulse {
+                value: PulseName::EighthTriplet,
+            },
+        ],
+    );
+    assert_eq!(session.pattern.grid(), Grid::Triplet);
+    let off: Vec<u32> = session
+        .pattern
+        .hits()
+        .iter()
+        .map(|h| h.tick)
+        .filter(|t| t % 4 != 0)
+        .collect();
+    assert!(
+        off.is_empty(),
+        "hi-hat, snare and kicks on 8th triplets: {off:?}"
+    );
+    assert_eq!(
+        (s.swing.eighths_move, s.swing.sixteenths_move),
+        (false, false)
+    );
+    assert_eq!(s.swing.eighths, 0.75, "kept for the straight grid");
+    let s = apply(
+        &mut session,
+        &[Command::Pulse {
+            value: PulseName::Eighth,
+        }],
+    );
+    assert_eq!(session.pattern.grid(), Grid::Straight);
+    assert!(s.swing.eighths_move);
+}
+
+#[test]
+fn a_pulse_onto_the_other_grid_takes_the_notes_set_by_hand() {
+    let (mut session, _engine) = session(1);
+    let pulse = |value| Command::Pulse { value };
+    apply(
+        &mut session,
+        &[
+            Command::Note {
+                instrument: InstrumentName::Kick,
+                tick: 21,
+                kind: Some(KindName::Normal),
+            },
+            pulse(PulseName::Sixteenth),
+        ],
+    );
+    assert_ne!(
+        session.parts.taps,
+        Taps::default(),
+        "the same grid keeps them"
+    );
+    apply(&mut session, &[pulse(PulseName::SixteenthTriplet)]);
+    assert_eq!(session.parts.taps, Taps::default());
+    assert_eq!(session.parts.extra_kicks.count(), 1, "the count they left");
 }

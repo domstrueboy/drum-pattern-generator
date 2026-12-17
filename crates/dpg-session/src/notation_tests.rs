@@ -1,4 +1,4 @@
-use drum_patterns::{Hit, HitKind, Instrument, NoteValue, TimeSignature, hi_hat_pulse};
+use drum_patterns::{Grid, Hit, HitKind, Instrument, NoteValue, TimeSignature, hi_hat_pulse};
 
 use super::*;
 
@@ -261,4 +261,17 @@ fn any_groove_spells_every_note_once_and_fills_its_time() {
             assert_eq!(written, struck, "{seed} {value:?}");
         }
     }
+}
+
+#[test]
+fn on_the_triplet_grid_a_note_halfway_is_a_16th_triplet() {
+    let straight = bar(&[0, 6]);
+    assert_eq!(tuplets(&straight)[0], None, "straight 8ths");
+    let triplets = straight.with_grid(Grid::Triplet);
+    assert_eq!(tuplets(&triplets)[0], tuplet(6, 4));
+    assert_eq!(
+        tuplets(&triplets)[1],
+        None,
+        "an empty beat is a rest either way"
+    );
 }

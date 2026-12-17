@@ -8,7 +8,7 @@ use std::ops::Range;
 
 use crate::parts::{MAX_COUNT, Parts, RandomPart};
 use drum_patterns::{
-    Feel, Hit, HitKind, Instrument, NoteValue, Pattern, Pins, TimeSignature, snare, snare_feel,
+    Feel, Grid, Hit, HitKind, Instrument, Pattern, Pins, TimeSignature, snare, snare_feel,
 };
 
 #[cfg(test)]
@@ -326,6 +326,15 @@ impl Parts {
             .retain(|e| e.instrument != Instrument::Snare || !main.contains(&e.tick));
     }
 
+    /// Takes away every note set by hand, each part made afresh with the
+    /// count its notes left - the grid about to change under them.
+    pub(crate) fn drop_taps(&mut self) {
+        for part in Counted::ALL {
+            self.unpin(part);
+        }
+        self.taps.edits.clear();
+    }
+
     /// Takes away one instrument's edits - its part made afresh.
     pub(crate) fn drop_edits(&mut self, instrument: Instrument) {
         self.taps.edits.retain(|e| e.instrument != instrument);
@@ -427,8 +436,7 @@ impl Parts {
             (Instrument::Snare, HitKind::Ghost) if !main => Some(Counted::Ghosts),
             (Instrument::Kick, _) if self.kick_random.on() => Some(Counted::Kicks),
             (Instrument::Kick, _) => {
-                let eighth = NoteValue::Eighth.ticks();
-                if (tick % self.per_bar()).is_multiple_of(eighth) {
+                if self.grid().on_eighth(tick % self.per_bar()) {
                     Some(Counted::BaseKicks)
                 } else {
                     Some(Counted::ExtraKicks)
@@ -516,7 +524,7 @@ impl Parts {
 
     /// The feel's main hits, as ticks.
     fn main_hits(&self) -> Vec<u32> {
-        main_hits(self.time, self.bars, self.feel)
+        main_hits(self.time, self.bars, self.grid(), self.feel)
     }
 
     /// Each bar's 1.
@@ -539,8 +547,10 @@ impl Parts {
 }
 
 /// The snare's main hits under `feel`, as ticks.
-fn main_hits(time: TimeSignature, bars: u8, feel: Feel) -> Vec<u32> {
-    let mut pattern = Pattern::new(time, bars).expect("bars are kept in range");
+fn main_hits(time: TimeSignature, bars: u8, grid: Grid, feel: Feel) -> Vec<u32> {
+    let mut pattern = Pattern::new(time, bars)
+        .expect("bars are kept in range")
+        .with_grid(grid);
     snare(&mut pattern);
     snare_feel(&mut pattern, feel);
     pattern

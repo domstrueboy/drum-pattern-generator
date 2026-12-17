@@ -61,8 +61,9 @@ kit's place.
 - Above the notes, a row of **note values** (4, 8, 16, triplets): one
   over a beat's first note and wherever the value changes within the
   beat - over every note, 24 labels a bar would overlap on a phone.
-  Above that, the **8th count**: `1 и 2 и 3 и 4 и`.
-- Over it all, while a groove swings, the **swing mark**: `Свинг 8: 67%`,
+  Above that, the **8th count**: `1 и 2 и 3 и 4 и` - on triplets the
+  `и` over the third of each three.
+- Over it all, while a groove swings - never on triplets - the **swing mark**: `Свинг 8: 67%`,
   `· 16: 75%` added when the 16ths swing too. The notes stay written
   straight, as swing is written on paper.
 - Below the notes, the **konnakol**, only under notes - nothing where
@@ -193,8 +194,19 @@ Random off; **◀** brings it back.
   last gap before the loop is shorter: in 1 bar of 8., a 16th.
   A triplet pulse (4т, 8т, 16т) takes the whole groove onto the
   triplet grid, snare and kicks too: what sits on 8ths - 8 a bar -
-  sits on 8th triplets, 12 a bar (the author, by 2026-12-07). The rest
-  of the rule is an open question (2). Triplets never swing.
+  sits on 8th triplets, 12 a bar, all three places played (the author,
+  by 2026-12-11). The rest, the agent's reading built for him to hear
+  (question 2):
+
+  | Part | On triplets |
+  |---|---|
+  | Snare accents, base kicks | 8th triplets, the middle one too |
+  | Extra kicks, ghost notes, kick Random | the 16th triplets between - 24 a bar |
+  | Extra kicks' level 1 | the last 16th triplet before a beat |
+  | Double time's snare, the hi-hat's `и` accent, the count's `и` | the third of three |
+  | Basic's 2 and 4, the kick on the 1 | on the beat, as ever |
+
+  4т, 8т and 16т all take this one grid. Triplets never swing.
 - **Swing** (the author, 2026-12-11), in the pulse's rows, between a
   straight value and its triplet: the second note of each pair played
   later, by a slider - from 50% of the pair (straight) to 75%, the
@@ -215,12 +227,14 @@ Random off; **◀** brings it back.
     sits on the beats (the main hits on 2 and 4, the 1) never moves.
   - The metronome's 8 and 16 clicks swing with the groove; its triplet
     clicks, like every triplet, stay even.
-  - A triplet pulse doesn't set the swing.
+  - On a triplet pulse nothing swings: the sliders keep their places
+    for the straight pulses and say «Нечего свинговать».
   - The swing is saved with the groove and comes back at the next
     launch.
 - **Accents:** off, on the beats (`1 2 3 4`, the default), or on the
   `и` between them, as in disco or funk - on the hits the pulse lands
-  there; a pulse that never lands on the `и` (8th triplets) gets none.
+  there - on triplets the `и` is the third of three; a pulse that never
+  lands on the `и` (quarters) gets none.
   With Random, the same rule applies to the hits that stay.
 - **Random** (see above).
 - **Density:** how many of Random's off-beat hits stay, sparser to
@@ -315,6 +329,9 @@ open. The rules (the user, 2026-12-07 and 2026-12-10):
   there is a plain edit, and the drum's button and menu are marked, as
   an edited preset is (`Hi-hat *`). A new pulse, Density or hi-hat
   Random clears the hi-hat's; a new feel clears those on the main hits.
+- A pulse that moves the groove between straight and triplets clears
+  every tap, the counts staying as the taps left them: the places
+  they were on are gone.
 - A tapped kick stays under the snare that half or double time moves
   onto it.
 - More bars repeat the bars tapped; fewer keep the taps in the bars
@@ -428,19 +445,9 @@ samples are rules now, in their sections; question 5 (editing a kit)
 the user answered the same day. Numbers are kept, so the
 answers can be traced.
 
-2. **Triplet pulses - the rest of the grid.** Swing doesn't replace it
-   (the author, 2026-12-11): in a triplet all three places are there to
-   play - Random uses the middle one too - and nothing is moved. 8ths
-   go to 8th triplets (12 a bar), snare and kicks too. He counts the
-   rest answered by that; to show him in a build, the agent's reading:
-   the beats stay, the "и" goes to the third of three, and the 16ths go
-   to 16th triplets (24 a bar), each as far through its beat as swing
-   at the triplet would put it. Then:
-   - Do the 16ths - ghost notes, extra kicks - go to 16th triplets
-     (24 a bar)?
-   - Does 4т take the 8th-triplet grid as 8т does, and 16т the 16th
-     triplets?
-   - Where do the "и"-based places go: double time's snare, extra
-     accents, the hi-hat's "и" accent - on the third of each three, as
-     he first said?
-   - What stays on the beat: basic's 2 and 4, the kick on the 1?
+2. **Triplet pulses - by ear.** He counted the rest answered by "8ths
+   go to 8th triplets" (2026-12-11); the agent's reading of the rest -
+   the table under *Hi-hat submenu* - is built (the user, 2026-12-17)
+   for him to hear and correct: the 16ths on 16th triplets, one grid for
+   4т, 8т and 16т, the `и` places on the third of three, the beats
+   staying.

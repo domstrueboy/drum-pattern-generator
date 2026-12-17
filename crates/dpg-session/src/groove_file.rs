@@ -270,7 +270,9 @@ impl GrooveFile {
             return Err(Invalid("swing"));
         }
         let parts = self.parts.unpack()?;
-        let mut pattern = Pattern::new(parts.time, parts.bars).map_err(|_| Invalid("bars"))?;
+        let mut pattern = Pattern::new(parts.time, parts.bars)
+            .map_err(|_| Invalid("bars"))?
+            .with_grid(parts.grid());
         for h in &self.hits {
             pattern
                 .set(Hit {

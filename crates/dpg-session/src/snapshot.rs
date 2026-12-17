@@ -2,7 +2,7 @@
 //! the UI's (camelCase), values the spec's menus.
 
 use dpg_engine::{Channel, Swing, click_at};
-use drum_patterns::Instrument;
+use drum_patterns::{Grid, Instrument};
 use serde::{Deserialize, Serialize};
 
 use crate::groove_folder::GrooveEntry;
@@ -395,9 +395,11 @@ pub enum GroovesError {
 
 impl Session {
     /// The sliders, and whether each has a note to move: a hit of the
-    /// pattern, or a click while the metronome is on.
+    /// pattern, or a click while the metronome is on - none on the
+    /// triplet grid, which plays even.
     fn swing_view(&self) -> SwingView {
         let swing = self.remote.swing();
+        let straight = self.pattern.grid() == Grid::Straight;
         let time = self.pattern.time();
         let hits = self.pattern.hits().iter().map(|h| u64::from(h.tick));
         let clicks = (0..u64::from(time.ticks_per_bar()))
@@ -411,8 +413,8 @@ impl Session {
         SwingView {
             eighths: swing.eighths(),
             sixteenths: swing.sixteenths(),
-            eighths_move,
-            sixteenths_move,
+            eighths_move: eighths_move && straight,
+            sixteenths_move: sixteenths_move && straight,
         }
     }
 

@@ -100,15 +100,19 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 9.9b-2, the triplet grid in the app** (the author,
-   2026-12-11; spec *Hi-hat submenu*) - on the agent's reading of spec
-   question 2, for the author to hear. 9.9a, swing, and 9.9b-1, the
-   grid in `drum-patterns`, are done. It takes the review's #1 and #14 along; #19 goes
-   with whichever step opens those files.
-2. The author's verdict on 0.4.0 - 9.7, the kit model, and whether the
+1. **Step 9.9c** - the review's #1 and #14, which 9.9 was to take
+   along but didn't need to open: konnakol reads a quarter-triplet pair
+   by its own rule, so it can disagree with the notation's bracket (4т,
+   Half time, hi-hat Random). One decision - the notation's groups give
+   the triplet syllables - a failing test first; the hard-coded ticks
+   named. #19 goes with whichever step opens those files.
+2. **0.5.0 for the author** - swing (9.9a) and the triplet grid
+   (9.9b, the agent's reading of spec question 2) to hear and correct.
+   Then step 14c, after the user's suggestion on tapping.
+3. The author's verdict on 0.4.0 - 9.7, the kit model, and whether the
    smaller kit drawing still taps well. Until both answers come, the
    user waits rather than starting step 14 early (2026-12-07).
-3. Then, in this order: step 14 (notes by hand, after 9.9 - the
+4. Then, in this order: step 14 (notes by hand, after 9.9 - the
    triplet grid decides where a note can go; two UI questions left for
    the user), step 15 (the UI/UX
    session, once every function is in). Steps 12 and 13 don't depend
@@ -550,7 +554,7 @@ Order:
 | 9.9a | Swing (the author, 2026-12-11): `dpg-engine` plays straight ticks later - the 8ths within each quarter, the 16ths within each 8th, from halfway to three quarters through, triplet ticks never - so the generators, the notation's notes and the taps stay on the straight grid. Two amounts in the remote, the groove file and `state.json`; the metronome's 8 and 16 clicks follow; the notation marks the swing. Done (2026-12-17) |
 | 9.9b | 9l: the triplet grid, on 12 and 24, no swing - built on the agent's reading of spec question 2, for the author to hear (the user, 2026-12-17). In two: |
 | 9.9b-1 | Done (2026-12-17): `drum-patterns` `Grid` (straight, triplet), carried by the pattern (`with_grid`, `grid`). On triplets accents and base kicks take 8th triplets; extra kicks, ghost notes and kick Random the 16th triplets between, level 1's kick the last before a beat; double time's snare, the hi-hat's и accent and the count's и the third of three. `Groove` takes the grid from its pulse, so the looper gets it |
-| 9.9b-2 | `dpg-session`: a triplet pulse builds on the triplet grid, a file opens on its pulse's; taps go when the grid changes. `dpg-engine`: a triplet pattern plays even, whatever the sliders say, and they say "Nothing to swing". The notation draws a triplet beat as triplets, rests and all. Spec question 2 becomes the rule, marked as the agent's reading; the phone |
+| 9.9b-2 | Done (2026-12-17): `Parts::grid` from the pulse builds the pattern, and a file opens on its pulse's grid; a pulse onto the other grid drops every tap (`drop_taps`, the counts as the taps left them); kick taps and main hits read on the grid. `dpg-engine` plays a triplet pattern even whatever the sliders say; the snapshot's swing flags are off there, so the sliders say "Nothing to swing" and the notation's swing mark goes. The notation spells a triplet-grid beat with a note halfway as 16th triplets. Spec question 2 now asks the author to hear it |
 
 What each touches (planned 2026-12-02). Every sub-step also updates
 the spec, both languages' labels and this file.

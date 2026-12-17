@@ -317,3 +317,18 @@ fn a_newer_version_and_broken_json_are_refused() {
         Err(GrooveError::Unreadable(_))
     ));
 }
+
+#[test]
+fn a_triplet_groove_opens_on_triplets() {
+    let (mut saved, _a) = worked_groove();
+    saved.apply(
+        Command::Pulse {
+            value: PulseName::EighthTriplet,
+        },
+        0.0,
+    );
+    let (mut other, _b) = session(99);
+    other.open_groove(&saved.groove()).unwrap();
+    assert_eq!(other.pattern.grid(), drum_patterns::Grid::Triplet);
+    assert_eq!(other.pattern, saved.pattern);
+}

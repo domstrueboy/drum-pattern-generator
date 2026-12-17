@@ -3,10 +3,10 @@
 //! the parts placed around it may move.
 
 use drum_patterns::{
-    EXTRA_KICK_LEVELS, Feel, GHOST_LEVELS, HI_HAT_DENSITY, HiHatAccents, Instrument, MAX_BARS,
-    NoteValue, Pattern, TimeSignature, base_kicks, extra_kicks, ghost_notes, ghost_notes_random,
-    hi_hat_accents, hi_hat_pulse, hi_hat_random, kick_random, snare, snare_accents,
-    snare_accents_random, snare_feel,
+    EXTRA_KICK_LEVELS, Feel, GHOST_LEVELS, Grid, HI_HAT_DENSITY, HiHatAccents, Instrument,
+    MAX_BARS, NoteValue, Pattern, TimeSignature, base_kicks, extra_kicks, ghost_notes,
+    ghost_notes_random, hi_hat_accents, hi_hat_pulse, hi_hat_random, kick_random, snare,
+    snare_accents, snare_accents_random, snare_feel,
 };
 use rand::rngs::StdRng;
 use rand::{Rng, RngExt, SeedableRng};
@@ -208,9 +208,15 @@ impl Parts {
     }
 
     /// A pulse plays in full: choosing one turns Random off and the
-    /// hi-hat set by hand goes.
+    /// hi-hat set by hand goes. One that moves the groove between the
+    /// straight and the triplet grid takes every note set by hand with
+    /// it: their places are gone.
     pub fn set_pulse(&mut self, pulse: NoteValue) {
-        self.drop_edits(Instrument::HiHat);
+        if Grid::of(pulse) == self.grid() {
+            self.drop_edits(Instrument::HiHat);
+        } else {
+            self.drop_taps();
+        }
         self.pulse = pulse;
         self.hi_hat_random.on = false;
     }
@@ -337,6 +343,11 @@ impl Parts {
         }
     }
 
+    /// The grid the pulse puts the groove on.
+    pub(crate) fn grid(&self) -> Grid {
+        Grid::of(self.pulse)
+    }
+
     /// The pattern, built in the generator's order: snare and its
     /// accents, base kicks, extra kicks, ghost notes, each fitting around
     /// those before it; then the feel moves the snare's main hits, and the
@@ -344,7 +355,9 @@ impl Parts {
     /// plays instead of the part's other rule. Notes set by hand go last.
     pub fn build(&self) -> Pattern {
         let seeded = StdRng::seed_from_u64;
-        let mut pattern = Pattern::new(self.time, self.bars).expect("bars are kept in range");
+        let mut pattern = Pattern::new(self.time, self.bars)
+            .expect("bars are kept in range")
+            .with_grid(self.grid());
         snare(&mut pattern);
         match self.accent_random.rng() {
             Some(mut rng) => {

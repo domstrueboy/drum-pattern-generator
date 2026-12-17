@@ -31,16 +31,17 @@ const layouts = shallowRef<BarLayout[]>([]);
 
 const notation = computed(() => props.s.notation);
 
-// "Swing 8: 67% · 16: 75%" - each level that isn't straight.
+// "Swing 8: 67% · 16: 75%" - each level that isn't straight and has a
+// note to move: none on the triplet grid, which plays even.
 const swingMark = computed(() => {
   const { swing, limits } = props.s;
   const levels = (
     [
-      ["8", swing.eighths],
-      ["16", swing.sixteenths],
+      ["8", swing.eighths, swing.eighthsMove],
+      ["16", swing.sixteenths, swing.sixteenthsMove],
     ] as const
   )
-    .filter(([, place]) => place > limits.swingStraight + 1e-4)
+    .filter(([, place, moves]) => moves && place > limits.swingStraight + 1e-4)
     .map(([notes, place]) => `${notes}: ${Math.round(place * 100)}%`);
   return levels.length ? `${t.swingMark} ${levels.join(" · ")}` : null;
 });

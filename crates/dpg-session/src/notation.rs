@@ -125,6 +125,7 @@ pub fn notation(pattern: &Pattern) -> Notation {
     };
 
     let beats = u32::from(time.beats());
+    let triplets = pattern.grid() == drum_patterns::Grid::Triplet;
     let bars = (0..u32::from(pattern.bars()))
         .map(|bar| {
             let mut groups = Vec::new();
@@ -140,6 +141,9 @@ pub fn notation(pattern: &Pattern) -> Notation {
                     continue;
                 }
                 let grid = match speller.step(start, per_beat) {
+                    // On the triplet grid a note halfway is the fourth
+                    // 16th triplet, not a straight 8th.
+                    Some(6) if triplets => SIXTEENTH_TRIPLETS,
                     Some(step) if step.is_multiple_of(3) => SIXTEENTHS,
                     Some(4) => EIGHTH_TRIPLETS,
                     Some(2) => SIXTEENTH_TRIPLETS,

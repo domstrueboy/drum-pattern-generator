@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, AtomicU8, AtomicU16, AtomicU32, AtomicU64, O
 
 use dpg_hal::{Block, Render};
 use dpg_samples::Kit;
-use drum_patterns::{HitKind, Instrument, Pattern, TimeSignature};
+use drum_patterns::{Grid, HitKind, Instrument, Pattern, TimeSignature};
 use rtrb::{Consumer, Producer, RingBuffer};
 
 use dpg_samples::ClickSound;
@@ -155,7 +155,8 @@ impl Engine {
         }
     }
 
-    /// Follows Start, Stop, the tempo and the swing.
+    /// Follows Start, Stop, the tempo and the swing - none on the triplet
+    /// grid, which plays even whatever the sliders say.
     fn transport(&mut self) {
         let starts = self.shared.starts.load(Ordering::Acquire);
         let play = self.shared.play.load(Ordering::Relaxed);
@@ -172,7 +173,10 @@ impl Engine {
         if bpm != self.clock.bpm() {
             self.clock.set_bpm(bpm);
         }
-        let swing = Swing::unpack(self.shared.swing.load(Ordering::Relaxed));
+        let swing = match self.pattern.grid() {
+            Grid::Straight => Swing::unpack(self.shared.swing.load(Ordering::Relaxed)),
+            Grid::Triplet => Swing::default(),
+        };
         self.clock.set_swing(swing);
     }
 
