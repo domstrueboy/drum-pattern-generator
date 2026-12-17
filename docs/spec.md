@@ -198,8 +198,8 @@ Random off; **◀** brings it back.
   A triplet pulse (4т, 8т, 16т) takes the whole groove onto the
   triplet grid, snare and kicks too: what sits on 8ths - 8 a bar -
   sits on 8th triplets, 12 a bar, all three places played (the author,
-  by 2026-12-11). The rest, the agent's reading built for him to hear
-  (question 2):
+  by 2026-12-11); the rest as the agent read it, settled with 0.5.0
+  (the user, 2026-12-17):
 
   | Part | On triplets |
   |---|---|
@@ -441,16 +441,6 @@ ship, a drawing of our own stands in.
 
 For the author. Answers replace the question with the rule.
 
-From the author's feedback on the 0.1.0 draft (2026-11-30); the whole
-triage is in PLAN.md, step 9. He answered the first round by
-2026-12-07: half and double time, the sound per drum and the built-in
-samples are rules now, in their sections; question 5 (editing a kit)
-the user answered the same day. Numbers are kept, so the
-answers can be traced.
-
-2. **Triplet pulses - by ear.** He counted the rest answered by "8ths
-   go to 8th triplets" (2026-12-11); the agent's reading of the rest -
-   the table under *Hi-hat submenu* - is built (the user, 2026-12-17)
-   for him to hear and correct: the 16ths on 16th triplets, one grid for
-   4т, 8т and 16т, the `и` places on the third of three, the beats
-   staying.
+None open. The last, triplet pulses (2) and swing (6), are rules under
+*Hi-hat submenu* since 0.5.0; from then on what's built stands, and the
+author's feedback comes when he has some (the user, 2026-12-17).

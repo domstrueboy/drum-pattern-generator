@@ -100,13 +100,10 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **0.5.0 for the author** - swing (9.9a) and the triplet grid
-   (9.9b, the agent's reading of spec question 2) to hear and correct.
-   Then step 14c, after the user's suggestion on tapping.
-2. The author's verdict on 0.4.0 - 9.7, the kit model, and whether the
-   smaller kit drawing still taps well. Until both answers come, the
-   user waits rather than starting step 14 early (2026-12-07).
-3. Then, in this order: step 14 (notes by hand, after 9.9 - the
+1. **Step 14c**, after the user's suggestion on tapping. No questions
+   wait on the author: what's built stands, and his feedback comes when
+   he has some (the user, 2026-12-17).
+2. Then, in this order: step 14 (notes by hand, after 9.9 - the
    triplet grid decides where a note can go; two UI questions left for
    the user), step 15 (the UI/UX
    session, once every function is in). Steps 12 and 13 don't depend
@@ -529,7 +526,7 @@ The author's answers (relayed by the user, 2026-12-07):
 | # | He says | Now |
 |---|---|---|
 | 9k | Both readings are right: base kicks keep avoiding basic's 2 and 4; a kick under the moved snare goes | Ready: 9.7 |
-| 9l | Everything moves to the triplet grid, "from 8 to 12", snare and kicks too | 16ths, 4т/16т and the "и" places still open (spec question 2). 9.9, after he answers |
+| 9l | Everything moves to the triplet grid, "from 8 to 12", snare and kicks too | The rest as the agent read it - 9.9b, settled with 0.5.0 |
 | 9n | Kits are added, deleted and edited on purpose; a drum's new sound edits the kit playing. Presets editable but restorable to factory; or copied and the copy edited; or a new kit on the base of an existing one. "As the Nux DP-2000 does it" | A new kit model, not our recommendation: 9.8, with 9e. Spec question 5 (the user, 2026-12-07): a change is kept at once; presets restored all together |
 | 9p | Later; for now nothing but the generated sounds ships, users add their own | Closed: as today |
 
@@ -546,7 +543,7 @@ Order:
 | 9.7 | 9k: half and double time move only the snare; kicks placed against basic's 2 and 4, a kick under the moved snare left out. In `drum-patterns`, so the looper gets it |
 | 9.8 | 9n with 9e: the kit model - presets edited and restored, copy, a load button on each drum's row, narrower drum buttons. In three: 9.8a, b, c |
 | 9.9a | Swing (the author, 2026-12-11): `dpg-engine` plays straight ticks later - the 8ths within each quarter, the 16ths within each 8th, from halfway to three quarters through, triplet ticks never - so the generators, the notation's notes and the taps stay on the straight grid. Two amounts in the remote, the groove file and `state.json`; the metronome's 8 and 16 clicks follow; the notation marks the swing. Done (2026-12-17) |
-| 9.9b | 9l: the triplet grid, on 12 and 24, no swing - built on the agent's reading of spec question 2, for the author to hear (the user, 2026-12-17). In two: |
+| 9.9b | 9l: the triplet grid, on 12 and 24, no swing - built on the agent's reading of spec question 2, settled with 0.5.0 (the user, 2026-12-17). In two: |
 | 9.9b-1 | Done (2026-12-17): `drum-patterns` `Grid` (straight, triplet), carried by the pattern (`with_grid`, `grid`). On triplets accents and base kicks take 8th triplets; extra kicks, ghost notes and kick Random the 16th triplets between, level 1's kick the last before a beat; double time's snare, the hi-hat's и accent and the count's и the third of three. `Groove` takes the grid from its pulse, so the looper gets it |
 | 9.9b-2 | Done (2026-12-17): `Parts::grid` from the pulse builds the pattern, and a file opens on its pulse's grid; a pulse onto the other grid drops every tap (`drop_taps`, the counts as the taps left them); kick taps and main hits read on the grid. `dpg-engine` plays a triplet pattern even whatever the sliders say; the snapshot's swing flags are off there, so the sliders say "Nothing to swing" and the notation's swing mark goes. The notation spells a triplet-grid beat with a note halfway as 16th triplets. Spec question 2 now asks the author to hear it |
 | 9.9c | Done (2026-12-17): the review's #1 and #14. Konnakol moved from `drum-patterns` into `notation.rs` (the looper doesn't draw it): each group's syllables come from the grid it's written on, so a quarter-triplet bracket with a note left out, a backbeat splitting 4т into 8th triplets and 3/4's last two beats read as drawn. `SyllableName` stands alone; the hard-coded ticks are `NoteValue` and `TICKS_PER_QUARTER`. #19 still waits |
@@ -726,6 +723,13 @@ same four questions.
 9.8, and the Sound menu's fixes from the phone. Release APK (8.8 MB)
 and Windows setup (2.5 MB) in the user's Downloads, with `Прочитай
 меня 0.4.0.txt`: what's new and spec question 2, the only one open.
+
+11e (2026-12-17): 0.5.0 (versionCode 5000), no longer called a draft
+(the user) - swing (9.9a), the triplet grid (9.9b) and konnakol
+following the brackets (9.9c). `DrumPatternGenerator-0.5.0.apk` (8.9
+MB) and `-setup.exe` (2.7 MB) in the user's Downloads, with `Прочитай
+меня 0.5.0.txt`: what's new only - no questions; what's built stands
+and the author's feedback comes when he has some (the user).
 
 ### 12. The looper uses `drum-patterns`
 
