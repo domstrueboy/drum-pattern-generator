@@ -123,14 +123,6 @@ export const en: Labels = {
   baseKicks: "Base kicks (8ths)",
   extraKicks: "Extra kicks (16ths)",
   notes: "Notes",
-  notesPlace: (bar, beats) => {
-    if (!beats) return `Bar ${bar}`;
-    const [from, to] = beats;
-    return from === to ? `Bar ${bar} · beat ${from}` : `Bar ${bar} · beats ${from}–${to}`;
-  },
-  previousPlace: "Earlier",
   fineGrid: "16ths in the grid",
-  close: "Close",
-  nextPlace: "Later",
   kinds: { normal: "Normal", accent: "Accent", ghost: "Ghost note" },
 };

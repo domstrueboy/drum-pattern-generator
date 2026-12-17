@@ -135,13 +135,8 @@ export interface Labels {
   extraKicks: string;
   /** The Notes grid: notes tapped in and away. */
   notes: string;
-  /** Where the Notes grid is: "Bar 2", or "Bar 2 · beats 3–4" for part of it. */
-  notesPlace: (bar: number, beats: [number, number] | null) => string;
   /** The grid's 16ths toggle. */
   fineGrid: string;
-  previousPlace: string;
-  nextPlace: string;
-  close: string;
   /** A grid cell's kind, for a screen reader. */
   kinds: Record<Kind, string>;
 }

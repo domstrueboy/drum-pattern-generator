@@ -2,18 +2,20 @@
 // The notation: a bar a row (stacked) or all bars in one row (scrolled),
 // with the count above, the note values over the notes, the konnakol
 // under them, the playhead, and over it all the swing, when there is one.
-// With the Notes grid open, it marks the beats the grid shows, and a tap
-// moves the grid there.
+// Every note sits in the middle of a column, the drums' lines a column's
+// width apart: with Notes on, the grid's squares lie over them, and
+// nothing moves.
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { useLabels } from "../labels";
 import { drawBar, type BarLayout } from "../notation/drawBar";
 import { LOOKS } from "../look";
 import type { Playhead, SessionState } from "../session";
-import { edge, useNotes } from "../useNotes";
+import { noteColumns, useNotes } from "../useNotes";
+import NotesOverlay from "./NotesOverlay.vue";
 
 const props = defineProps<{ s: SessionState; playhead: Playhead | null }>();
 const t = useLabels();
-const notes = useNotes();
+const { open } = useNotes();
 
 const root = ref<HTMLElement | null>(null);
 const staffs = ref<HTMLElement[]>([]);
@@ -34,6 +36,8 @@ const MARK_LINE = 16;
 const layouts = shallowRef<BarLayout[]>([]);
 
 const notation = computed(() => props.s.notation);
+
+const step = computed(() => noteColumns(props.s).step);
 
 // "Swing 8: 67% · 16: 75%" - each level that isn't straight and has a
 // note to move: none on the triplet grid, which plays even.
@@ -76,7 +80,14 @@ const staffHeight = computed(() =>
 // when what's drawn would change - its ink follows the theme.
 const light = computed(() => LOOKS[props.s.theme].light);
 const drawn = computed(() =>
-  JSON.stringify([notation.value, width.value, props.s.view, staffHeight.value, light.value]),
+  JSON.stringify([
+    notation.value,
+    step.value,
+    width.value,
+    props.s.view,
+    staffHeight.value,
+    light.value,
+  ]),
 );
 watch(
   drawn,
@@ -94,9 +105,9 @@ watch(
         ticksPerBeat,
         width.value,
         staffHeight.value,
+        step.value,
       ),
     );
-    notes.drawn.value = { layouts: layouts.value, width: width.value };
   },
   { immediate: true },
 );
@@ -106,9 +117,9 @@ function inBar(tick: number, bar: number) {
 }
 
 const countRows = computed(() =>
-  layouts.value.map((layout, bar) =>
+  layouts.value.map((layout, i) =>
     notation.value.count
-      .filter((c) => inBar(c.tick, bar))
+      .filter((c) => inBar(c.tick, i))
       .map((c) => ({
         x: layout.xAt(c.tick),
         label: c.label === "and" ? t.and : String(c.label.beat),
@@ -135,47 +146,6 @@ watch(
   },
 );
 
-// Where a span of `bar` starting at `tick` begins, for a grid of `step`.
-function edgeIn(bar: number, tick: number, step: number): number {
-  const from = bar * props.s.ticksPerBar;
-  const to = from + props.s.ticksPerBar;
-  return edge(layouts.value[bar], tick, step, { from, to, width: width.value });
-}
-
-// The beats the Notes grid shows, its columns' edges at theirs.
-const band = computed(() => {
-  const shown = notes.shown.value;
-  if (!shown) return null;
-  const bar = Math.floor(shown.from / props.s.ticksPerBar);
-  if (!layouts.value[bar]) return null;
-  const left = edgeIn(bar, shown.from, shown.step);
-  return { bar, left, width: edgeIn(bar, shown.to, shown.step) - left };
-});
-
-// Scrolled: keep the bar the Notes grid shows in view, unless playing
-// keeps the played one there.
-watch(
-  () => band.value?.bar,
-  (bar) => {
-    if (bar !== undefined && props.s.view === "scrolled" && !props.playhead) {
-      root.value?.scrollTo({ left: bar * width.value, behavior: "smooth" });
-    }
-  },
-);
-
-// With the Notes grid open, a tap moves it to the beat tapped; closed, a
-// tap does nothing - the grid opens only from its button.
-function tapped(bar: number, event: MouseEvent) {
-  if (!notes.open.value || !layouts.value[bar]) return;
-  const { ticksPerBar, ticksPerBeat } = props.s;
-  const x = event.clientX - (event.currentTarget as HTMLElement).getBoundingClientRect().left;
-  let tick = bar * ticksPerBar;
-  for (let at = tick; at < (bar + 1) * ticksPerBar; at += ticksPerBeat) {
-    if (edgeIn(bar, at, props.s.noteStep) <= x) tick = at;
-  }
-  notes.focus.value = tick;
-}
-
 function value(label: string) {
   return label.replace("t", t.triplet);
 }
@@ -186,20 +156,14 @@ function value(label: string) {
     <div v-if="swingMark" class="swing-mark">{{ swingMark }}</div>
     <div class="bars">
       <div
-        v-for="(_, bar) in notation.bars"
-        :key="bar"
+        v-for="(_, i) in notation.bars"
+        :key="i"
         class="bar"
         :style="{ width: `${width}px` }"
-        @click="tapped(bar, $event)"
       >
-        <div
-          v-if="band?.bar === bar"
-          class="band"
-          :style="{ left: `${band.left}px`, width: `${band.width}px` }"
-        ></div>
         <div class="line count">
           <span
-            v-for="c in countRows[bar] ?? []"
+            v-for="c in countRows[i] ?? []"
             :key="c.x"
             :style="{ left: `${c.x}px` }"
             :class="{ beat: c.beat }"
@@ -208,18 +172,24 @@ function value(label: string) {
           </span>
         </div>
         <div class="line values">
-          <template v-for="n in layouts[bar]?.notes ?? []" :key="n.tick">
+          <template v-for="n in layouts[i]?.notes ?? []" :key="n.tick">
             <span v-if="n.event.label" :style="{ left: `${n.x}px` }">
               {{ value(n.event.label) }}
             </span>
           </template>
         </div>
-        <div
-          :ref="(el) => (staffs[bar] = el as HTMLElement)"
-          class="staff"
-        ></div>
+        <div class="staff-box">
+          <div :ref="(el) => (staffs[i] = el as HTMLElement)" class="staff"></div>
+          <NotesOverlay
+            v-if="open && layouts[i]"
+            :s="s"
+            :from="i * s.ticksPerBar"
+            :step="step"
+            :layout="layouts[i]"
+          />
+        </div>
         <div class="line konnakol">
-          <template v-for="n in layouts[bar]?.notes ?? []" :key="n.tick">
+          <template v-for="n in layouts[i]?.notes ?? []" :key="n.tick">
             <span
               v-if="n.event.konnakol"
               :class="{ ta: n.event.konnakol === 'ta' }"
@@ -230,7 +200,7 @@ function value(label: string) {
           </template>
         </div>
         <div
-          v-if="playheadAt?.bar === bar"
+          v-if="playheadAt?.bar === i"
           class="playhead"
           :style="{ transform: `translateX(${playheadAt.x}px)` }"
         ></div>
@@ -317,6 +287,10 @@ function value(label: string) {
   line-height: 0;
 }
 
+.staff-box {
+  position: relative;
+}
+
 .konnakol {
   height: 22px;
   font-size: 20px;
@@ -326,14 +300,6 @@ function value(label: string) {
 
 .konnakol .ta {
   color: var(--snare);
-}
-
-.band {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: color-mix(in srgb, var(--on) 14%, transparent);
-  pointer-events: none;
 }
 
 .playhead {

@@ -100,9 +100,10 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 14c on the phone:** the Notes grid - its size on a 360 px
-   screen, the cycle, the notation's band, landscape (the grid takes
-   the kit's height there), and nothing under the navigation bar. No questions wait on the
+1. **Step 14c on the phone:** the Notes squares - the cycle, 16, a
+   triplet pulse (24 columns a bar of 16th triplets), two bars, landscape
+   (the squares shrink to fit its height), and nothing under the
+   navigation bar. No questions wait on the
    author: what's built stands, and his feedback comes when he has some
    (the user, 2026-12-17).
 2. Then step 15 (the UI/UX session - every function is in now).
@@ -767,7 +768,7 @@ About 1.5 times 9.8, in four:
 |---|---|
 | 14a | Done (2026-12-10): `drum-patterns` `Pins` - ticks tapped in and tapped away; each counted generator (accents, ghost notes, base, extra and Random kicks) takes them and places the rest around them. The looper's way in, `Groove`, passes none and is unchanged |
 | 14b | Done (2026-12-10): `dpg-session` `Taps` and the `note` command (`{instrument, tick, kind}`, `kind: null` takes it away): pins per counted part, edits for the rest, the counts following (`Parts::shown`, the menus' setters). Kept in the groove file's `parts.taps` - left out while empty, so v2 stays - and so in `state.json`; tests |
-| 14c | Done (2026-12-17): the Notes grid, right under the notation, opened and closed by **Notes** in the Bars row (the user: never by an accidental tap on the notation). Hi-hat, snare and kick, a column a step of the groove's finest note - 8ths, or 16ths once it has one or **16** asks (the user: no empty columns, the grid in step with the notation); the whole bar with each column under its note when every column keeps 40 px (the notation shares where it drew each beat), else the most whole beats that fit; ‹ › move it, the notation marks what it shows and, while it's open, a tap there moves it. A tap cycles the kind (questions 4 and 5 below). The snapshot's `noteStep` gives the grid's step. On Android the page now pads for the system bars, which `MainActivity` reports (`DpgInsets`): the web view's safe-area insets cover only the camera, so the navigation bar hid the bottom of a menu |
+| 14c | Done (2026-12-17): the notation spaces every bar in even columns, a step of the groove's finest note (8ths, or 16ths once it has one or **16** asks), each note in the middle of its column and the drums' lines a column apart (`drawBar`'s `step`). **Notes**, in a row under the notation, lays see-through squares over the notes - every bar, nothing moving (the user: right on the notes, exact squares, thin lines, notes their old size, a switch near them, never an accidental tap). A tap cycles the kind (questions 4 and 5 below). Squares follow the notes' spacing: about 46 px for 8ths on a phone, 23 px for 16ths (the user's call). The snapshot's `noteStep` gives the step. On Android the page now pads for the system bars, which `MainActivity` reports (`DpgInsets`): the web view's safe-area insets cover only the camera, so the navigation bar hid the bottom of a menu |
 | 14d | Done (2026-12-10): the snapshot's counts are the menus' (`menu_counts`; `BarCount {low, high}` for accents, base and extra kicks), `CountStepper` shows a range (`2–3`), the accents a range beside their buttons; a drum with plain edits marked `*` on its button and menu title. The user's calls: - and + on a range move every bar by one; Generate takes the count most bars have, the higher of a tie |
 
 Decided (the user, 2026-12-07), as rules for 14a and 14b:

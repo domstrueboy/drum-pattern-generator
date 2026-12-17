@@ -1,36 +1,27 @@
-import { ref, shallowRef } from "vue";
-import type { BarLayout } from "./notation/drawBar";
+import { ref } from "vue";
+import type { SessionState } from "./session";
 
-// The Notes grid and the notation share where the grid is and where the
-// notation drew each beat: the grid's columns sit under their notes, the
-// notation marks what the grid shows, and a tap on it moves the grid there.
+// Notes' row and the notation share whether the grid is on and whether
+// 16ths were asked for.
 const open = ref(false);
-const focus = ref(0);
 const fine = ref(false);
-const shown = ref<{ from: number; to: number; step: number } | null>(null);
-const drawn = shallowRef<{ layouts: BarLayout[]; width: number }>({ layouts: [], width: 0 });
 
-/**
- * Whether the Notes grid is open; a tick it shows the part of; whether
- * 16ths were asked for; the ticks it shows now and its step (`null` while
- * it's closed); and each bar as the notation drew it, at its width.
- */
+/** Whether Notes is on, and whether 16ths were asked for. */
 export function useNotes() {
-  return { open, focus, fine, shown, drawn };
+  return { open, fine };
 }
 
 /**
- * Where a column starting at `tick` begins in a drawn bar: halfway between
- * the step before and its own, so no note is cut in two - the bar's own
- * edges at its ends.
+ * The notation's columns: steps of the groove's finest note - 8ths, or
+ * 16ths once it has one or Notes asks for them (8th and 16th triplets on
+ * the triplet grid). `needed`: a note off the 8ths has no column without
+ * 16ths, so they can't be turned off then.
  */
-export function edge(
-  layout: BarLayout,
-  tick: number,
-  step: number,
-  bar: { from: number; to: number; width: number },
-): number {
-  if (tick <= bar.from) return 0;
-  if (tick >= bar.to) return bar.width;
-  return layout.xAt(tick - step / 2);
+export function noteColumns(s: SessionState): { step: number; needed: boolean } {
+  const needed = s.notation.bars
+    .flat()
+    .flatMap((g) => g.events)
+    .some((e) => !e.rest && e.tick % (2 * s.noteStep) !== 0);
+  const finer = needed || (open.value && fine.value);
+  return { step: (finer ? 1 : 2) * s.noteStep, needed };
 }

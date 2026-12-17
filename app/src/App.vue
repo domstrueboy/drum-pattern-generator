@@ -1,22 +1,20 @@
 <script setup lang="ts">
 // The one screen. Portrait: top to bottom as the spec lists it.
 // Landscape: the notation and the kit on the left, the other controls on
-// the right. The Notes grid, open, comes right under the notation.
+// the right. Notes' row comes right under the notation.
 import { computed, watch, watchEffect } from "vue";
 import BarsRow from "./components/BarsRow.vue";
 import KitPanel from "./components/KitPanel.vue";
 import MetronomeRow from "./components/MetronomeRow.vue";
 import NotationView from "./components/NotationView.vue";
-import NotesGrid from "./components/NotesGrid.vue";
+import NotesBar from "./components/NotesBar.vue";
 import TransportRow from "./components/TransportRow.vue";
 import { setLanguage } from "./labels";
 import { LOOKS } from "./look";
 import { ROTATIONS } from "./session";
-import { useNotes } from "./useNotes";
 import { usePlayhead, useRefresh, useSession } from "./useSession";
 
 const { state } = useSession();
-const { open: notesOpen } = useNotes();
 useRefresh();
 
 // The session's part, once an output has opened.
@@ -58,7 +56,7 @@ const playhead = usePlayhead(() => s.value?.playing ?? false);
         <TransportRow :s="s" :blink="playhead?.blink ?? 0" />
       </div>
       <NotationView class="area-notation" :s="s" :playhead="playhead" />
-      <NotesGrid v-if="notesOpen" class="area-notes" :s="s" />
+      <NotesBar class="area-notes" :s="s" />
       <KitPanel class="area-kit" :s="s" :lit="playhead?.lit ?? null" />
     </div>
     <p v-if="state && !state.error" class="status">

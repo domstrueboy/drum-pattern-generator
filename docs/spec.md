@@ -58,6 +58,11 @@ kit's place.
 - One voice, every stem up, as the prototype draws. Note values are
   written by the usual rules of notation (beams, triplets, dots) - like
   Guitar Pro without the lines. No grid in the background.
+- Spaced in time: the bar is split into even columns, a step of the
+  groove's finest note each (8ths, or 16ths once it has one), and each
+  note sits in the middle of its column. The hi-hat's, snare's and kick's
+  lines are a column's width apart, so the Notes grid's squares fit over
+  them and turning it on moves nothing (the user, 2026-12-17).
 - Above the notes, a row of **note values** (4, 8, 16, triplets): one
   over a beat's first note and wherever the value changes within the
   beat - over every note, 24 labels a bar would overlap on a phone.
@@ -312,28 +317,23 @@ Random off; **◀** brings it back.
 
 ## Notes by hand
 
-**Notes**, in the Bars row beside Bar skip, opens a grid right under
-the notation and closes it; a tap on the notation alone never opens it
-(the user, 2026-12-17). It stays apart from the menus: a drum's menu
-stays open under the kit while notes are tapped.
+**Notes**, in a row right under the notation, lays a grid over the
+notes and takes it away; nothing else turns it on. Every bar stays in
+view and nothing moves or changes size (the user, 2026-12-17). It stays
+apart from the menus: a drum's menu stays open under the kit while
+notes are tapped.
 
-- A grid: a row a drum - hi-hat, snare, kick, in the kit's order and
-  colours - and a column a step of the groove's finest note: 8ths, or
-  16ths once the groove has one (8th and 16th triplets on the triplet
-  grid). **16** in the grid's row gives 16ths to an 8ths groove, to tap
-  one in; it stays on while the groove has them (the user, 2026-12-17).
-- The whole bar, each column right under its note in the notation, when
-  every column keeps 40 px - an 8ths bar on a phone. Else as many whole
-  beats as fit, dividing the bar evenly: half a bar of 16ths, a beat of
-  16th triplets. **‹** and **›** beside "Bar 2" (or "Bar 2 · beats
-  3–4") move it through the pattern.
-- A tap moves a cell to its next kind, as step sequencers do. Snare:
-  none, normal, accent (`>`), ghost (`( )`), none. Hi-hat: none, normal,
-  accent. Kick: none, normal. The crash isn't the pattern's: no row.
-  A note fills its cell in the drum's colour, an accent is marked `>` on
-  it, a ghost note is outlined.
-- The notation above shows the result and marks the beats the grid
-  shows; while the grid is open, a tap on the notation moves it there.
+- A square on each drum's line - hi-hat, snare, kick - in every column,
+  the note in its middle: see-through, thin lines between squares, a
+  tint of the drum's colour where a note is. On a phone a square is
+  about 46 px in a bar of 8ths and 23 px in a bar of 16ths - under the
+  40 px of every button, as the notes are spaced (the user's call).
+- **16**, beside Notes, gives an 8ths groove 16ths to tap one in; the
+  notation takes the finer columns while it's on. A groove with 16ths
+  has them anyway, and 16 stays on.
+- A tap moves a note to its next kind, as step sequencers do. Snare:
+  none, normal, accent, ghost, none. Hi-hat: none, normal, accent. Kick:
+  none, normal. The crash isn't the pattern's: no square.
 
 What a tap does to the groove (the user, 2026-12-07 and 2026-12-10):
 

@@ -1,21 +1,18 @@
 <script setup lang="ts">
-// Bars: the pattern's length, Bar skip and Notes, then - apart from the
-// count, at the right edge - stacked or scrolled. Bar skip is a toggle:
-// off, it opens its menu; on, it turns off. Notes opens the grid under the
-// notation and closes it. On a phone the padlock in the corner holds the
-// screen which way up it is, or lets it turn with the phone.
+// Bars: the pattern's length and Bar skip, then - apart from the count,
+// at the right edge - stacked or scrolled. Bar skip is a toggle: off, it
+// opens its menu; on, it turns off. On a phone the padlock in the corner
+// holds the screen which way up it is, or lets it turn with the phone.
 import { computed } from "vue";
 import { useLabels } from "../labels";
 import { ROTATIONS, type SessionState } from "../session";
 import { useMenu } from "../useMenu";
-import { useNotes } from "../useNotes";
 import { useSession } from "../useSession";
 
 const props = defineProps<{ s: SessionState }>();
 const { send } = useSession();
 const t = useLabels();
 const { menu, open } = useMenu();
-const { open: notes } = useNotes();
 const orientation = window.DpgOrientation;
 
 // Held: let it turn. Free: hold it the way up it is now.
@@ -64,9 +61,6 @@ function barSkipPressed() {
       @click="barSkipPressed"
     >
       {{ barSkip }}
-    </button>
-    <button class="wide" :class="{ selected: notes }" @click="notes = !notes">
-      ✎ {{ t.notes }}
     </button>
     <div class="group view">
       <button
