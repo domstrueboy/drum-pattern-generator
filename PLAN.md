@@ -100,15 +100,11 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 14c on the phone:** the Notes squares - the cycle, 16, a
-   triplet pulse (24 columns a bar of 16th triplets), two bars, landscape
-   (the squares shrink to fit its height), and nothing under the
-   navigation bar. No questions wait on the
-   author: what's built stands, and his feedback comes when he has some
-   (the user, 2026-12-17).
-2. Then step 15 (the UI/UX session - every function is in now).
-   Steps 12 and 13 don't depend on it. Step 16 (distribution and income) after the first real
-   release - its model may be wanted before step 15's choice.
+1. **0.6.0 is built** (2026-12-17, 11f): the user sends it. Step 14
+   is done; the author's feedback comes when he has some.
+2. Then step 15 (the UI/UX session - every function is in now), from
+   the user's ideas there. Steps 12, 13 and 16 come at the end, once
+   the app is ready for normal use (the user, 2026-12-17).
 
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
@@ -731,13 +727,12 @@ MB) and `-setup.exe` (2.7 MB) in the user's Downloads, with `Прочитай
 меня 0.5.0.txt`: what's new only - no questions; what's built stands
 and the author's feedback comes when he has some (the user).
 
-### 12. The looper uses `drum-patterns`
-
-In looper-pedal's step 14.
-
-### 13. iOS
-
-Needs a Mac and an Apple developer account.
+11f (2026-12-17): 0.6.0 (versionCode 6000) - notes by hand (step 14):
+Edit's squares over the notation, the notation spaced in time, and the
+page clear of Android's navigation bar. `DrumPatternGenerator-0.6.0.apk`
+(8.9 MB, the upload key's certificate, as 0.5.0's) and `-setup.exe`
+(2.7 MB) in the user's Downloads, with `Прочитай меня 0.6.0.txt`:
+what's new only.
 
 ### 14. Notes by hand
 
@@ -831,7 +826,29 @@ Asked by the user (2026-12-10):
 - **The Hi-hat menu got hard to work with** once the swing sliders came
   in (the user, 2026-12-17, on the phone).
 
-### 16. Distribution and income
+The user's ideas (2026-12-17), a starting point for 15b:
+
+- **A dashboard fixed at the bottom,** grown from today's transport
+  panel - Start and the controls around it - always in reach.
+- **Screens it switches between,** instead of menus under the kit:
+  Sound, Grooves, Settings; a main screen with the notation and Edit's
+  squares; perhaps another with the drums' settings and the kit drawing.
+
+### At the end: once the app is ready for normal use
+
+Moved here by the user (2026-12-17): the looper, iOS and distribution
+wait until the app is ready for everyday use. Their numbers stay, as
+other notes refer to them.
+
+#### 12. The looper uses `drum-patterns`
+
+In looper-pedal's step 14.
+
+#### 13. iOS
+
+Needs a Mac and an Apple developer account.
+
+#### 16. Distribution and income
 
 Asked by the user (2026-12-07): after the first real release, find out
 how to get the app to its people and earn a little from it - the US
@@ -853,7 +870,8 @@ To settle on the way:
 - **What may be sold.** Only sounds we may ship (rule 5): a kit sold
   inside the app needs its own licence.
 - **If the app goes free with a paid unlock,** what's locked shapes the
-  screen - then 16a's model should be known before step 15's choice.
+  screen - noted when step 15 makes its choice, though 16 now comes
+  after it.
 
 ## Later (unordered)
 
