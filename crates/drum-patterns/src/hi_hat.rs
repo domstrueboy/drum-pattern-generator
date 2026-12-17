@@ -75,15 +75,17 @@ pub enum HiHatAccents {
     Offbeats,
 }
 
-/// Accents the hi-hat's hits that land where `accents` says, and makes
-/// the others normal. A pulse that never lands there - 8th triplets on
-/// the и - gets no accents. Other instruments are left alone.
+/// Accents the hi-hat's hits that land where `accents` says - the и on
+/// the pattern's grid, the third of three on triplets - and makes the
+/// others normal. A pulse that never lands there - quarters on the и -
+/// gets no accents. Other instruments are left alone.
 pub fn hi_hat_accents(pattern: &mut Pattern, accents: HiHatAccents) {
     let per_beat = pattern.time().ticks_per_beat();
+    let and = pattern.grid().and(per_beat);
     let accented = |tick: u32| match accents {
         HiHatAccents::Off => false,
         HiHatAccents::Beats => tick.is_multiple_of(per_beat),
-        HiHatAccents::Offbeats => tick % per_beat == per_beat / 2,
+        HiHatAccents::Offbeats => tick % per_beat == and,
     };
     let hats: Vec<Hit> = pattern.hits_of(Instrument::HiHat).copied().collect();
     for hat in hats {

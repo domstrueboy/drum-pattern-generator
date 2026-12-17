@@ -4,7 +4,7 @@ use rand::SeedableRng;
 use rand::rngs::StdRng;
 
 use super::*;
-use crate::time::TimeSignature;
+use crate::time::{Grid, TimeSignature};
 
 /// Random's accents, each bar its own, then the feel.
 fn written(bars: u8, feel: Feel, accents: u8, seed: u64) -> Pattern {
@@ -354,5 +354,29 @@ fn a_random_accent_pinned_in_one_bar_adds_to_that_bar_only() {
         let second = accents_in_bar(&p, 1);
         assert_eq!(second.len(), 3, "seed {seed}: {second:?}");
         assert!(second.contains(&30), "seed {seed}: {second:?}");
+    }
+}
+
+#[test]
+fn on_the_triplet_grid_accents_take_8th_triplets_and_double_time_the_third() {
+    for seed in 0..30 {
+        let mut p = Pattern::new(TimeSignature::FOUR_FOUR, 2)
+            .unwrap()
+            .with_grid(Grid::Triplet);
+        snare(&mut p);
+        snare_accents_random(&mut p, 3, &Pins::NONE, &mut StdRng::seed_from_u64(seed));
+        let accents = ticks_of(&p, HitKind::Accent);
+        assert_eq!(accents.len(), 6, "seed {seed}");
+        assert!(
+            accents.iter().all(|t| t % 4 == 0),
+            "seed {seed}: {accents:?}"
+        );
+        snare_feel(&mut p, Feel::DoubleTime);
+        let main: Vec<u32> = p
+            .hits_of(Instrument::Snare)
+            .filter(|h| h.tick < 48 && h.tick % 12 == 8)
+            .map(|h| h.tick)
+            .collect();
+        assert_eq!(main, [8, 20, 32, 44], "seed {seed}");
     }
 }

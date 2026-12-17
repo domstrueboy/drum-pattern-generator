@@ -1,5 +1,5 @@
 use super::*;
-use crate::time::TimeSignature;
+use crate::time::{Grid, TimeSignature};
 
 fn pulsed(time: TimeSignature, bars: u8, pulse: NoteValue) -> Pattern {
     let mut p = Pattern::new(time, bars).unwrap();
@@ -246,10 +246,16 @@ fn accents_on_the_offbeats() {
 }
 
 #[test]
-fn eighth_triplets_have_no_offbeat_to_accent() {
+fn on_the_triplet_grid_the_offbeat_accent_is_the_third_of_three() {
     let mut p = pulsed(TimeSignature::FOUR_FOUR, 1, NoteValue::EighthTriplet);
     hi_hat_accents(&mut p, HiHatAccents::Offbeats);
-    assert!(accented(&p).is_empty());
+    assert!(
+        accented(&p).is_empty(),
+        "straight: the и at 6 is no 8th triplet"
+    );
+    let mut p = p.with_grid(Grid::Triplet);
+    hi_hat_accents(&mut p, HiHatAccents::Offbeats);
+    assert_eq!(accented(&p), [8, 20, 32, 44]);
 }
 
 #[test]

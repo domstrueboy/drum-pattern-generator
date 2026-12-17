@@ -1,5 +1,6 @@
-//! The kick part. Base kicks sit on 8ths the snare leaves free; extra
-//! kicks sit on the 16ths between, harder with each Generate:
+//! The kick part. Base kicks sit on the grid's 8ths the snare leaves free;
+//! extra kicks sit on the 16ths between, harder with each Generate - on
+//! the triplet grid, 8th and 16th triplets:
 //!
 //! | Level | Allowed |
 //! |---|---|
@@ -18,7 +19,6 @@ use crate::ladder;
 use crate::pattern::{Hit, HitKind, Instrument, Pattern};
 use crate::pins::Pins;
 use crate::spread::spread;
-use crate::time::NoteValue;
 
 #[cfg(test)]
 #[path = "kick_tests.rs"]
@@ -31,7 +31,7 @@ mod tests;
 /// the 8ths - the extra kicks - and other instruments are left alone.
 pub fn base_kicks(pattern: &mut Pattern, count: u8, pins: &Pins, rng: &mut impl Rng) {
     let per_bar = pattern.time().ticks_per_bar();
-    let eighth = NoteValue::Eighth.ticks();
+    let eighth = pattern.grid().eighth();
     let on_eighth = move |tick: u32| (tick % per_bar).is_multiple_of(eighth);
     pattern.retain(|h| h.instrument != Instrument::Kick || !on_eighth(h.tick));
 
@@ -68,7 +68,7 @@ pub fn extra_kicks(pattern: &mut Pattern, count: u8, level: u8, pins: &Pins, rng
     let time = pattern.time();
     let per_bar = time.ticks_per_bar();
     let per_beat = time.ticks_per_beat();
-    let sixteenth = NoteValue::Sixteenth.ticks();
+    let sixteenth = pattern.grid().sixteenth();
     let weak = move |tick: u32| !(tick % per_bar).is_multiple_of(2 * sixteenth);
     pattern.retain(|h| h.instrument != Instrument::Kick || !weak(h.tick));
 
@@ -134,7 +134,7 @@ pub fn kick_random(pattern: &mut Pattern, count: u8, pins: &Pins, rng: &mut impl
         let ticks = start..start + per_bar;
         let free: Vec<u32> = ticks
             .clone()
-            .step_by(NoteValue::Sixteenth.ticks() as usize)
+            .step_by(pattern.grid().sixteenth() as usize)
             .filter(|&t| pattern.get(t, Instrument::Snare).is_none() && !pins.holds(t))
             .collect();
         let (one, rest): (Vec<u32>, Vec<u32>) = free.iter().partition(|&&t| t == start);

@@ -5,7 +5,7 @@ use rand::rngs::StdRng;
 
 use super::*;
 use crate::snare::{snare, snare_accents_random};
-use crate::time::TimeSignature;
+use crate::time::{Grid, TimeSignature};
 
 fn rng(seed: u64) -> StdRng {
     StdRng::seed_from_u64(seed)
@@ -389,5 +389,51 @@ fn random_kicks_count_their_pins_but_not_a_bars_1() {
         let kicks = kick_ticks(&p);
         assert_eq!(kicks.len(), 1 + 6, "seed {seed}: {kicks:?}");
         assert!(!kicks.contains(&48), "seed {seed}: {kicks:?}");
+    }
+}
+
+/// [`groove`] on the triplet grid.
+fn triplet_groove(kicks: u8, seed: u64) -> Pattern {
+    let mut p = Pattern::new(TimeSignature::FOUR_FOUR, 2)
+        .unwrap()
+        .with_grid(Grid::Triplet);
+    snare(&mut p);
+    snare_accents_random(&mut p, 2, &Pins::NONE, &mut rng(seed));
+    base_kicks(&mut p, kicks, &Pins::NONE, &mut rng(seed + 1000));
+    p
+}
+
+#[test]
+fn on_the_triplet_grid_base_kicks_take_8th_triplets_extra_kicks_the_16ths_between() {
+    for seed in 0..30 {
+        let mut p = triplet_groove(3, seed);
+        let base = kick_ticks(&p);
+        assert_eq!(base.len(), 6, "seed {seed}");
+        assert!(base.iter().all(|t| t % 4 == 0), "seed {seed}: {base:?}");
+        extra_kicks(&mut p, 2, 3, &Pins::NONE, &mut rng(seed + 2000));
+        let extra: Vec<u32> = kick_ticks(&p).into_iter().filter(|t| t % 4 != 0).collect();
+        assert_eq!(extra.len(), 4, "seed {seed}");
+        assert!(extra.iter().all(|t| t % 2 == 0), "seed {seed}: {extra:?}");
+    }
+}
+
+#[test]
+fn on_the_triplet_grid_level_one_takes_the_last_16th_triplet_before_a_beat() {
+    for seed in 0..30 {
+        let mut p = triplet_groove(2, seed);
+        extra_kicks(&mut p, 1, 1, &Pins::NONE, &mut rng(seed));
+        let extra: Vec<u32> = kick_ticks(&p).into_iter().filter(|t| t % 4 != 0).collect();
+        assert!(extra.iter().all(|t| t % 12 == 10), "seed {seed}: {extra:?}");
+    }
+}
+
+#[test]
+fn on_the_triplet_grid_kick_random_stays_on_16th_triplets() {
+    for seed in 0..30 {
+        let mut p = triplet_groove(0, seed);
+        kick_random(&mut p, 6, &Pins::NONE, &mut rng(seed));
+        let kicks = kick_ticks(&p);
+        assert_eq!(kicks.len(), 8, "the two 1s and six more, seed {seed}");
+        assert!(kicks.iter().all(|t| t % 2 == 0), "seed {seed}: {kicks:?}");
     }
 }

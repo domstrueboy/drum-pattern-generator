@@ -1,4 +1,4 @@
-//! Ghost notes: quiet snare hits on the 16ths, simple at first and harder
+//! Ghost notes: quiet snare hits on the grid's 16ths, simple at first and harder
 //! with each Generate - one bar's repeated - or a count for the whole
 //! pattern from Random.
 //!
@@ -15,7 +15,6 @@ use crate::ladder;
 use crate::pattern::{Hit, HitKind, Instrument, Pattern};
 use crate::pins::Pins;
 use crate::spread::spread;
-use crate::time::NoteValue;
 
 #[cfg(test)]
 #[path = "ghost_notes_tests.rs"]
@@ -34,7 +33,7 @@ pub fn ghost_notes(pattern: &mut Pattern, count: u8, level: u8, pins: &Pins, rng
     let (per_bar, bars) = (rules.per_bar, pattern.bars() as u32);
     let everywhere = |level: u8| -> Vec<u32> {
         (0..per_bar)
-            .step_by(NoteValue::Sixteenth.ticks() as usize)
+            .step_by(rules.sixteenth as usize)
             .filter(|&t| !pins.holds(t))
             .filter(|&t| (0..bars).all(|bar| rules.allows(level, bar * per_bar + t)))
             .collect()
@@ -70,7 +69,7 @@ pub fn ghost_notes_random(
         let start = bar * per_bar;
         let in_bar = |level: u8| -> Vec<u32> {
             (start..start + per_bar)
-                .step_by(NoteValue::Sixteenth.ticks() as usize)
+                .step_by(rules.sixteenth as usize)
                 .filter(|&t| rules.allows(level, t) && !pins.holds(t))
                 .collect()
         };
@@ -87,6 +86,7 @@ pub fn ghost_notes_random(
 struct Rules {
     level: u8,
     per_bar: u32,
+    sixteenth: u32,
     near: ladder::Neighbours,
     snare: Vec<u32>,
     accents: Vec<u32>,
@@ -106,6 +106,7 @@ impl Rules {
         Self {
             level: level.clamp(1, GHOST_LEVELS),
             per_bar: pattern.time().ticks_per_bar(),
+            sixteenth: pattern.grid().sixteenth(),
             near: ladder::Neighbours::new(pattern),
             snare: snare(false),
             accents: snare(true),
@@ -115,7 +116,7 @@ impl Rules {
 
     /// Whether `level` lets a ghost note go at `tick`.
     fn allows(&self, level: u8, tick: u32) -> bool {
-        let weak = !(tick % self.per_bar).is_multiple_of(2 * NoteValue::Sixteenth.ticks());
+        let weak = !(tick % self.per_bar).is_multiple_of(2 * self.sixteenth);
         let on_kick = self.kicks.contains(&tick);
         !self.snare.contains(&tick)
             && match level {

@@ -3,7 +3,7 @@
 
 use std::fmt;
 
-use crate::time::TimeSignature;
+use crate::time::{Grid, TimeSignature};
 
 #[cfg(test)]
 #[path = "pattern_tests.rs"]
@@ -97,18 +97,19 @@ impl fmt::Display for PatternError {
 
 impl std::error::Error for PatternError {}
 
-/// Hits over 1 to 4 bars of one time signature. At most one hit per
-/// instrument on a tick, kept in playing order: by tick, then from the top
-/// of the staff.
+/// Hits over 1 to 4 bars of one time signature, on a [`Grid`] the
+/// generators place them on. At most one hit per instrument on a tick,
+/// kept in playing order: by tick, then from the top of the staff.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pattern {
     time: TimeSignature,
     bars: u8,
+    grid: Grid,
     hits: Vec<Hit>,
 }
 
 impl Pattern {
-    /// An empty pattern.
+    /// An empty pattern on the straight grid.
     pub fn new(time: TimeSignature, bars: u8) -> Result<Self, PatternError> {
         if !(1..=MAX_BARS).contains(&bars) {
             return Err(PatternError::BarsOutOfRange(bars));
@@ -116,8 +117,20 @@ impl Pattern {
         Ok(Self {
             time,
             bars,
+            grid: Grid::Straight,
             hits: Vec::new(),
         })
+    }
+
+    /// The same pattern on `grid`: the generators place on it from then
+    /// on, the hits already there stay.
+    pub fn with_grid(self, grid: Grid) -> Self {
+        Self { grid, ..self }
+    }
+
+    /// The grid the generators place on.
+    pub fn grid(&self) -> Grid {
+        self.grid
     }
 
     /// The time signature.

@@ -100,9 +100,10 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 9.9b, the triplet grid** (the author, 2026-12-11; spec
-   *Hi-hat submenu*) - waits on spec question 2's last details. 9.9a,
-   swing, is done. It takes the review's #1 and #14 along; #19 goes
+1. **Step 9.9b-2, the triplet grid in the app** (the author,
+   2026-12-11; spec *Hi-hat submenu*) - on the agent's reading of spec
+   question 2, for the author to hear. 9.9a, swing, and 9.9b-1, the
+   grid in `drum-patterns`, are done. It takes the review's #1 and #14 along; #19 goes
    with whichever step opens those files.
 2. The author's verdict on 0.4.0 - 9.7, the kit model, and whether the
    smaller kit drawing still taps well. Until both answers come, the
@@ -547,7 +548,9 @@ Order:
 | 9.7 | 9k: half and double time move only the snare; kicks placed against basic's 2 and 4, a kick under the moved snare left out. In `drum-patterns`, so the looper gets it |
 | 9.8 | 9n with 9e: the kit model - presets edited and restored, copy, a load button on each drum's row, narrower drum buttons. In three: 9.8a, b, c |
 | 9.9a | Swing (the author, 2026-12-11): `dpg-engine` plays straight ticks later - the 8ths within each quarter, the 16ths within each 8th, from halfway to three quarters through, triplet ticks never - so the generators, the notation's notes and the taps stay on the straight grid. Two amounts in the remote, the groove file and `state.json`; the metronome's 8 and 16 clicks follow; the notation marks the swing. Done (2026-12-17) |
-| 9.9b | 9l: the triplet grid, on 12 and 24, no swing - after spec question 2's last details |
+| 9.9b | 9l: the triplet grid, on 12 and 24, no swing - built on the agent's reading of spec question 2, for the author to hear (the user, 2026-12-17). In two: |
+| 9.9b-1 | Done (2026-12-17): `drum-patterns` `Grid` (straight, triplet), carried by the pattern (`with_grid`, `grid`). On triplets accents and base kicks take 8th triplets; extra kicks, ghost notes and kick Random the 16th triplets between, level 1's kick the last before a beat; double time's snare, the hi-hat's и accent and the count's и the third of three. `Groove` takes the grid from its pulse, so the looper gets it |
+| 9.9b-2 | `dpg-session`: a triplet pulse builds on the triplet grid, a file opens on its pulse's; taps go when the grid changes. `dpg-engine`: a triplet pattern plays even, whatever the sliders say, and they say "Nothing to swing". The notation draws a triplet beat as triplets, rests and all. Spec question 2 becomes the rule, marked as the agent's reading; the phone |
 
 What each touches (planned 2026-12-02). Every sub-step also updates
 the spec, both languages' labels and this file.

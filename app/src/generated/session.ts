@@ -891,7 +891,7 @@ eighths: number,
 sixteenths: number, 
 /**
  * Whether the groove or the metronome has a note the 8ths' slider
- * would move: dimmed if not.
+ * would move: a caption says so if not.
  */
 eighthsMove: boolean, 
 /**

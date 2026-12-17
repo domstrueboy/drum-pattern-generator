@@ -6,7 +6,6 @@ use rand::Rng;
 use rand::seq::IndexedRandom;
 
 use crate::pattern::Pattern;
-use crate::time::NoteValue;
 
 #[cfg(test)]
 #[path = "ladder_tests.rs"]
@@ -37,23 +36,25 @@ pub(crate) fn pick(easier: &[u32], allowed: &[u32], count: usize, rng: &mut impl
     chosen
 }
 
-/// Whether a tick sits a 16th away from others, counting across the loop
-/// point - the pattern repeats, so its last 16th is next to its first.
+/// Whether a tick sits one of the grid's 16ths away from others, counting
+/// across the loop point - the pattern repeats, so its last 16th is next
+/// to its first.
 pub(crate) struct Neighbours {
     len: u32,
+    step: u32,
 }
 
 impl Neighbours {
     pub(crate) fn new(pattern: &Pattern) -> Self {
         Self {
             len: pattern.len_ticks(),
+            step: pattern.grid().sixteenth(),
         }
     }
 
     pub(crate) fn any(&self, tick: u32, others: &[u32]) -> bool {
-        let step = NoteValue::Sixteenth.ticks();
-        let before = (tick + self.len - step) % self.len;
-        let after = (tick + step) % self.len;
+        let before = (tick + self.len - self.step) % self.len;
+        let after = (tick + self.step) % self.len;
         others.iter().any(|&o| o == before || o == after)
     }
 }

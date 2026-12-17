@@ -6,7 +6,7 @@ use rand::rngs::StdRng;
 use super::*;
 use crate::kick::base_kicks;
 use crate::snare::{snare, snare_accents};
-use crate::time::TimeSignature;
+use crate::time::{Grid, TimeSignature};
 
 fn rng(seed: u64) -> StdRng {
     StdRng::seed_from_u64(seed)
@@ -289,5 +289,28 @@ fn a_random_ghost_note_pinned_adds_to_the_patterns_count() {
         let (first, second) = (ghosts_in_bar(&p, 0), ghosts_in_bar(&p, 1));
         assert_eq!(first.len() + second.len(), 3, "seed {seed}");
         assert!(second.contains(&3), "seed {seed}: {second:?}");
+    }
+}
+
+#[test]
+fn on_the_triplet_grid_ghost_notes_take_the_16th_triplets_between() {
+    for seed in 0..30 {
+        let mut p = Pattern::new(TimeSignature::FOUR_FOUR, 2)
+            .unwrap()
+            .with_grid(Grid::Triplet);
+        snare(&mut p);
+        snare_accents(&mut p, 2, &Pins::NONE, &mut rng(seed));
+        base_kicks(&mut p, 2, &Pins::NONE, &mut rng(seed + 1000));
+        ghost_notes(&mut p, 3, 2, &Pins::NONE, &mut rng(seed + 2000));
+        let ghosts: Vec<u32> = p
+            .hits_of(Instrument::Snare)
+            .filter(|h| h.kind == HitKind::Ghost)
+            .map(|h| h.tick % 12)
+            .collect();
+        assert_eq!(ghosts.len(), 6, "seed {seed}");
+        assert!(
+            ghosts.iter().all(|t| [2, 6, 10].contains(t)),
+            "seed {seed}: {ghosts:?}"
+        );
     }
 }

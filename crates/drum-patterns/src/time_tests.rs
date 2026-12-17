@@ -69,3 +69,30 @@ fn all_lists_every_value_longest_first() {
     let ticks: Vec<u32> = NoteValue::ALL.iter().map(|v| v.ticks()).collect();
     assert_eq!(ticks, [18, 12, 9, 8, 6, 4, 3, 2]);
 }
+
+#[test]
+fn a_triplet_pulse_takes_the_triplet_grid_every_other_stays_straight() {
+    let triplets: Vec<NoteValue> = NoteValue::ALL
+        .into_iter()
+        .filter(|&v| Grid::of(v) == Grid::Triplet)
+        .collect();
+    assert_eq!(
+        triplets,
+        [
+            NoteValue::QuarterTriplet,
+            NoteValue::EighthTriplet,
+            NoteValue::SixteenthTriplet
+        ]
+    );
+}
+
+#[test]
+fn the_triplet_grid_has_twelve_8ths_and_the_и_on_the_third_of_three() {
+    assert_eq!(
+        (Grid::Straight.eighth(), Grid::Straight.sixteenth()),
+        (6, 3)
+    );
+    assert_eq!((Grid::Triplet.eighth(), Grid::Triplet.sixteenth()), (4, 2));
+    assert_eq!((Grid::Straight.and(12), Grid::Triplet.and(12)), (6, 8));
+    assert!(Grid::Triplet.on_eighth(8) && !Grid::Triplet.on_eighth(6));
+}

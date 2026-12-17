@@ -115,3 +115,57 @@ impl NoteValue {
         }
     }
 }
+
+/// The places a groove's notes take within each beat: straight - 8ths and
+/// the 16ths between - or triplets, where the 8ths go to 8th triplets and
+/// the 16ths to 16th triplets, the и on the third of each three (the
+/// author, 2026-12-11; the rest the agent's reading, to hear). Written
+/// for quarter-note beats.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+pub enum Grid {
+    /// 8ths and 16ths.
+    #[default]
+    Straight,
+    /// 8th triplets and 16th triplets: 12 and 24 a bar in 4/4.
+    Triplet,
+}
+
+impl Grid {
+    /// The grid a hi-hat pulse puts the groove on: a triplet's takes it
+    /// onto triplets, any other value - dotted too - leaves it straight.
+    pub const fn of(pulse: NoteValue) -> Self {
+        match pulse {
+            NoteValue::QuarterTriplet | NoteValue::EighthTriplet | NoteValue::SixteenthTriplet => {
+                Self::Triplet
+            }
+            _ => Self::Straight,
+        }
+    }
+
+    /// The 8ths' step, in ticks: an 8th, or an 8th triplet.
+    pub const fn eighth(self) -> u32 {
+        match self {
+            Self::Straight => NoteValue::Eighth.ticks(),
+            Self::Triplet => NoteValue::EighthTriplet.ticks(),
+        }
+    }
+
+    /// The 16ths' step, in ticks: half the 8ths'.
+    pub const fn sixteenth(self) -> u32 {
+        self.eighth() / 2
+    }
+
+    /// Where the и sits in a beat of `per_beat` ticks: halfway, or on the
+    /// third of three.
+    pub const fn and(self, per_beat: u32) -> u32 {
+        match self {
+            Self::Straight => per_beat / 2,
+            Self::Triplet => per_beat * 2 / 3,
+        }
+    }
+
+    /// Whether `tick`, counted from a beat, is one of the grid's 8ths.
+    pub const fn on_eighth(self, tick: u32) -> bool {
+        tick.is_multiple_of(self.eighth())
+    }
+}

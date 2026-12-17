@@ -23,4 +23,4 @@ pub use konnakol::{KonnakolMark, Syllable, konnakol};
 pub use pattern::{Hit, HitKind, Instrument, MAX_BARS, Pattern, PatternError};
 pub use pins::Pins;
 pub use snare::{Feel, snare, snare_accents, snare_accents_random, snare_feel};
-pub use time::{NoteValue, TICKS_PER_QUARTER, TimeSignature};
+pub use time::{Grid, NoteValue, TICKS_PER_QUARTER, TimeSignature};

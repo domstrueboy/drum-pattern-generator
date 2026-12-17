@@ -1,5 +1,5 @@
 use super::*;
-use crate::time::TimeSignature;
+use crate::time::{Grid, TimeSignature};
 
 fn labels(time: TimeSignature, bars: u8) -> Vec<CountLabel> {
     let pattern = Pattern::new(time, bars).unwrap();
@@ -46,5 +46,29 @@ fn six_eight_counts_every_8th_as_a_beat() {
     assert_eq!(
         labels(six_eight, 1),
         [Beat(1), Beat(2), Beat(3), Beat(4), Beat(5), Beat(6)]
+    );
+}
+
+#[test]
+fn on_the_triplet_grid_the_и_is_the_third_of_three() {
+    let pattern = Pattern::new(TimeSignature::FOUR_FOUR, 1)
+        .unwrap()
+        .with_grid(Grid::Triplet);
+    let marks: Vec<(u32, CountLabel)> = count(&pattern)
+        .into_iter()
+        .map(|m| (m.tick, m.label))
+        .collect();
+    assert_eq!(
+        marks,
+        [
+            (0, Beat(1)),
+            (8, And),
+            (12, Beat(2)),
+            (20, And),
+            (24, Beat(3)),
+            (32, And),
+            (36, Beat(4)),
+            (44, And)
+        ]
     );
 }

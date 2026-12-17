@@ -1,8 +1,8 @@
-//! The 8th count shown above the notes: `1 и 2 и 3 и 4 и` in 4/4. It
-//! depends only on the bar, not on what is played.
+//! The 8th count shown above the notes: `1 и 2 и 3 и 4 и` in 4/4, the и on
+//! the third of three on the triplet grid. It depends only on the bar and
+//! the grid, not on what is played.
 
 use crate::pattern::Pattern;
-use crate::time::NoteValue;
 
 #[cfg(test)]
 #[path = "count_tests.rs"]
@@ -26,22 +26,26 @@ pub struct CountMark {
     pub label: CountLabel,
 }
 
-/// The count for every 8th of the pattern. An 8th on a beat says the
-/// beat's number; one between beats says "и". In 6/8 every 8th is a beat.
+/// The count for every beat and и of the pattern. A beat says its number;
+/// the и between beats - halfway, or on the third of three - says "и". In
+/// 6/8 every 8th is a beat.
 pub fn count(pattern: &Pattern) -> Vec<CountMark> {
     let time = pattern.time();
     let per_beat = time.ticks_per_beat();
     let per_bar = time.ticks_per_bar();
+    let grid = pattern.grid();
     (0..pattern.len_ticks())
-        .step_by(NoteValue::Eighth.ticks() as usize)
-        .map(|tick| {
+        .step_by(grid.eighth() as usize)
+        .filter_map(|tick| {
             let in_bar = tick % per_bar;
             let label = if in_bar.is_multiple_of(per_beat) {
                 CountLabel::Beat((in_bar / per_beat + 1) as u8)
-            } else {
+            } else if in_bar % per_beat == grid.and(per_beat) {
                 CountLabel::And
+            } else {
+                return None;
             };
-            CountMark { tick, label }
+            Some(CountMark { tick, label })
         })
         .collect()
 }

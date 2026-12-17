@@ -160,3 +160,29 @@ fn half_and_double_time_move_only_the_snare() {
         }
     }
 }
+
+#[test]
+fn a_triplet_pulse_builds_the_whole_groove_on_triplets() {
+    for hi_hat in [
+        NoteValue::QuarterTriplet,
+        NoteValue::EighthTriplet,
+        NoteValue::SixteenthTriplet,
+    ] {
+        let groove = Groove { hi_hat, ..busy() };
+        let p = groove.build().unwrap();
+        assert_eq!(p.grid(), crate::time::Grid::Triplet);
+        let off: Vec<u32> = p
+            .hits()
+            .iter()
+            .map(|h| h.tick)
+            .filter(|t| t % 2 != 0)
+            .collect();
+        assert!(off.is_empty(), "{hi_hat:?}: {off:?} off the 16th triplets");
+        assert!(
+            p.hits()
+                .iter()
+                .all(|h| h.tick % 12 != 3 && h.tick % 12 != 9)
+        );
+    }
+    assert_eq!(busy().build().unwrap().grid(), crate::time::Grid::Straight);
+}
