@@ -15,8 +15,9 @@ which holds every command the screen sends. Sounds are in - six metronome
 sounds, five synthesized kit presets and kits of your own (Sound,
 New kit) - and the look: a kit drawing that lights up as it plays and
 opens each drum's menu, Tap tempo blinking in time, and four dark and
-four light themes (Settings). Saved grooves and settings (step 8)
-are next - see [PLAN.md](PLAN.md).
+four light themes (Settings). Then saved grooves and settings, swing
+and triplets, and notes by hand: **Notes** opens a grid under the
+notation to tap notes in and away. What's left is in [PLAN.md](PLAN.md).
 
 To run the app on a desktop: `pnpm install`, then `pnpm tauri dev`, in
 `app/` from a Windows terminal.

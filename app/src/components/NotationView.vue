@@ -2,14 +2,18 @@
 // The notation: a bar a row (stacked) or all bars in one row (scrolled),
 // with the count above, the note values over the notes, the konnakol
 // under them, the playhead, and over it all the swing, when there is one.
+// With the Notes grid open, it marks the beats the grid shows, and a tap
+// moves the grid there.
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { useLabels } from "../labels";
 import { drawBar, type BarLayout } from "../notation/drawBar";
 import { LOOKS } from "../look";
 import type { Playhead, SessionState } from "../session";
+import { useNotes } from "../useNotes";
 
 const props = defineProps<{ s: SessionState; playhead: Playhead | null }>();
 const t = useLabels();
+const notes = useNotes();
 
 const root = ref<HTMLElement | null>(null);
 const staffs = ref<HTMLElement[]>([]);
@@ -130,6 +134,38 @@ watch(
   },
 );
 
+// Where a span of the bar starting at `tick` begins: halfway between the
+// grid's step before and its own, so no note is cut in two.
+function edge(bar: number, tick: number): number {
+  const { ticksPerBar, noteStep } = props.s;
+  if (tick <= bar * ticksPerBar) return 0;
+  if (tick >= (bar + 1) * ticksPerBar) return width.value;
+  return layouts.value[bar].xAt(tick - noteStep / 2);
+}
+
+// The beats the Notes grid shows.
+const band = computed(() => {
+  const shown = notes.shown.value;
+  if (!shown) return null;
+  const bar = Math.floor(shown.from / props.s.ticksPerBar);
+  if (!layouts.value[bar]) return null;
+  const left = edge(bar, shown.from);
+  return { bar, left, width: edge(bar, shown.to) - left };
+});
+
+// With the Notes grid open, a tap moves it to the beat tapped; closed, a
+// tap does nothing - the grid opens only from its button.
+function tapped(bar: number, event: MouseEvent) {
+  if (!notes.open.value || !layouts.value[bar]) return;
+  const { ticksPerBar, ticksPerBeat } = props.s;
+  const x = event.clientX - (event.currentTarget as HTMLElement).getBoundingClientRect().left;
+  let tick = bar * ticksPerBar;
+  for (let at = tick; at < (bar + 1) * ticksPerBar; at += ticksPerBeat) {
+    if (edge(bar, at) <= x) tick = at;
+  }
+  notes.focus.value = tick;
+}
+
 function value(label: string) {
   return label.replace("t", t.triplet);
 }
@@ -144,7 +180,13 @@ function value(label: string) {
         :key="bar"
         class="bar"
         :style="{ width: `${width}px` }"
+        @click="tapped(bar, $event)"
       >
+        <div
+          v-if="band?.bar === bar"
+          class="band"
+          :style="{ left: `${band.left}px`, width: `${band.width}px` }"
+        ></div>
         <div class="line count">
           <span
             v-for="c in countRows[bar] ?? []"
@@ -274,6 +316,14 @@ function value(label: string) {
 
 .konnakol .ta {
   color: var(--snare);
+}
+
+.band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: color-mix(in srgb, var(--on) 14%, transparent);
+  pointer-events: none;
 }
 
 .playhead {

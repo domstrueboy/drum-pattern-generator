@@ -312,8 +312,26 @@ Random off; **◀** brings it back.
 
 ## Notes by hand
 
-Step 14; the screen's part - where to tap, what a tap places - is still
-open. The rules (the user, 2026-12-07 and 2026-12-10):
+**Notes**, in the Bars row beside Bar skip, opens a grid right under
+the notation and closes it; a tap on the notation alone never opens it
+(the user, 2026-12-17). It stays apart from the menus: a drum's menu
+stays open under the kit while notes are tapped.
+
+- A grid: a row a drum - hi-hat, snare, kick, in the kit's order and
+  colours - and a column a 16th, or a 16th triplet on the triplet grid,
+  40 px each. It shows as many whole beats as fit, dividing the bar
+  evenly: half a bar of 16ths on a 360 px phone, a beat of 16th
+  triplets. The count over the columns; **‹** and **›** beside "Bar 2 ·
+  beats 3–4" move it through the pattern.
+- A tap moves a cell to its next kind, as step sequencers do. Snare:
+  none, normal, accent (`>`), ghost (`( )`), none. Hi-hat: none, normal,
+  accent. Kick: none, normal. The crash isn't the pattern's: no row.
+  A note fills its cell in the drum's colour, an accent is marked `>` on
+  it, a ghost note is outlined.
+- The notation above shows the result and marks the beats the grid
+  shows; while the grid is open, a tap on the notation moves it there.
+
+What a tap does to the groove (the user, 2026-12-07 and 2026-12-10):
 
 - A tapped note joins the generated pattern, and the menus follow as if
   the generator had placed it: a ghost note tapped in makes the ghost

@@ -9,6 +9,7 @@ import type {
   DrumInstrument,
   Feel,
   HiHatAccents,
+  Kind,
   Language,
   Preset,
   Pulse,
@@ -132,6 +133,15 @@ export interface Labels {
   difficulty: string;
   baseKicks: string;
   extraKicks: string;
+  /** The Notes grid: notes tapped in and away. */
+  notes: string;
+  /** Where the Notes grid is: "Bar 2 · beats 3–4". */
+  notesPlace: (bar: number, from: number, to: number) => string;
+  previousPlace: string;
+  nextPlace: string;
+  close: string;
+  /** A grid cell's kind, for a screen reader. */
+  kinds: Record<Kind, string>;
 }
 
 const phone: Labels = navigator.language.toLowerCase().startsWith("ru") ? ru : en;

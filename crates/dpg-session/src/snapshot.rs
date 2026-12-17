@@ -103,6 +103,9 @@ pub struct Snapshot {
     pub ticks_per_beat: u32,
     /// Ticks a bar (48 in 4/4).
     pub ticks_per_bar: u32,
+    /// Ticks between the places a note may be set by hand: a 16th, or a
+    /// 16th triplet on the triplet grid.
+    pub note_step: u32,
     /// The pattern spelled as notation, ready to draw.
     pub notation: Notation,
     /// How far the menus' counts and levels go.
@@ -499,6 +502,7 @@ impl Session {
             },
             ticks_per_beat: parts.time.ticks_per_beat(),
             ticks_per_bar: parts.time.ticks_per_bar(),
+            note_step: parts.grid().sixteenth(),
             notation: notation(&self.pattern),
             limits: LIMITS,
         }

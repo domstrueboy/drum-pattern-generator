@@ -1,19 +1,22 @@
 <script setup lang="ts">
 // The one screen. Portrait: top to bottom as the spec lists it.
 // Landscape: the notation and the kit on the left, the other controls on
-// the right.
+// the right. The Notes grid, open, comes right under the notation.
 import { computed, watch, watchEffect } from "vue";
 import BarsRow from "./components/BarsRow.vue";
 import KitPanel from "./components/KitPanel.vue";
 import MetronomeRow from "./components/MetronomeRow.vue";
 import NotationView from "./components/NotationView.vue";
+import NotesGrid from "./components/NotesGrid.vue";
 import TransportRow from "./components/TransportRow.vue";
 import { setLanguage } from "./labels";
 import { LOOKS } from "./look";
 import { ROTATIONS } from "./session";
+import { useNotes } from "./useNotes";
 import { usePlayhead, useRefresh, useSession } from "./useSession";
 
 const { state } = useSession();
+const { open: notesOpen } = useNotes();
 useRefresh();
 
 // The session's part, once an output has opened.
@@ -55,6 +58,7 @@ const playhead = usePlayhead(() => s.value?.playing ?? false);
         <TransportRow :s="s" :blink="playhead?.blink ?? 0" />
       </div>
       <NotationView class="area-notation" :s="s" :playhead="playhead" />
+      <NotesGrid v-if="notesOpen" class="area-notes" :s="s" />
       <KitPanel class="area-kit" :s="s" :lit="playhead?.lit ?? null" />
     </div>
     <p v-if="state && !state.error" class="status">
@@ -69,8 +73,7 @@ main {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right)
-    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left);
   box-sizing: border-box;
 }
 
@@ -97,9 +100,10 @@ main {
     min-height: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: minmax(170px, 1fr) minmax(0, auto);
+    grid-template-rows: minmax(170px, 1fr) auto minmax(0, auto);
     grid-template-areas:
       "notation controls"
+      "notes controls"
       "kit controls";
   }
 
@@ -119,7 +123,12 @@ main {
     overflow-y: auto;
   }
 
+  .area-notes {
+    grid-area: notes;
+  }
+
   .area-notation,
+  .area-notes,
   .area-kit {
     border-right: 1px solid var(--line);
   }

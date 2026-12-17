@@ -122,4 +122,11 @@ export const en: Labels = {
   difficulty: "Difficulty",
   baseKicks: "Base kicks (8ths)",
   extraKicks: "Extra kicks (16ths)",
+  notes: "Notes",
+  notesPlace: (bar, from, to) =>
+    from === to ? `Bar ${bar} · beat ${from}` : `Bar ${bar} · beats ${from}–${to}`,
+  previousPlace: "Earlier",
+  close: "Close",
+  nextPlace: "Later",
+  kinds: { normal: "Normal", accent: "Accent", ghost: "Ghost note" },
 };

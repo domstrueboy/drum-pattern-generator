@@ -100,14 +100,13 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 14c**, after the user's suggestion on tapping. No questions
-   wait on the author: what's built stands, and his feedback comes when
-   he has some (the user, 2026-12-17).
-2. Then, in this order: step 14 (notes by hand, after 9.9 - the
-   triplet grid decides where a note can go; two UI questions left for
-   the user), step 15 (the UI/UX
-   session, once every function is in). Steps 12 and 13 don't depend
-   on them. Step 16 (distribution and income) after the first real
+1. **Step 14c on the phone:** the Notes grid - its size on a 360 px
+   screen, the cycle, the notation's band, landscape (the grid takes
+   the kit's height there), and nothing under the navigation bar. No questions wait on the
+   author: what's built stands, and his feedback comes when he has some
+   (the user, 2026-12-17).
+2. Then step 15 (the UI/UX session - every function is in now).
+   Steps 12 and 13 don't depend on it. Step 16 (distribution and income) after the first real
    release - its model may be wanted before step 15's choice.
 
 How to check and build (Windows side, from WSL through
@@ -768,7 +767,7 @@ About 1.5 times 9.8, in four:
 |---|---|
 | 14a | Done (2026-12-10): `drum-patterns` `Pins` - ticks tapped in and tapped away; each counted generator (accents, ghost notes, base, extra and Random kicks) takes them and places the rest around them. The looper's way in, `Groove`, passes none and is unchanged |
 | 14b | Done (2026-12-10): `dpg-session` `Taps` and the `note` command (`{instrument, tick, kind}`, `kind: null` takes it away): pins per counted part, edits for the rest, the counts following (`Parts::shown`, the menus' setters). Kept in the groove file's `parts.taps` - left out while empty, so v2 stays - and so in `state.json`; tests |
-| 14c | The UI: where a tap lands and what it places |
+| 14c | Done (2026-12-17): the Notes grid, right under the notation, opened and closed by **Notes** in the Bars row (the user: never by an accidental tap on the notation). Hi-hat, snare and kick, a 16th (or 16th triplet) a column at 40 px, the most whole beats that fit; ‹ › move it, the notation marks what it shows and, while it's open, a tap there moves it. A tap cycles the kind (questions 4 and 5 below). The snapshot's `noteStep` gives the grid's step. On Android the page now pads for the system bars, which `MainActivity` reports (`DpgInsets`): the web view's safe-area insets cover only the camera, so the navigation bar hid the bottom of a menu |
 | 14d | Done (2026-12-10): the snapshot's counts are the menus' (`menu_counts`; `BarCount {low, high}` for accents, base and extra kicks), `CountStepper` shows a range (`2–3`), the accents a range beside their buttons; a drum with plain edits marked `*` on its button and menu title. The user's calls: - and + on a range move every bar by one; Generate takes the count most bars have, the higher of a tie |
 
 Decided (the user, 2026-12-07), as rules for 14a and 14b:
@@ -795,17 +794,13 @@ How taps work (14a, 14b - the agent's choices, for the user to check):
 | Kick Random's 1s | Not counted: one tapped away stays empty and the count stays |
 | Bars | Taps in the bars kept stay; bars added repeat the bars there before |
 
-Open, for the user before 14c:
+Decided (the user, 2026-12-17), for 14c:
 
-4. **Where to tap.** A bar across a phone gives a 16th about 20 px - a
-   triplet 16th 14 - under the 40 px every button keeps. Options: (a)
-   on the notes as drawn, too small to hit; (b) an edit mode: a grid, a
-   row per drum, a column per step, 40 px each, one bar or half a bar
-   at a time, the notation above showing the result; (c) tap near a
-   note, then nudge it with arrows. Recommended: (b).
-5. **What a tap places:** a cycle - none, normal, accent, ghost (the
-   snare's) - or long press for the kind. Recommended: the cycle, as
-   step sequencers do.
+4. **Where to tap:** an edit grid, a row a drum, a column a step, 40 px
+   each - a 16th across a phone's bar is about 20 px, too small to hit
+   on the notes as drawn.
+5. **What a tap places:** the next kind in a cycle, as step sequencers
+   do - not a long press for the kind.
 
 ### 15. A UI/UX session
 

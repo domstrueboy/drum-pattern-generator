@@ -2,6 +2,19 @@
  * Everything the components share: the page, buttons and text fields,
  * and the row and group layouts every row uses.
  */
+/*
+ * The room the system bars take, whichever reports more: the web view
+ * (the camera's cutout) or Android (main.ts). Scrolling a menu into view
+ * stops above the navigation bar.
+ */
+:root {
+  --inset-top: max(env(safe-area-inset-top), var(--bar-top, 0px));
+  --inset-right: max(env(safe-area-inset-right), var(--bar-right, 0px));
+  --inset-bottom: max(env(safe-area-inset-bottom), var(--bar-bottom, 0px));
+  --inset-left: max(env(safe-area-inset-left), var(--bar-left, 0px));
+  scroll-padding: var(--inset-top) 0 var(--inset-bottom);
+}
+
 body {
   margin: 0;
   background: linear-gradient(160deg, var(--bg), var(--bg-to, var(--bg))) fixed;

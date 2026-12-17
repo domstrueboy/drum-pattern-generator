@@ -820,6 +820,11 @@ ticksPerBeat: number,
  */
 ticksPerBar: number, 
 /**
+ * Ticks between the places a note may be set by hand: a 16th, or a
+ * 16th triplet on the triplet grid.
+ */
+noteStep: number, 
+/**
  * The pattern spelled as notation, ready to draw.
  */
 notation: Notation, 

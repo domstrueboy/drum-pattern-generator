@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 
 class MainActivity : TauriActivity() {
   // The padlock in the corner: held, the screen stays which way up it was;
@@ -18,6 +20,11 @@ class MainActivity : TauriActivity() {
     ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE,
   )
 
+  // The room the system bars and the camera take, in CSS px - top, right,
+  // bottom, left. Edge to edge, the page draws under them, and the web
+  // view's own safe-area insets cover only the camera.
+  @Volatile private var bars = "0,0,0,0"
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     // Upright until the page brings back the last launch's lock.
@@ -27,6 +34,24 @@ class MainActivity : TauriActivity() {
 
   override fun onWebViewCreate(webView: WebView) {
     webView.addJavascriptInterface(Orientation(), "DpgOrientation")
+    webView.addJavascriptInterface(Insets(), "DpgInsets")
+    ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
+      val room = insets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+      )
+      val density = resources.displayMetrics.density
+      bars = listOf(room.top, room.right, room.bottom, room.left)
+        .joinToString(",") { (it / density).toString() }
+      webView.evaluateJavascript("window.dispatchEvent(new Event('dpginsets'))", null)
+      ViewCompat.onApplyWindowInsets(view, insets)
+    }
+  }
+
+  /** What the page may call, as `window.DpgInsets`. */
+  inner class Insets {
+    /** The system bars' room, `top,right,bottom,left` in CSS px. */
+    @JavascriptInterface
+    fun bars(): String = bars
   }
 
   /** What the page may call, as `window.DpgOrientation`. */

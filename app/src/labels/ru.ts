@@ -123,4 +123,11 @@ export const ru: Labels = {
   difficulty: "Сложность",
   baseKicks: "Основные бочки (8-ые)",
   extraKicks: "Доп. бочки (16-ые)",
+  notes: "Ноты",
+  notesPlace: (bar, from, to) =>
+    from === to ? `Такт ${bar} · доля ${from}` : `Такт ${bar} · доли ${from}–${to}`,
+  previousPlace: "Раньше",
+  close: "Закрыть",
+  nextPlace: "Дальше",
+  kinds: { normal: "Обычная", accent: "Акцент", ghost: "Призрачная нота" },
 };
