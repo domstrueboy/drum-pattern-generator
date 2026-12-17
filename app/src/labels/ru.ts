@@ -124,9 +124,13 @@ export const ru: Labels = {
   baseKicks: "Основные бочки (8-ые)",
   extraKicks: "Доп. бочки (16-ые)",
   notes: "Ноты",
-  notesPlace: (bar, from, to) =>
-    from === to ? `Такт ${bar} · доля ${from}` : `Такт ${bar} · доли ${from}–${to}`,
+  notesPlace: (bar, beats) => {
+    if (!beats) return `Такт ${bar}`;
+    const [from, to] = beats;
+    return from === to ? `Такт ${bar} · доля ${from}` : `Такт ${bar} · доли ${from}–${to}`;
+  },
   previousPlace: "Раньше",
+  fineGrid: "Шестнадцатые в сетке",
   close: "Закрыть",
   nextPlace: "Дальше",
   kinds: { normal: "Обычная", accent: "Акцент", ghost: "Призрачная нота" },

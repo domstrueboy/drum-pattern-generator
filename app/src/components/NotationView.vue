@@ -9,7 +9,7 @@ import { useLabels } from "../labels";
 import { drawBar, type BarLayout } from "../notation/drawBar";
 import { LOOKS } from "../look";
 import type { Playhead, SessionState } from "../session";
-import { useNotes } from "../useNotes";
+import { edge, useNotes } from "../useNotes";
 
 const props = defineProps<{ s: SessionState; playhead: Playhead | null }>();
 const t = useLabels();
@@ -96,6 +96,7 @@ watch(
         staffHeight.value,
       ),
     );
+    notes.drawn.value = { layouts: layouts.value, width: width.value };
   },
   { immediate: true },
 );
@@ -134,24 +135,33 @@ watch(
   },
 );
 
-// Where a span of the bar starting at `tick` begins: halfway between the
-// grid's step before and its own, so no note is cut in two.
-function edge(bar: number, tick: number): number {
-  const { ticksPerBar, noteStep } = props.s;
-  if (tick <= bar * ticksPerBar) return 0;
-  if (tick >= (bar + 1) * ticksPerBar) return width.value;
-  return layouts.value[bar].xAt(tick - noteStep / 2);
+// Where a span of `bar` starting at `tick` begins, for a grid of `step`.
+function edgeIn(bar: number, tick: number, step: number): number {
+  const from = bar * props.s.ticksPerBar;
+  const to = from + props.s.ticksPerBar;
+  return edge(layouts.value[bar], tick, step, { from, to, width: width.value });
 }
 
-// The beats the Notes grid shows.
+// The beats the Notes grid shows, its columns' edges at theirs.
 const band = computed(() => {
   const shown = notes.shown.value;
   if (!shown) return null;
   const bar = Math.floor(shown.from / props.s.ticksPerBar);
   if (!layouts.value[bar]) return null;
-  const left = edge(bar, shown.from);
-  return { bar, left, width: edge(bar, shown.to) - left };
+  const left = edgeIn(bar, shown.from, shown.step);
+  return { bar, left, width: edgeIn(bar, shown.to, shown.step) - left };
 });
+
+// Scrolled: keep the bar the Notes grid shows in view, unless playing
+// keeps the played one there.
+watch(
+  () => band.value?.bar,
+  (bar) => {
+    if (bar !== undefined && props.s.view === "scrolled" && !props.playhead) {
+      root.value?.scrollTo({ left: bar * width.value, behavior: "smooth" });
+    }
+  },
+);
 
 // With the Notes grid open, a tap moves it to the beat tapped; closed, a
 // tap does nothing - the grid opens only from its button.
@@ -161,7 +171,7 @@ function tapped(bar: number, event: MouseEvent) {
   const x = event.clientX - (event.currentTarget as HTMLElement).getBoundingClientRect().left;
   let tick = bar * ticksPerBar;
   for (let at = tick; at < (bar + 1) * ticksPerBar; at += ticksPerBeat) {
-    if (edge(bar, at) <= x) tick = at;
+    if (edgeIn(bar, at, props.s.noteStep) <= x) tick = at;
   }
   notes.focus.value = tick;
 }
