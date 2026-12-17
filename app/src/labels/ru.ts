@@ -123,7 +123,7 @@ export const ru: Labels = {
   difficulty: "Сложность",
   baseKicks: "Основные бочки (8-ые)",
   extraKicks: "Доп. бочки (16-ые)",
-  notes: "Ноты",
+  edit: "Правка",
   fineGrid: "Шестнадцатые в сетке",
   kinds: { normal: "Обычная", accent: "Акцент", ghost: "Призрачная нота" },
 };

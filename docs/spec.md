@@ -62,7 +62,7 @@ kit's place.
   groove's finest note each (8ths, or 16ths once it has one), and each
   note sits in the middle of its column. The hi-hat's, snare's and kick's
   lines are a column's width apart, so the Notes grid's squares fit over
-  them and turning it on moves nothing (the user, 2026-12-17).
+  them and turning **Edit** on moves nothing (the user, 2026-12-17).
 - Above the notes, a row of **note values** (4, 8, 16, triplets): one
   over a beat's first note and wherever the value changes within the
   beat - over every note, 24 labels a bar would overlap on a phone.
@@ -317,7 +317,7 @@ Random off; **◀** brings it back.
 
 ## Notes by hand
 
-**Notes**, in a row right under the notation, lays a grid over the
+**Edit**, in a row right under the notation, lays a grid over the
 notes and takes it away; nothing else turns it on. Every bar stays in
 view and nothing moves or changes size (the user, 2026-12-17). It stays
 apart from the menus: a drum's menu stays open under the kit while
@@ -328,9 +328,13 @@ notes are tapped.
   tint of the drum's colour where a note is. On a phone a square is
   about 46 px in a bar of 8ths and 23 px in a bar of 16ths - under the
   40 px of every button, as the notes are spaced (the user's call).
-- **16**, beside Notes, gives an 8ths groove 16ths to tap one in; the
+- **16**, beside Edit, gives an 8ths groove 16ths to tap one in; the
   notation takes the finer columns while it's on. A groove with 16ths
   has them anyway, and 16 stays on.
+- Every bar has its squares: stacked, a bar a row; scrolled, side by
+  side. Swing and Shuffle move nothing: the columns are the straight
+  grid's, as the notation's are, and a note tapped there plays swung. A
+  triplet pulse puts the columns on triplets.
 - A tap moves a note to its next kind, as step sequencers do. Snare:
   none, normal, accent, ghost, none. Hi-hat: none, normal, accent. Kick:
   none, normal. The crash isn't the pattern's: no square.

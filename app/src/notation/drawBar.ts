@@ -4,7 +4,6 @@
 // from Rust (crates/dpg-session/src/notation.rs).
 
 import {
-  Articulation,
   Beam,
   Dot,
   Formatter,
@@ -16,6 +15,7 @@ import {
   Stem,
   Tuplet,
   Voice,
+  type RenderContext,
 } from "vexflow/bravura";
 import type { Instrument, NoteEvent, NoteGroup } from "../session";
 
@@ -28,8 +28,21 @@ const SCALE = 1.25;
 /** Room left and right of the notes, in VexFlow units. */
 const MARGIN = 16;
 
-/** Room above the crash's line, for stems, beams and brackets, in VexFlow units. */
-const ABOVE = 56;
+/** A stem's length up from the top note, in VexFlow units. */
+const STEM = 35;
+
+/** The accent mark over the stems: its gap above the beam, height, half its width. */
+const ACCENT = { gap: 2, height: 6, half: 5 } as const;
+
+/**
+ * Room above the hi-hat's line, in VexFlow units: its stems and an accent
+ * mark always - a tapped accent moves nothing - then the crash and the
+ * triplet brackets, where the groove has them.
+ */
+const ABOVE = STEM + ACCENT.gap + ACCENT.height + 3;
+
+/** A triplet bracket and its number, over the accent marks. */
+const BRACKET = 18;
 
 /** Room under the kick's line, at least, in VexFlow units. */
 const BELOW = 11;
@@ -50,6 +63,12 @@ const KEYS: [Instrument, string][] = [
  * from the top line down: two staff spaces apart, a square each.
  */
 const ROWS = { hiHat: -0.5, snare: 1.5, kick: 3.5 } as const;
+
+/** What the groove has above the hi-hat, the same in every bar. */
+export interface Headroom {
+  crash: boolean;
+  brackets: boolean;
+}
 
 /** Where one bar's notes landed, in CSS pixels from the bar's left edge. */
 export interface BarLayout {
@@ -106,19 +125,36 @@ function staveNote(
       note.addModifier(new Parenthesis(Modifier.Position.RIGHT), i);
     }
   });
-  // The accent mark in the accented instrument's colour, not the lowest
-  // notehead's: a hi-hat accent over a kick stays cyan.
-  const accent = keys.findIndex(([instrument]) =>
-    event.hits.some((h) => h.instrument === instrument && h.kind === "accent"),
-  );
-  if (accent >= 0) {
-    const c = colors[keys[accent][0]];
-    const mark = new Articulation("a>").setPosition(Modifier.Position.ABOVE);
-    mark.setStyle({ fillStyle: c, strokeStyle: c });
-    note.addModifier(mark, accent);
-  }
   if (event.dots > 0) Dot.buildAndAttach([note], { all: true });
   return note;
+}
+
+/**
+ * The accent mark, just over the stem's tip: VexFlow's own sits a staff
+ * space above it, and the staff's spaces here are a square's half. In the
+ * accented instrument's colour, not the lowest notehead's: a hi-hat accent
+ * over a kick stays cyan.
+ */
+function drawAccent(
+  ctx: RenderContext,
+  note: StaveNote,
+  event: NoteEvent,
+  colors: Record<Instrument, string>,
+) {
+  const hit = event.hits.find((h) => h.kind === "accent");
+  if (event.rest || !hit) return;
+  const x = (note.getNoteHeadBeginX() + note.getNoteHeadEndX()) / 2;
+  const y = note.getStemExtents().topY - ACCENT.gap;
+  const { half, height } = ACCENT;
+  ctx.save();
+  ctx.setStrokeStyle(colors[hit.instrument]);
+  ctx.setLineWidth(1.6);
+  ctx.beginPath();
+  ctx.moveTo(x - half, y - height);
+  ctx.lineTo(x + half, y - height / 2);
+  ctx.lineTo(x - half, y);
+  ctx.stroke();
+  ctx.restore();
 }
 
 /** Beams each run of notes shorter than a quarter; a rest ends a run. */
@@ -153,6 +189,7 @@ export function drawBar(
   width: number,
   height: number,
   step: number,
+  headroom: Headroom,
 ): BarLayout {
   host.replaceChildren();
   const colors: Record<Instrument, string> = {
@@ -179,6 +216,7 @@ export function drawBar(
           notesOccupied: group.tuplet.occupied,
           ratioed: false,
           bracketed: true,
+          yOffset: -(ACCENT.gap + ACCENT.height),
         }),
       );
     }
@@ -197,13 +235,16 @@ export function drawBar(
   const least = formatter.preCalculateMinTotalWidth([voice]) + 3 * MARGIN;
   const scale = Math.min(SCALE, width / least);
   const columns = ticksPerBar / step;
-  const tall = (height - (ABOVE + BELOW) * scale) / 2.75;
+  const above = ABOVE + (headroom.brackets ? BRACKET : 0);
+  // The crash's line is a quarter square over the hi-hat's.
+  const tall = (height - (above + BELOW) * scale) / (headroom.crash ? 2.75 : 2.5);
   const square = Math.max(LEAST_SQUARE, Math.min(width / columns, tall));
 
-  // A staff space is half a square; the crash's line, one above the top
-  // line, sits ABOVE from the top.
+  // A staff space is half a square. The top line is half a space under
+  // the hi-hat's, and that sits `above` from the top - and the crash's
+  // half a space higher still.
   const space = square / 2 / scale;
-  const top = ABOVE + space;
+  const top = above + (headroom.crash ? space / 2 : 0) + space / 2;
   const units = top + ROWS.kick * space + Math.max(BELOW, space);
 
   const renderer = new Renderer(host as HTMLDivElement, Renderer.Backends.SVG);
@@ -233,6 +274,7 @@ export function drawBar(
   });
   voice.draw(ctx, stave);
   allBeams.forEach((b) => b.setContext(ctx).draw());
+  notes.forEach((note, i) => drawAccent(ctx, note, events[i], colors));
   tuplets.forEach((t) => t.setContext(ctx).draw());
 
   const placed = notes.map((note, i) => ({

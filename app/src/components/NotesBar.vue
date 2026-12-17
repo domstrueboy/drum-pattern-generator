@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Right under the notation: Notes, which lays the grid over it, and once
+// Right under the notation: Edit, which lays the grid over it, and once
 // on, 16, which gives an 8ths groove 16ths to tap one in. A groove with
 // 16ths has them anyway: 16 stays on.
 import { computed } from "vue";
@@ -18,7 +18,7 @@ const fineName = computed(() => `16${props.s.noteStep === 2 ? t.triplet : ""}`);
 
 <template>
   <div class="notes-bar">
-    <button class="wide" :class="{ selected: open }" @click="open = !open">✎ {{ t.notes }}</button>
+    <button class="wide" :class="{ selected: open }" @click="open = !open">✎ {{ t.edit }}</button>
     <button
       v-if="open"
       class="square"

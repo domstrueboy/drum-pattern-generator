@@ -133,8 +133,8 @@ export interface Labels {
   difficulty: string;
   baseKicks: string;
   extraKicks: string;
-  /** The Notes grid: notes tapped in and away. */
-  notes: string;
+  /** Edit: the squares over the notation, to tap notes in and away. */
+  edit: string;
   /** The grid's 16ths toggle. */
   fineGrid: string;
   /** A grid cell's kind, for a screen reader. */

@@ -39,6 +39,16 @@ const notation = computed(() => props.s.notation);
 
 const step = computed(() => noteColumns(props.s).step);
 
+// Room over the notes for what the groove has: the same in every bar, and
+// nothing a tap could change, so the squares never move under a finger.
+const headroom = computed(() => {
+  const groups = notation.value.bars.flat();
+  return {
+    crash: groups.some((g) => g.events.some((e) => e.hits.some((h) => h.instrument === "crash"))),
+    brackets: groups.some((g) => g.tuplet !== null),
+  };
+});
+
 // "Swing 8: 67% · 16: 75%" - each level that isn't straight and has a
 // note to move: none on the triplet grid, which plays even.
 const swingMark = computed(() => {
@@ -106,6 +116,7 @@ watch(
         width.value,
         staffHeight.value,
         step.value,
+        headroom.value,
       ),
     );
   },

@@ -122,7 +122,7 @@ export const en: Labels = {
   difficulty: "Difficulty",
   baseKicks: "Base kicks (8ths)",
   extraKicks: "Extra kicks (16ths)",
-  notes: "Notes",
+  edit: "Edit",
   fineGrid: "16ths in the grid",
   kinds: { normal: "Normal", accent: "Accent", ghost: "Ghost note" },
 };

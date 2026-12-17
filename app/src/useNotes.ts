@@ -1,19 +1,19 @@
 import { ref } from "vue";
 import type { SessionState } from "./session";
 
-// Notes' row and the notation share whether the grid is on and whether
+// Edit's row and the notation share whether the grid is on and whether
 // 16ths were asked for.
 const open = ref(false);
 const fine = ref(false);
 
-/** Whether Notes is on, and whether 16ths were asked for. */
+/** Whether Edit is on, and whether 16ths were asked for. */
 export function useNotes() {
   return { open, fine };
 }
 
 /**
  * The notation's columns: steps of the groove's finest note - 8ths, or
- * 16ths once it has one or Notes asks for them (8th and 16th triplets on
+ * 16ths once it has one or Edit asks for them (8th and 16th triplets on
  * the triplet grid). `needed`: a note off the 8ths has no column without
  * 16ths, so they can't be turned off then.
  */

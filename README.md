@@ -16,7 +16,7 @@ sounds, five synthesized kit presets and kits of your own (Sound,
 New kit) - and the look: a kit drawing that lights up as it plays and
 opens each drum's menu, Tap tempo blinking in time, and four dark and
 four light themes (Settings). Then saved grooves and settings, swing
-and triplets, and notes by hand: **Notes**, under the notation, lays a
+and triplets, and notes by hand: **Edit**, under the notation, lays a
 grid over it to tap notes in and away. What's left is in [PLAN.md](PLAN.md).
 
 To run the app on a desktop: `pnpm install`, then `pnpm tauri dev`, in
