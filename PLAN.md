@@ -100,13 +100,13 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 9.9, the triplet grid or swing** - waits on spec questions
-   2 and 6. Question 6 (swing, his idea of 2026-12-09) went to the
-   author the same day, for a talk on 2026-12-11; if swing replaces
-   the triplet grid, 9.9 becomes a swing slider - the timing shifted in
-   `dpg-engine`, the generators left on the straight grid, and step 14
-   free to start before it. It takes the review's #1 and #14
-   along; #19 goes with whichever step opens those files.
+1. **Step 9.9, swing and the triplet grid** - both, apart (the
+   author, 2026-12-11; spec *Hi-hat submenu*). 9.9a, swing, can start:
+   its engine part is the same whatever spec question 6 decides (one
+   slider or two, the Swing and Shuffle buttons) - only its UI waits.
+   9.9b, the triplet grid, waits on question 2's last details. It takes
+   the review's #1 and #14 along; #19 goes with whichever step opens
+   those files.
 2. The author's verdict on 0.4.0 - 9.7, the kit model, and whether the
    smaller kit drawing still taps well. Until both answers come, the
    user waits rather than starting step 14 early (2026-12-07).
@@ -549,7 +549,8 @@ Order:
 | 9.6 | 9j: kick Random |
 | 9.7 | 9k: half and double time move only the snare; kicks placed against basic's 2 and 4, a kick under the moved snare left out. In `drum-patterns`, so the looper gets it |
 | 9.8 | 9n with 9e: the kit model - presets edited and restored, copy, a load button on each drum's row, narrower drum buttons. In three: 9.8a, b, c |
-| 9.9 | 9l: the triplet grid - once the author answers spec question 2 |
+| 9.9a | Swing (the author, 2026-12-11): `dpg-engine` plays straight ticks later - the 8ths within each quarter, the 16ths within each 8th, from halfway to three quarters through, triplet ticks never - so the generators, the notation's notes and the taps stay on the straight grid. Two amounts in the remote, the groove file and `state.json`; the metronome's 8 and 16 clicks follow; the notation marks the swing. UI after spec question 6 |
+| 9.9b | 9l: the triplet grid, on 12 and 24, no swing - after spec question 2's last details |
 
 What each touches (planned 2026-12-02). Every sub-step also updates
 the spec, both languages' labels and this file.
@@ -862,7 +863,9 @@ To settle on the way:
 - Recording samples inside the app (needs the mic and an input stream -
   the looper knows how).
 - Time signatures other than 4/4 - the model allows them from step 2;
-  the rules and the UI come later.
+  the rules and the UI come later. The user's idea (2026-12-17): the
+  grid as a row of cells - a quarter or an 8th each, swinging its
+  second hit - so 7/8 is seven 8th cells.
 - Desktop builds - free with Tauri, useful for the looper's users. A
   first Windows draft (0.1.0) went with the Android one: `pnpm tauri
   build` makes an MSI and an NSIS setup, unsigned, so SmartScreen warns

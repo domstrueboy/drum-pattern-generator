@@ -191,7 +191,26 @@ Random off; **◀** brings it back.
   A triplet pulse (4т, 8т, 16т) takes the whole groove onto the
   triplet grid, snare and kicks too: what sits on 8ths - 8 a bar -
   sits on 8th triplets, 12 a bar (the author, by 2026-12-07). The rest
-  of the rule is an open question (2).
+  of the rule is an open question (2). Triplets never swing.
+- **Swing** (the author, 2026-12-11), in the pulse's rows, between a
+  straight value and its triplet: the second note of each pair played
+  later, by a slider. Two of them, apart:
+  - *8ths:* the beats stay; the 8th between them moves from halfway
+    (straight) towards the last 16th of the beat - the triplet's place,
+    two thirds through, a little past the slider's middle. The 16ths
+    between move with it, in proportion.
+  - *16ths:* the 8ths stay; the 16th between them moves the same way
+    within its 8th - ghost notes and the like.
+  - The whole groove swings - hi-hat, snare, kicks, ghost notes; what
+    sits on the beats (the main hits on 2 and 4, the 1) never moves.
+  - The metronome's 8 and 16 clicks swing with the groove; its triplet
+    clicks, like every triplet, stay even.
+  - A triplet pulse doesn't set the swing.
+
+  The user's reading (2026-12-17), to confirm: one cell - a quarter
+  when 8ths swing, an 8th when 16ths do - plays its start and moves its
+  second hit from the middle towards its end; the grid is those cells
+  in a row, which later gives 7/8 and the like. Open: question 6.
 - **Accents:** off, on the beats (`1 2 3 4`, the default), or on the
   `и` between them, as in disco or funk - on the hits the pulse lands
   there; a pulse that never lands on the `и` (8th triplets) gets none.
@@ -402,9 +421,14 @@ samples are rules now, in their sections; question 5 (editing a kit)
 the user answered the same day. Numbers are kept, so the
 answers can be traced.
 
-2. **Triplet pulses - the rest of the grid** (open only if swing,
-   question 6, doesn't replace it): 8ths go to 8th triplets (12 a
-   bar), snare and kicks too. Then:
+2. **Triplet pulses - the rest of the grid.** Swing doesn't replace it
+   (the author, 2026-12-11): in a triplet all three places are there to
+   play - Random uses the middle one too - and nothing is moved. 8ths
+   go to 8th triplets (12 a bar), snare and kicks too. He counts the
+   rest answered by that; to show him in a build, the agent's reading:
+   the beats stay, the "и" goes to the third of three, and the 16ths go
+   to 16th triplets (24 a bar), each as far through its beat as swing
+   at the triplet would put it. Then:
    - Do the 16ths - ghost notes, extra kicks - go to 16th triplets
      (24 a bar)?
    - Does 4т take the 8th-triplet grid as 8т does, and 16т the 16th
@@ -414,20 +438,13 @@ answers can be traced.
      he first said?
    - What stays on the beat: basic's 2 and 4, the kick on the 1?
 
-6. **Swing** (the author, 2026-12-09): a slider, as a fader, from a
-   straight pulse to its triplet - the second note of each pair moved
-   later by a percent, as in FL Studio. Sent to him the same day, for a
-   talk on 2026-12-11:
-   - Does swing replace the triplet grid? At the triplet mark it moves
-     everything on the "и" to the third of three and leaves the beats
-     alone - question 2 closed.
-   - What swings: the whole groove or only the hi-hat?
-   - One slider with a choice of 8ths or 16ths, or three at once (4ths,
-     8ths, 16ths)?
-   - Where the slider ends: the triplet (2/3 of the beat) or on to the
-     dotted (3/4)?
-   - Does the metronome's 8 and 16 click swing too?
-   - Does choosing the 8т pulse set the swing to the triplet?
-   - With 8ths swung, do the 16ths between them move in proportion?
-   - Where the slider goes: by the metronome, in the hi-hat menu, or
-     on its own?
+6. **Swing - what's left** (answered 2026-12-11, the rules under
+   *Hi-hat submenu*):
+   - **One slider or two?** He asked for two - 8ths and 16ths, each in
+     its row between the straight and the triplet value. The user's
+     reading needs only one, its level following the pulse played - 8ths
+     or 16ths. With two, a groove of 16ths on the hi-hat can still swing
+     its 8ths, the 16ths stretching between them.
+   - **Swing and Shuffle buttons** (the user's whiteboard): each puts
+     the slider at a place of its own. Which - the triplet for Swing,
+     the dotted end for Shuffle?
