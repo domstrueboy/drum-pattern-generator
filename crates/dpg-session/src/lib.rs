@@ -26,10 +26,10 @@ mod whole_file;
 #[cfg(test)]
 mod test_util;
 
-pub use command::{Command, Fader};
+pub use command::{Command, Fader, SwingNotes};
 pub use groove_file::{
-    EditFile, GROOVE_VERSION, GrooveError, GrooveFile, HitFile, PartsFile, RandomFile, TappedFile,
-    TapsFile,
+    EditFile, GROOVE_VERSION, GrooveError, GrooveFile, HitFile, PartsFile, RandomFile, SwingFile,
+    TappedFile, TapsFile,
 };
 pub use groove_folder::{GrooveEntry, GrooveFolder};
 pub use kit_folder::{KitEntry, KitFolder};

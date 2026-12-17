@@ -15,6 +15,7 @@ use crate::engine::{Garbage, Shared};
 use crate::metronome::Subdivision;
 use crate::mix::MixControls;
 use crate::rules::{BarSkip, CrashRule};
+use crate::swing::Swing;
 use crate::tap::TapTempo;
 
 #[cfg(test)]
@@ -184,6 +185,16 @@ impl Remote {
     /// Where the crash plays.
     pub fn crash(&self) -> CrashRule {
         CrashRule::unpack(self.shared.crash.load(Ordering::Relaxed))
+    }
+
+    /// How late the second note of each pair plays, from the next block.
+    pub fn set_swing(&self, swing: Swing) {
+        self.shared.swing.store(swing.pack(), Ordering::Relaxed);
+    }
+
+    /// How late the second note of each pair plays.
+    pub fn swing(&self) -> Swing {
+        Swing::unpack(self.shared.swing.load(Ordering::Relaxed))
     }
 
     /// The output's sample rate: every kit must be made at it.

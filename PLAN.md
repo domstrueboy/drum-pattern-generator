@@ -100,13 +100,10 @@ Ordered. One step at a time, each a commit.
 
 ### Next session - start here
 
-1. **Step 9.9, swing and the triplet grid** - both, apart (the
-   author, 2026-12-11; spec *Hi-hat submenu*). 9.9a, swing, can start:
-   its engine part is the same whatever spec question 6 decides (one
-   slider or two, the Swing and Shuffle buttons) - only its UI waits.
-   9.9b, the triplet grid, waits on question 2's last details. It takes
-   the review's #1 and #14 along; #19 goes with whichever step opens
-   those files.
+1. **Step 9.9b, the triplet grid** (the author, 2026-12-11; spec
+   *Hi-hat submenu*) - waits on spec question 2's last details. 9.9a,
+   swing, is done. It takes the review's #1 and #14 along; #19 goes
+   with whichever step opens those files.
 2. The author's verdict on 0.4.0 - 9.7, the kit model, and whether the
    smaller kit drawing still taps well. Until both answers come, the
    user waits rather than starting step 14 early (2026-12-07).
@@ -549,7 +546,7 @@ Order:
 | 9.6 | 9j: kick Random |
 | 9.7 | 9k: half and double time move only the snare; kicks placed against basic's 2 and 4, a kick under the moved snare left out. In `drum-patterns`, so the looper gets it |
 | 9.8 | 9n with 9e: the kit model - presets edited and restored, copy, a load button on each drum's row, narrower drum buttons. In three: 9.8a, b, c |
-| 9.9a | Swing (the author, 2026-12-11): `dpg-engine` plays straight ticks later - the 8ths within each quarter, the 16ths within each 8th, from halfway to three quarters through, triplet ticks never - so the generators, the notation's notes and the taps stay on the straight grid. Two amounts in the remote, the groove file and `state.json`; the metronome's 8 and 16 clicks follow; the notation marks the swing. UI after spec question 6 |
+| 9.9a | Swing (the author, 2026-12-11): `dpg-engine` plays straight ticks later - the 8ths within each quarter, the 16ths within each 8th, from halfway to three quarters through, triplet ticks never - so the generators, the notation's notes and the taps stay on the straight grid. Two amounts in the remote, the groove file and `state.json`; the metronome's 8 and 16 clicks follow; the notation marks the swing. Done (2026-12-17) |
 | 9.9b | 9l: the triplet grid, on 12 and 24, no swing - after spec question 2's last details |
 
 What each touches (planned 2026-12-02). Every sub-step also updates
@@ -633,7 +630,16 @@ the drum's normal file into the kit playing; its error shown under the
 rows unless the Sound menu is open. 9e: the drum buttons as wide as the
 longest name. The room isn't enough for 40 px tap zones in the drawing
 on a 360 px phone - about 34 px - kept so, as the buttons open the same
-menus: the user, 2026-12-07).
+menus: the user, 2026-12-07), 9.9a (swing: `Swing` in `dpg-engine`, two
+places from 0.5 to 0.75, packed in one atomic; the clock plays each
+straight tick at its swung frame, out of order if it must - a bitmask
+of ticks already played past `next_tick` - and the playhead maps back.
+The `swing` command per level; the snapshot's `swing` and its limits;
+the groove file's `swing`, left out while straight, so v2 stays and
+`state.json` follows. In the Hi-hat menu a slider in the 8 and 16 rows,
+between the straight and the triplet, with Swing (the triplet, 2/3) and
+Shuffle (3/4) under it - two sliders and both places the user's,
+2026-12-17; the notation's swing mark over the bars).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of

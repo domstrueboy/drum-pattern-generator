@@ -1,7 +1,9 @@
 //! Musical time in frames: which tick of the groove falls on which frame,
-//! at a tempo that may change while playing.
+//! at a tempo that may change while playing, and swung.
 
 use drum_patterns::TimeSignature;
+
+use crate::swing::Swing;
 
 #[cfg(test)]
 #[path = "clock_tests.rs"]
@@ -39,8 +41,14 @@ pub(crate) struct Clock {
     anchor_tick: f64,
     /// The next frame to play.
     frame: u64,
-    /// The next tick not yet played.
+    /// Every tick before this one is played.
     next_tick: u64,
+    /// Ticks after `next_tick` already played - swing plays a tick later
+    /// than the ones after it on the triplets' grid: bit `n` is
+    /// `next_tick + n`. Swing moves a tick less than a quarter, so 64 is
+    /// plenty.
+    ahead: u64,
+    swing: Swing,
 }
 
 impl Clock {
@@ -57,6 +65,8 @@ impl Clock {
             anchor_tick: 0.0,
             frame: 0,
             next_tick: 0,
+            ahead: 0,
+            swing: Swing::default(),
         };
         clock.set_bpm(bpm);
         clock
@@ -83,23 +93,42 @@ impl Clock {
         self.frames_per_tick = self.rate / ticks_per_second;
     }
 
+    /// The swing from the next frame on.
+    pub fn set_swing(&mut self, swing: Swing) {
+        self.swing = swing;
+    }
+
+    /// The swing playing.
+    pub fn swing(&self) -> Swing {
+        self.swing
+    }
+
     /// Plays the next `frames` frames: calls `on_tick` for each tick in
-    /// them, in order. Allocates nothing.
+    /// them, at its swung place, each tick once. Straight, they come in
+    /// order. Allocates nothing.
     pub fn advance(&mut self, frames: usize, mut on_tick: impl FnMut(Tick)) {
         let end = self.frame + frames as u64;
-        loop {
-            let at = self.frame_of(self.next_tick);
-            if at >= end as f64 - 0.5 {
-                break;
+        // Ticks played before this position fall in this block.
+        let limit = self.tick_at(end as f64 - 0.5);
+        let mut tick = self.next_tick;
+        while (tick as f64) < limit && tick - self.next_tick < u64::BITS as u64 {
+            let bit = 1 << (tick - self.next_tick);
+            let played = self.swing.played(tick);
+            if self.ahead & bit == 0 && played < limit {
+                // A tick just before a tempo change - or a swing change -
+                // can round onto the frame before the block; it still
+                // plays, at the block's start.
+                let at = self.frame_of_position(played);
+                let offset = (at.round() - self.frame as f64).max(0.0) as usize;
+                on_tick(Tick { offset, tick });
+                self.ahead |= bit;
+                while self.ahead & 1 == 1 {
+                    self.ahead >>= 1;
+                    self.next_tick += 1;
+                }
             }
-            // A tick just before a tempo change can round onto the frame
-            // before the block; it still plays, at the block's start.
-            let offset = (at.round() - self.frame as f64).max(0.0) as usize;
-            on_tick(Tick {
-                offset,
-                tick: self.next_tick,
-            });
-            self.next_tick += 1;
+            // Played ticks just past this one may have let `next_tick` by.
+            tick = (tick + 1).max(self.next_tick);
         }
         self.frame = end;
     }
@@ -118,8 +147,9 @@ impl Clock {
         self.anchor_tick + (frame - self.anchor_frame as f64) / self.frames_per_tick
     }
 
-    /// The exact frame `tick` falls on, at the current tempo.
-    fn frame_of(&self, tick: u64) -> f64 {
-        self.anchor_frame as f64 + (tick as f64 - self.anchor_tick) * self.frames_per_tick
+    /// The exact frame a position, in ticks, falls on at the current
+    /// tempo.
+    fn frame_of_position(&self, position: f64) -> f64 {
+        self.anchor_frame as f64 + (position - self.anchor_tick) * self.frames_per_tick
     }
 }

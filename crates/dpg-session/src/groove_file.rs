@@ -4,7 +4,7 @@
 //! differently, and the groove must come back as it was. An older
 //! version is brought up to this one as it's read.
 
-use dpg_engine::{BPM_MAX, BPM_MIN, BarSkip};
+use dpg_engine::{BPM_MAX, BPM_MIN, BarSkip, DOTTED, STRAIGHT, Swing};
 use drum_patterns::{EXTRA_KICK_LEVELS, GHOST_LEVELS, Hit, MAX_BARS, Pattern, TimeSignature};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -32,10 +32,39 @@ pub struct GrooveFile {
     pub bar_skip: Option<(u8, u8)>,
     /// Where the crash plays.
     pub crash: CrashName,
+    /// Where the second note of each pair plays; left out while straight.
+    #[serde(default, skip_serializing_if = "SwingFile::is_straight")]
+    pub swing: SwingFile,
     /// The menus' choices and seeds.
     pub parts: PartsFile,
     /// The pattern's hits.
     pub hits: Vec<HitFile>,
+}
+
+/// The swing: the second note of each pair, as a share of the pair.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct SwingFile {
+    /// The 8th between two beats.
+    pub eighths: f32,
+    /// The 16th between two 8ths.
+    pub sixteenths: f32,
+}
+
+impl Default for SwingFile {
+    /// Straight.
+    fn default() -> Self {
+        Self {
+            eighths: STRAIGHT,
+            sixteenths: STRAIGHT,
+        }
+    }
+}
+
+impl SwingFile {
+    /// Whether nothing moves.
+    pub fn is_straight(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 /// One hit.
@@ -232,6 +261,14 @@ impl GrooveFile {
             None => None,
             Some((play, skip)) => Some(BarSkip::new(play, skip).ok_or(Invalid("bar skip"))?),
         };
+        let in_range = |place: f32| (STRAIGHT..=DOTTED).contains(&place);
+        let SwingFile {
+            eighths,
+            sixteenths,
+        } = self.swing;
+        if !in_range(eighths) || !in_range(sixteenths) {
+            return Err(Invalid("swing"));
+        }
         let parts = self.parts.unpack()?;
         let mut pattern = Pattern::new(parts.time, parts.bars).map_err(|_| Invalid("bars"))?;
         for h in &self.hits {
@@ -247,6 +284,7 @@ impl GrooveFile {
             bpm: self.bpm,
             bar_skip,
             crash: self.crash,
+            swing: Swing::new(eighths, sixteenths),
             parts,
             pattern,
         })
@@ -313,6 +351,7 @@ pub(crate) struct Opened {
     pub bpm: f64,
     pub bar_skip: Option<BarSkip>,
     pub crash: CrashName,
+    pub swing: Swing,
     pub parts: Parts,
     pub pattern: Pattern,
 }
@@ -322,6 +361,7 @@ pub(crate) fn pack(
     bpm: f64,
     bar_skip: Option<BarSkip>,
     crash: CrashName,
+    swing: Swing,
     parts: &Parts,
     pattern: &Pattern,
 ) -> GrooveFile {
@@ -330,6 +370,10 @@ pub(crate) fn pack(
         bpm,
         bar_skip: bar_skip.map(|s| (s.play(), s.skip())),
         crash,
+        swing: SwingFile {
+            eighths: swing.eighths(),
+            sixteenths: swing.sixteenths(),
+        },
         parts: PartsFile::pack(parts),
         hits: pattern
             .hits()

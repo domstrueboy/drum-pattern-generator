@@ -21,19 +21,20 @@ impl Session {
     }
 
     /// The groove playing, as a file to save: its hits, menus, bars, Bar
-    /// skip, crash and tempo.
+    /// skip, crash, swing and tempo.
     pub fn groove(&self) -> GrooveFile {
         pack(
             self.remote.bpm(),
             self.remote.bar_skip(),
             self.remote.crash().into(),
+            self.remote.swing(),
             &self.parts,
             &self.pattern,
         )
     }
 
     /// Opens a saved groove: its hits exactly as saved, its menus, bars,
-    /// Bar skip, crash and tempo; it plays at once if playing. A file that
+    /// Bar skip, crash, swing and tempo; it plays at once if playing. A file that
     /// doesn't check out changes nothing.
     pub fn open_groove(&mut self, file: &GrooveFile) -> Result<(), GrooveError> {
         let opened = file.unpack()?;
@@ -43,6 +44,7 @@ impl Session {
         self.remote.set_bpm(opened.bpm);
         self.remote.set_bar_skip(opened.bar_skip);
         self.remote.set_crash(opened.crash.into());
+        self.remote.set_swing(opened.swing);
         Ok(())
     }
 

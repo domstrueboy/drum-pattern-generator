@@ -35,6 +35,8 @@ export type {
   SamplesView as SamplesState,
   Snapshot as SessionState,
   SubdivisionName as Subdivision,
+  SwingNotes,
+  SwingView as SwingState,
   SyllableName as Syllable,
   Theme,
   View,

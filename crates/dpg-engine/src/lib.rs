@@ -8,6 +8,7 @@ mod metronome;
 mod mix;
 mod remote;
 mod rules;
+mod swing;
 mod tap;
 mod voices;
 
@@ -17,3 +18,4 @@ pub use metronome::{Click, Subdivision, click_at};
 pub use mix::{CHANNELS, Channel, MixControls, MixSettings, gains};
 pub use remote::{Remote, WrongRate};
 pub use rules::{BarSkip, CrashRule, hits_at};
+pub use swing::{DOTTED, STRAIGHT, Swing, TRIPLET};

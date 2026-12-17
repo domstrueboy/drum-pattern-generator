@@ -29,6 +29,17 @@ pub enum Fader {
     Instrument(InstrumentName),
 }
 
+/// Which notes a swing slider moves.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
+pub enum SwingNotes {
+    /// The 8th between two beats.
+    Eighths,
+    /// The 16th between two 8ths.
+    Sixteenths,
+}
+
 /// What the user did.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(
@@ -127,6 +138,14 @@ pub enum Command {
     },
     /// Bar skip off.
     BarSkipOff,
+    /// A swing slider, or its Swing or Shuffle button: where the second
+    /// note of each pair plays.
+    Swing {
+        /// The 8ths' slider or the 16ths'.
+        notes: SwingNotes,
+        /// A share of the pair: 0.5 straight to 0.75, the triplet at 2/3.
+        place: f32,
+    },
     /// Where the crash plays.
     Crash {
         /// Never, once at the start, or every few bars.

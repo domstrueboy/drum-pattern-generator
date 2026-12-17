@@ -62,6 +62,9 @@ kit's place.
   over a beat's first note and wherever the value changes within the
   beat - over every note, 24 labels a bar would overlap on a phone.
   Above that, the **8th count**: `1 и 2 и 3 и 4 и`.
+- Over it all, while a groove swings, the **swing mark**: `Свинг 8: 67%`,
+  `· 16: 75%` added when the 16ths swing too. The notes stay written
+  straight, as swing is written on paper.
 - Below the notes, the **konnakol**, only under notes - nothing where
   there's no note. Syllables follow the usual konnakol groupings
   (та-ка for twos and fours, та-ки-та for threes), written by their
@@ -194,7 +197,10 @@ Random off; **◀** brings it back.
   of the rule is an open question (2). Triplets never swing.
 - **Swing** (the author, 2026-12-11), in the pulse's rows, between a
   straight value and its triplet: the second note of each pair played
-  later, by a slider. Two of them, apart:
+  later, by a slider - from 50% of the pair (straight) to 75%, the
+  number beside it. Two of them, apart; under each, **Свинг** puts it
+  on the triplet (67%) and **Шаффл** at the end (75%) - the user,
+  2026-12-17:
   - *8ths:* the beats stay; the 8th between them moves from halfway
     (straight) towards the last 16th of the beat - the triplet's place,
     two thirds through, a little past the slider's middle. The 16ths
@@ -206,11 +212,8 @@ Random off; **◀** brings it back.
   - The metronome's 8 and 16 clicks swing with the groove; its triplet
     clicks, like every triplet, stay even.
   - A triplet pulse doesn't set the swing.
-
-  The user's reading (2026-12-17), to confirm: one cell - a quarter
-  when 8ths swing, an 8th when 16ths do - plays its start and moves its
-  second hit from the middle towards its end; the grid is those cells
-  in a row, which later gives 7/8 and the like. Open: question 6.
+  - The swing is saved with the groove and comes back at the next
+    launch.
 - **Accents:** off, on the beats (`1 2 3 4`, the default), or on the
   `и` between them, as in disco or funk - on the hits the pulse lands
   there; a pulse that never lands on the `и` (8th triplets) gets none.
@@ -437,14 +440,3 @@ answers can be traced.
      accents, the hi-hat's "и" accent - on the third of each three, as
      he first said?
    - What stays on the beat: basic's 2 and 4, the kick on the 1?
-
-6. **Swing - what's left** (answered 2026-12-11, the rules under
-   *Hi-hat submenu*):
-   - **One slider or two?** He asked for two - 8ths and 16ths, each in
-     its row between the straight and the triplet value. The user's
-     reading needs only one, its level following the pulse played - 8ths
-     or 16ths. With two, a groove of 16ths on the hi-hat can still swing
-     its 8ths, the 16ths stretching between them.
-   - **Swing and Shuffle buttons** (the user's whiteboard): each puts
-     the slider at a place of its own. Which - the triplet for Swing,
-     the dotted end for Shuffle?

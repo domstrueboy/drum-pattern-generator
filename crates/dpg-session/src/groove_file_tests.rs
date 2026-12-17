@@ -2,14 +2,14 @@ use dpg_engine::Engine;
 use drum_patterns::Instrument;
 
 use super::*;
-use crate::command::Command;
+use crate::command::{Command, SwingNotes};
 use crate::parts::{RandomPart, RandomStep};
 use crate::session::Session;
 use crate::test_util::{as_version_1, session};
 
 /// A groove with something in every part: two bars of 16ths, Random
 /// accents, ghost notes two levels up then Random, extra kicks, a tempo,
-/// Bar skip and a crash.
+/// Bar skip, a crash and a swing.
 fn worked_groove() -> (Session, Engine) {
     let (mut s, engine) = session(1);
     for command in [
@@ -35,6 +35,10 @@ fn worked_groove() -> (Session, Engine) {
         Command::Crash {
             rule: CrashName::Every(8),
         },
+        Command::Swing {
+            notes: SwingNotes::Eighths,
+            place: dpg_engine::TRIPLET,
+        },
     ] {
         s.apply(command, 0.0);
     }
@@ -54,6 +58,8 @@ fn a_saved_groove_opens_as_it_was_in_another_session() {
         (b.bpm, b.bars, b.bar_skip, b.crash),
         (93.0, 2, a.bar_skip, a.crash)
     );
+    assert_eq!(b.swing, a.swing);
+    assert_eq!(b.swing.eighths, dpg_engine::TRIPLET);
     assert_eq!(b.snare.ghost_level, 2);
     assert_eq!(b.snare.accent_random, a.snare.accent_random);
     assert_eq!(b.snare.ghost_random, a.snare.ghost_random);
@@ -195,6 +201,26 @@ fn notes_set_by_hand_are_saved_and_opened() {
     assert_eq!(other.groove(), saved.groove());
     assert_eq!(other.parts.taps, saved.parts.taps);
     assert_eq!(other.parts.build(), saved.parts.build());
+}
+
+#[test]
+fn a_straight_groove_writes_no_swing_and_one_without_it_opens_straight() {
+    let (straight, _a) = session(1);
+    assert!(!straight.groove().to_json().contains("swing"));
+    let (mut swung, _b) = worked_groove();
+    swung.open_groove(&straight.groove()).unwrap();
+    assert!(swung.snapshot().swing == straight.snapshot().swing);
+}
+
+#[test]
+fn a_swing_out_of_range_is_refused() {
+    let (saved, _a) = worked_groove();
+    let (mut other, _b) = session(3);
+    let mut wild = saved.groove();
+    wild.swing.sixteenths = 0.8;
+    assert_eq!(other.open_groove(&wild), Err(GrooveError::Invalid("swing")));
+    wild.swing.sixteenths = f32::NAN;
+    assert_eq!(other.open_groove(&wild), Err(GrooveError::Invalid("swing")));
 }
 
 #[test]

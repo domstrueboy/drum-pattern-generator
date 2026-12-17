@@ -151,7 +151,15 @@ play: number,
 /**
  * Bars silent.
  */
-skip: number, } | { "type": "barSkipOff" } | { "type": "crash", 
+skip: number, } | { "type": "barSkipOff" } | { "type": "swing", 
+/**
+ * The 8ths' slider or the 16ths'.
+ */
+notes: SwingNotes, 
+/**
+ * A share of the pair: 0.5 straight to 0.75, the triplet at 2/3.
+ */
+place: number, } | { "type": "crash", 
 /**
  * Never, once at the start, or every few bars.
  */
@@ -535,7 +543,19 @@ ghostLevels: number,
 /**
  * Extra kicks' top level.
  */
-extraKickLevels: number, };
+extraKickLevels: number, 
+/**
+ * A swing slider's start: straight.
+ */
+swingStraight: number, 
+/**
+ * Where Swing puts it: the triplet.
+ */
+swingTriplet: number, 
+/**
+ * Its end, where Shuffle puts it: the last 16th.
+ */
+swingDotted: number, };
 
 /**
  * Each drum's light, 0 (dark) to 1: bright as a hit is heard, by how
@@ -772,6 +792,10 @@ barSkip: BarSkipView | null,
  */
 crash: CrashName, 
 /**
+ * Where the second note of each pair plays.
+ */
+swing: SwingView, 
+/**
  * The Hi-hat submenu.
  */
 hiHat: HiHatView, 
@@ -846,6 +870,25 @@ edited: boolean, };
  * The metronome's clicks a beat, as its buttons write them.
  */
 export type SubdivisionName = "4" | "8" | "8t" | "16";
+
+/**
+ * Which notes a swing slider moves.
+ */
+export type SwingNotes = "eighths" | "sixteenths";
+
+/**
+ * The swing sliders: where the second note of each pair plays, as a
+ * share of the pair - 0.5 straight.
+ */
+export type SwingView = { 
+/**
+ * The 8th between two beats.
+ */
+eighths: number, 
+/**
+ * The 16th between two 8ths.
+ */
+sixteenths: number, };
 
 /**
  * A konnakol syllable; the UI writes it in the screen's language.

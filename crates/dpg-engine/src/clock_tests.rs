@@ -117,3 +117,20 @@ fn the_position_is_exact_between_ticks() {
     // 1000 frames of latency back: what is heard now.
     assert_eq!(clock.tick_at(clock.frame() as f64 - 1000.0), 2.0);
 }
+
+#[test]
+fn swing_plays_each_tick_once_at_its_place_whatever_the_blocks() {
+    let swung = |blocks: &[usize]| {
+        let mut clock = Clock::new(48_000, FOUR_FOUR, 120.0);
+        clock.set_swing(Swing::new(crate::swing::TRIPLET, crate::swing::STRAIGHT));
+        let mut ticks = tick_frames(&mut clock, 100_000, blocks);
+        ticks.sort_unstable();
+        ticks
+    };
+    let one = swung(&[100_000]);
+    assert_eq!(one, swung(&[1, 255, 4096, 7, 333]));
+    // 2,000 frames a tick: the и of each beat, tick 6, is heard on 8.
+    assert!(one.contains(&(6, 16_000)) && one.contains(&(18, 40_000)));
+    assert!(one.contains(&(7, 14_000)), "a tick off the 16ths stays");
+    assert!(one.iter().enumerate().all(|(i, &(t, _))| t == i as u64));
+}

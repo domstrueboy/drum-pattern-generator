@@ -5,13 +5,13 @@
 
 use std::io;
 
-use dpg_engine::{BarSkip, Channel, Remote};
+use dpg_engine::{BarSkip, Channel, Remote, Swing};
 use dpg_samples::{Kit, Preset};
 use drum_patterns::{Instrument, Pattern};
 use rand::SeedableRng;
 use rand::rngs::StdRng;
 
-use crate::command::{Command, Fader};
+use crate::command::{Command, Fader, SwingNotes};
 use crate::groove_folder::{GrooveEntry, GrooveFolder};
 use crate::kit_folder::{KitEntry, KitFolder};
 use crate::parts::Parts;
@@ -122,6 +122,7 @@ impl Session {
         remote.set_click_sound(old.click_sound());
         remote.set_bar_skip(old.bar_skip());
         remote.set_crash(old.crash());
+        remote.set_swing(old.swing());
         remote.mix().set_all(&old.mix().snapshot());
         remote.set_pattern(self.pattern.clone());
         // The new output may run at another rate: the kit is made afresh.
@@ -174,6 +175,13 @@ impl Session {
             Command::BarSkip { play, skip } => remote.set_bar_skip(BarSkip::new(play, skip)),
             Command::BarSkipOff => remote.set_bar_skip(None),
             Command::Crash { rule } => remote.set_crash(rule.into()),
+            Command::Swing { notes, place } => {
+                let swing = remote.swing();
+                remote.set_swing(match notes {
+                    SwingNotes::Eighths => Swing::new(place, swing.sixteenths()),
+                    SwingNotes::Sixteenths => Swing::new(swing.eighths(), place),
+                });
+            }
             Command::Fader { fader, position } => match fader {
                 Fader::Drums => mix.set_drums(position),
                 Fader::Metronome => mix.set_level(Channel::Metronome, position),

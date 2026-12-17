@@ -41,6 +41,13 @@ fn commands_read_from_the_ui_json() {
         }
     );
     assert_eq!(
+        parse(r#"{"type":"swing","notes":"sixteenths","place":0.75}"#),
+        Command::Swing {
+            notes: SwingNotes::Sixteenths,
+            place: 0.75
+        }
+    );
+    assert_eq!(
         parse(r#"{"type":"theme","theme":"rose"}"#),
         Command::Theme { theme: Theme::Rose }
     );

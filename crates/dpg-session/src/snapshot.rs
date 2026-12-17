@@ -89,6 +89,8 @@ pub struct Snapshot {
     pub bar_skip: Option<BarSkipView>,
     /// Where the crash plays.
     pub crash: CrashName,
+    /// Where the second note of each pair plays.
+    pub swing: SwingView,
     /// The Hi-hat submenu.
     pub hi_hat: HiHatView,
     /// The Snare submenu.
@@ -107,8 +109,19 @@ pub struct Snapshot {
     pub limits: Limits,
 }
 
+/// The swing sliders: where the second note of each pair plays, as a
+/// share of the pair - 0.5 straight.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
+pub struct SwingView {
+    /// The 8th between two beats.
+    pub eighths: f32,
+    /// The 16th between two 8ths.
+    pub sixteenths: f32,
+}
+
 /// The menus' ranges, so the UI never keeps its own copy.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct Limits {
@@ -118,6 +131,12 @@ pub struct Limits {
     pub ghost_levels: u8,
     /// Extra kicks' top level.
     pub extra_kick_levels: u8,
+    /// A swing slider's start: straight.
+    pub swing_straight: f32,
+    /// Where Swing puts it: the triplet.
+    pub swing_triplet: f32,
+    /// Its end, where Shuffle puts it: the last 16th.
+    pub swing_dotted: f32,
 }
 
 /// The ranges `dpg-session` and `drum-patterns` keep to.
@@ -125,6 +144,9 @@ pub const LIMITS: Limits = Limits {
     count: crate::parts::MAX_COUNT,
     ghost_levels: drum_patterns::GHOST_LEVELS,
     extra_kick_levels: drum_patterns::EXTRA_KICK_LEVELS,
+    swing_straight: dpg_engine::STRAIGHT,
+    swing_triplet: dpg_engine::TRIPLET,
+    swing_dotted: dpg_engine::DOTTED,
 };
 
 /// Bar skip's choice.
@@ -411,6 +433,13 @@ impl Session {
                 skip: s.skip(),
             }),
             crash: remote.crash().into(),
+            swing: {
+                let swing = remote.swing();
+                SwingView {
+                    eighths: swing.eighths(),
+                    sixteenths: swing.sixteenths(),
+                }
+            },
             hi_hat: HiHatView {
                 pulse: parts.pulse.into(),
                 random: (&parts.hi_hat_random).into(),

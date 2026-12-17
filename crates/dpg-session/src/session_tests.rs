@@ -1,12 +1,13 @@
 use dpg_engine::{DEFAULT_BPM, Engine};
 
 use super::*;
+use crate::command::SwingNotes;
 use crate::names::{
     ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
     PulseName, SubdivisionName,
 };
 use crate::parts::{RandomPart, RandomStep};
-use crate::snapshot::{BarSkipView, Snapshot};
+use crate::snapshot::{BarSkipView, Snapshot, SwingView};
 use crate::test_util::{apply, session};
 
 #[test]
@@ -251,6 +252,51 @@ fn the_view_is_kept() {
 }
 
 #[test]
+fn each_swing_slider_moves_its_own_notes_within_the_range() {
+    let (mut session, _engine) = session(1);
+    let straight = SwingView {
+        eighths: 0.5,
+        sixteenths: 0.5,
+    };
+    assert_eq!(session.snapshot().swing, straight);
+    let s = apply(
+        &mut session,
+        &[Command::Swing {
+            notes: SwingNotes::Eighths,
+            place: 0.6,
+        }],
+    );
+    assert_eq!(
+        s.swing,
+        SwingView {
+            eighths: 0.6,
+            ..straight
+        }
+    );
+    let s = apply(
+        &mut session,
+        &[
+            Command::Swing {
+                notes: SwingNotes::Sixteenths,
+                place: 0.9,
+            },
+            Command::Swing {
+                notes: SwingNotes::Eighths,
+                place: 0.1,
+            },
+        ],
+    );
+    assert_eq!(
+        s.swing,
+        SwingView {
+            eighths: 0.5,
+            sixteenths: 0.75
+        },
+        "held to straight..dotted"
+    );
+}
+
+#[test]
 fn reconnecting_keeps_every_setting_but_stops() {
     let (mut session, _engine) = session(1);
     let s = apply(
@@ -266,6 +312,10 @@ fn reconnecting_keeps_every_setting_but_stops() {
             Command::BarSkip { play: 3, skip: 1 },
             Command::Crash {
                 rule: CrashName::Every(8),
+            },
+            Command::Swing {
+                notes: SwingNotes::Sixteenths,
+                place: 0.7,
             },
             Command::Fader {
                 fader: Fader::Drums,

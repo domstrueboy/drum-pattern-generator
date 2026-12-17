@@ -19,6 +19,7 @@ use crate::metronome::{Click, Subdivision, click_at};
 use crate::mix::{CHANNELS, Channel, MixControls, gains};
 use crate::remote::Remote;
 use crate::rules::{BarSkip, CrashRule, hits_at};
+use crate::swing::Swing;
 use crate::voices::{SampleId, Trigger, Voices};
 
 #[cfg(test)]
@@ -56,6 +57,8 @@ pub(crate) struct Shared {
     pub(crate) click_sound: AtomicU8,
     pub(crate) bar_skip: AtomicU16,
     pub(crate) crash: AtomicU16,
+    /// A [`Swing`], packed.
+    pub(crate) swing: AtomicU64,
 }
 
 /// What the audio thread hands back to be freed.
@@ -105,6 +108,7 @@ impl Engine {
             click_sound: AtomicU8::new(click_sound_to_u8(ClickSound::default())),
             bar_skip: AtomicU16::new(BarSkip::pack(None)),
             crash: AtomicU16::new(CrashRule::default().pack()),
+            swing: AtomicU64::new(Swing::default().pack()),
         });
         let (pattern_tx, pattern_rx) = RingBuffer::new(2);
         let (kit_tx, kit_rx) = RingBuffer::new(2);
@@ -151,7 +155,7 @@ impl Engine {
         }
     }
 
-    /// Follows Start, Stop and the tempo.
+    /// Follows Start, Stop, the tempo and the swing.
     fn transport(&mut self) {
         let starts = self.shared.starts.load(Ordering::Acquire);
         let play = self.shared.play.load(Ordering::Relaxed);
@@ -168,14 +172,18 @@ impl Engine {
         if bpm != self.clock.bpm() {
             self.clock.set_bpm(bpm);
         }
+        let swing = Swing::unpack(self.shared.swing.load(Ordering::Relaxed));
+        self.clock.set_swing(swing);
     }
 
     /// Publishes the tick being heard now: the block's start, less the
-    /// output's latency.
+    /// output's latency - where the straight grid is, swing undone, so a
+    /// swung note lights as it sounds.
     fn publish(&self, latency: f64) {
         let heard = if self.playing {
             let frame = self.clock.frame() as f64 - latency * f64::from(self.rate);
-            self.clock.tick_at(frame).max(0.0)
+            let swing = self.clock.swing();
+            swing.heard(self.clock.tick_at(frame).max(0.0))
         } else {
             f64::NAN
         };
