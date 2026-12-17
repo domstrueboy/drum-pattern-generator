@@ -108,6 +108,8 @@ export interface Labels {
   off: string;
   pulse: string;
   pulses: Record<Pulse, string>;
+  swingReset: string;
+  swingIdle: string;
   swing: string;
   shuffle: string;
   swingSlider: (notes: string) => string;

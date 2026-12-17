@@ -637,9 +637,12 @@ of ticks already played past `next_tick` - and the playhead maps back.
 The `swing` command per level; the snapshot's `swing` and its limits;
 the groove file's `swing`, left out while straight, so v2 stays and
 `state.json` follows. In the Hi-hat menu a slider in the 8 and 16 rows,
-between the straight and the triplet, with Swing (the triplet, 2/3) and
-Shuffle (3/4) under it - two sliders and both places the user's,
-2026-12-17; the notation's swing mark over the bars).
+between the straight and the triplet, with Reset (straight), Swing (the
+triplet, 2/3) and Shuffle (3/4) under it, and "Nothing to swing" under
+them while nothing would move (`Swing::moves_with_eighths`,
+`moves_with_sixteenths`) - two sliders, both places, Reset and the
+caption the user's, 2026-12-17; the notation's swing mark over the
+bars).
 
 Also done, from the user's try of 9.1 (2026-12-02): the metronome row
 in two lines inside an amber band, its on/off moved to a pair of
@@ -822,6 +825,8 @@ Asked by the user (2026-12-10):
   it.
 - **The menus look raw** - Sound, Grooves and Settings above all: a
   real design for them, not only a tidy-up.
+- **The Hi-hat menu got hard to work with** once the swing sliders came
+  in (the user, 2026-12-17, on the phone).
 
 ### 16. Distribution and income
 

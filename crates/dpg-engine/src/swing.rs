@@ -65,6 +65,20 @@ impl Swing {
         self.eighths == STRAIGHT && self.sixteenths == STRAIGHT
     }
 
+    /// Whether a note on `tick` moves with the 8ths' slider: any 16th but
+    /// the beat's own - the 16ths between move in proportion.
+    pub fn moves_with_eighths(tick: u64) -> bool {
+        let sixteenth = u64::from(NoteValue::Sixteenth.ticks());
+        tick.is_multiple_of(sixteenth) && !tick.is_multiple_of(u64::from(TICKS_PER_QUARTER))
+    }
+
+    /// Whether a note on `tick` moves with the 16ths' slider: the 16th
+    /// between two 8ths.
+    pub fn moves_with_sixteenths(tick: u64) -> bool {
+        let sixteenth = u64::from(NoteValue::Sixteenth.ticks());
+        tick % (2 * sixteenth) == sixteenth
+    }
+
     pub(crate) fn pack(self) -> u64 {
         (u64::from(self.eighths.to_bits()) << 32) | u64::from(self.sixteenths.to_bits())
     }

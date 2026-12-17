@@ -101,6 +101,8 @@ export const ru: Labels = {
   off: "Выкл.",
   pulse: "Пульсация",
   pulses: { "4": "4", "8": "8", "16": "16", "4t": "4т", "8t": "8т", "16t": "16т", "4.": "4.", "8.": "8." },
+  swingReset: "Сброс",
+  swingIdle: "Нечего свинговать",
   swing: "Свинг",
   shuffle: "Шаффл",
   swingSlider: (notes) => `Свинг ${notes}-х`,

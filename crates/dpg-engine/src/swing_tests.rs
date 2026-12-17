@@ -78,3 +78,14 @@ fn a_place_out_of_range_is_kept_in_it() {
     let swing = Swing::new(TRIPLET, 0.6);
     assert_eq!(Swing::unpack(swing.pack()), swing);
 }
+
+#[test]
+fn the_eighths_move_every_16th_off_the_beat_the_sixteenths_only_the_between() {
+    let eighths: Vec<u64> = (0..12).filter(|&t| Swing::moves_with_eighths(t)).collect();
+    let sixteenths: Vec<u64> = (0..12)
+        .filter(|&t| Swing::moves_with_sixteenths(t))
+        .collect();
+    assert_eq!(eighths, [3, 6, 9], "triplets at 4 and 8 never move");
+    assert_eq!(sixteenths, [3, 9]);
+    assert!(!Swing::moves_with_eighths(48) && Swing::moves_with_sixteenths(51));
+}

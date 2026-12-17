@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // Hi-hat: the pulse in three columns (straight, triplet, dotted) with the
-// swing of the 8ths and of the 16ths in their rows, accents on the beats
-// or the и, and in one frame Random - a fresh variant each press, back and
-// forward through those heard - and Density, which only Random uses.
+// swing of the 8ths and of the 16ths in their rows - Reset, Swing and
+// Shuffle under each, and a caption while nothing would move - accents on
+// the beats or the и, and in one frame Random - a fresh variant each press,
+// back and forward through those heard - and Density, which only Random
+// uses.
 import { useLabels } from "../labels";
 import type { HiHatAccents, Pulse, SessionState, SwingNotes } from "../session";
 import { useSession } from "../useSession";
@@ -33,6 +35,11 @@ function slid(notes: SwingNotes, event: Event) {
 /** Whether the slider sits on a button's place - f32 both, sent as is. */
 function at(notes: SwingNotes, place: number) {
   return Math.abs(props.s.swing[notes] - place) < 1e-4;
+}
+
+/** Whether the groove has a note this slider would move; a caption if not. */
+function moves(notes: SwingNotes) {
+  return notes === "eighths" ? props.s.swing.eighthsMove : props.s.swing.sixteenthsMove;
 }
 
 function percent(notes: SwingNotes) {
@@ -73,6 +80,12 @@ function density(event: Event) {
             </div>
             <div class="presets">
               <button
+                :disabled="at(c.swing, s.limits.swingStraight)"
+                @click="swing(c.swing, s.limits.swingStraight)"
+              >
+                {{ t.swingReset }}
+              </button>
+              <button
                 :class="{ selected: at(c.swing, s.limits.swingTriplet) }"
                 @click="swing(c.swing, s.limits.swingTriplet)"
               >
@@ -85,6 +98,7 @@ function density(event: Event) {
                 {{ t.shuffle }}
               </button>
             </div>
+            <span v-if="!moves(c.swing)" class="caption">{{ t.swingIdle }}</span>
           </div>
           <span v-else></span>
         </template>
@@ -168,7 +182,9 @@ function density(event: Event) {
 
 .presets button {
   flex: 1;
-  padding: 0 6px;
+  min-width: 0;
+  padding: 0 2px;
+  font-size: 14px;
 }
 
 .density {

@@ -888,7 +888,16 @@ eighths: number,
 /**
  * The 16th between two 8ths.
  */
-sixteenths: number, };
+sixteenths: number, 
+/**
+ * Whether the groove or the metronome has a note the 8ths' slider
+ * would move: dimmed if not.
+ */
+eighthsMove: boolean, 
+/**
+ * Whether it has one the 16ths' slider would move.
+ */
+sixteenthsMove: boolean, };
 
 /**
  * A konnakol syllable; the UI writes it in the screen's language.

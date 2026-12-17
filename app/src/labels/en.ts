@@ -100,6 +100,8 @@ export const en: Labels = {
   off: "Off",
   pulse: "Pulse",
   pulses: { "4": "4", "8": "8", "16": "16", "4t": "4t", "8t": "8t", "16t": "16t", "4.": "4.", "8.": "8." },
+  swingReset: "Reset",
+  swingIdle: "Nothing to swing",
   swing: "Swing",
   shuffle: "Shuffle",
   swingSlider: (notes) => `Swing of the ${notes}ths`,

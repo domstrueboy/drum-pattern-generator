@@ -1,7 +1,7 @@
 //! What the screen shows, sent whole after every command. Names follow
 //! the UI's (camelCase), values the spec's menus.
 
-use dpg_engine::Channel;
+use dpg_engine::{Channel, Swing, click_at};
 use drum_patterns::Instrument;
 use serde::{Deserialize, Serialize};
 
@@ -112,12 +112,18 @@ pub struct Snapshot {
 /// The swing sliders: where the second note of each pair plays, as a
 /// share of the pair - 0.5 straight.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct SwingView {
     /// The 8th between two beats.
     pub eighths: f32,
     /// The 16th between two 8ths.
     pub sixteenths: f32,
+    /// Whether the groove or the metronome has a note the 8ths' slider
+    /// would move: a caption says so if not.
+    pub eighths_move: bool,
+    /// Whether it has one the 16ths' slider would move.
+    pub sixteenths_move: bool,
 }
 
 /// The menus' ranges, so the UI never keeps its own copy.
@@ -388,6 +394,28 @@ pub enum GroovesError {
 }
 
 impl Session {
+    /// The sliders, and whether each has a note to move: a hit of the
+    /// pattern, or a click while the metronome is on.
+    fn swing_view(&self) -> SwingView {
+        let swing = self.remote.swing();
+        let time = self.pattern.time();
+        let hits = self.pattern.hits().iter().map(|h| u64::from(h.tick));
+        let clicks = (0..u64::from(time.ticks_per_bar()))
+            .filter(|&t| click_at(t, time, self.remote.subdivision()).is_some());
+        let clicks = clicks.filter(|_| self.remote.metronome());
+        let (mut eighths_move, mut sixteenths_move) = (false, false);
+        for tick in hits.chain(clicks) {
+            eighths_move |= Swing::moves_with_eighths(tick);
+            sixteenths_move |= Swing::moves_with_sixteenths(tick);
+        }
+        SwingView {
+            eighths: swing.eighths(),
+            sixteenths: swing.sixteenths(),
+            eighths_move,
+            sixteenths_move,
+        }
+    }
+
     /// What the screen shows now.
     pub fn snapshot(&self) -> Snapshot {
         let remote = &self.remote;
@@ -433,13 +461,7 @@ impl Session {
                 skip: s.skip(),
             }),
             crash: remote.crash().into(),
-            swing: {
-                let swing = remote.swing();
-                SwingView {
-                    eighths: swing.eighths(),
-                    sixteenths: swing.sixteenths(),
-                }
-            },
+            swing: self.swing_view(),
             hi_hat: HiHatView {
                 pulse: parts.pulse.into(),
                 random: (&parts.hi_hat_random).into(),

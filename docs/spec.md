@@ -198,8 +198,12 @@ Random off; **◀** brings it back.
 - **Swing** (the author, 2026-12-11), in the pulse's rows, between a
   straight value and its triplet: the second note of each pair played
   later, by a slider - from 50% of the pair (straight) to 75%, the
-  number beside it. Two of them, apart; under each, **Свинг** puts it
-  on the triplet (67%) and **Шаффл** at the end (75%) - the user,
+  number beside it. Two of them, apart; under each, **Сброс** puts it
+  back to straight (dim while it is), **Свинг** on the triplet (67%)
+  and **Шаффл** at the end (75%). A slider with nothing to move - no
+  note of the groove, no click of the metronome on its places - says
+  «Нечего свинговать» under it and still works, so the swing can be set
+  first - the user,
   2026-12-17:
   - *8ths:* the beats stay; the 8th between them moves from halfway
     (straight) towards the last 16th of the beat - the triplet's place,

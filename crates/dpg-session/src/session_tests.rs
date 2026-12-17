@@ -7,7 +7,7 @@ use crate::names::{
     PulseName, SubdivisionName,
 };
 use crate::parts::{RandomPart, RandomStep};
-use crate::snapshot::{BarSkipView, Snapshot, SwingView};
+use crate::snapshot::{BarSkipView, Snapshot};
 use crate::test_util::{apply, session};
 
 #[test]
@@ -254,11 +254,8 @@ fn the_view_is_kept() {
 #[test]
 fn each_swing_slider_moves_its_own_notes_within_the_range() {
     let (mut session, _engine) = session(1);
-    let straight = SwingView {
-        eighths: 0.5,
-        sixteenths: 0.5,
-    };
-    assert_eq!(session.snapshot().swing, straight);
+    let places = |s: &Snapshot| (s.swing.eighths, s.swing.sixteenths);
+    assert_eq!(places(&session.snapshot()), (0.5, 0.5));
     let s = apply(
         &mut session,
         &[Command::Swing {
@@ -266,13 +263,7 @@ fn each_swing_slider_moves_its_own_notes_within_the_range() {
             place: 0.6,
         }],
     );
-    assert_eq!(
-        s.swing,
-        SwingView {
-            eighths: 0.6,
-            ..straight
-        }
-    );
+    assert_eq!(places(&s), (0.6, 0.5));
     let s = apply(
         &mut session,
         &[
@@ -286,14 +277,34 @@ fn each_swing_slider_moves_its_own_notes_within_the_range() {
             },
         ],
     );
+    assert_eq!(places(&s), (0.5, 0.75), "held to straight..dotted");
+}
+
+#[test]
+fn a_swing_slider_with_no_note_to_move_says_so() {
+    let (mut session, _engine) = session(1);
+    let s = session.snapshot();
+    assert!(s.metronome, "on at first");
     assert_eq!(
-        s.swing,
-        SwingView {
-            eighths: 0.5,
-            sixteenths: 0.75
-        },
-        "held to straight..dotted"
+        (s.swing.eighths_move, s.swing.sixteenths_move),
+        (true, false),
+        "a groove of 8ths, nothing between them"
     );
+    let pulse = |value| Command::Pulse { value };
+    let s = apply(&mut session, &[pulse(PulseName::Sixteenth)]);
+    assert!(s.swing.sixteenths_move, "the hi-hat's 16ths");
+    let s = apply(
+        &mut session,
+        &[
+            pulse(PulseName::Eighth),
+            Command::Subdivision {
+                value: SubdivisionName::Sixteenth,
+            },
+        ],
+    );
+    assert!(s.swing.sixteenths_move, "the metronome's 16ths");
+    let s = apply(&mut session, &[Command::Metronome]);
+    assert!(!s.swing.sixteenths_move, "nothing once it's off");
 }
 
 #[test]
