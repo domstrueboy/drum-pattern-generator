@@ -275,3 +275,120 @@ fn on_the_triplet_grid_a_note_halfway_is_a_16th_triplet() {
         "an empty beat is a rest either way"
     );
 }
+
+/// The syllables of every note in the first bar, in order.
+fn syllables(pattern: &Pattern) -> Vec<SyllableName> {
+    notation(pattern).bars[0]
+        .iter()
+        .flat_map(|g| &g.events)
+        .filter_map(|e| e.konnakol)
+        .collect()
+}
+
+#[test]
+fn konnakol_follows_a_quarter_triplet_bracket_with_a_note_left_out() {
+    use SyllableName::{Ki, Ta};
+    let last = bar(&[0, 16]);
+    assert_eq!(
+        tuplets(&last)[0],
+        tuplet(3, 2),
+        "one bracket over two beats"
+    );
+    assert_eq!(syllables(&last)[..2], [Ta, Ta], "16 is the bracket's last");
+    let middle = bar(&[0, 8]);
+    assert_eq!(syllables(&middle)[..2], [Ta, Ki], "8 is its middle");
+}
+
+#[test]
+fn straight_16ths_alternate_ta_ka_and_8ths_are_all_ta() {
+    use SyllableName::{Ka, Ta};
+    let sixteenths = syllables(&bar(&(0..48).step_by(3).collect::<Vec<_>>()));
+    assert_eq!(sixteenths.len(), 16);
+    assert!(sixteenths.chunks(2).all(|pair| pair == [Ta, Ka]));
+    let eighths = syllables(&bar(&(0..48).step_by(6).collect::<Vec<_>>()));
+    assert!(eighths.iter().all(|&s| s == Ta));
+    assert_eq!(
+        syllables(&bar(&[3, 21])),
+        [Ka, Ka],
+        "a lone 16th between 8ths"
+    );
+}
+
+#[test]
+fn dotted_8ths_take_the_16th_they_land_on() {
+    use SyllableName::{Ka, Ta};
+    let p = pulse(NoteValue::DottedEighth);
+    assert_eq!(syllables(&p), [Ta, Ka, Ta, Ka, Ta, Ka]);
+}
+
+#[test]
+fn every_triplet_reads_ta_ki_ta_along_its_threes() {
+    use SyllableName::{Ki, Ta};
+    for value in [
+        NoteValue::QuarterTriplet,
+        NoteValue::EighthTriplet,
+        NoteValue::SixteenthTriplet,
+    ] {
+        let s = syllables(&pulse(value));
+        assert!(
+            s.chunks(3).all(|three| three == [Ta, Ki, Ta]),
+            "{value:?}: {s:?}"
+        );
+    }
+    assert_eq!(syllables(&bar(&[4])), [Ki], "a lone 8th triplet's middle");
+    assert_eq!(
+        syllables(&bar(&[0, 4, 8, 12, 14, 16, 18, 20, 22])),
+        [Ta, Ki, Ta, Ta, Ki, Ta, Ta, Ki, Ta],
+        "each beat its own"
+    );
+}
+
+#[test]
+fn a_backbeat_splits_quarter_triplets_and_konnakol_reads_them_as_drawn() {
+    use SyllableName::{Ki, Ta};
+    let mut p = pulse(NoteValue::QuarterTriplet);
+    p.set(Hit::new(12, Instrument::Snare, HitKind::Normal))
+        .unwrap();
+    assert_eq!(tuplets(&p)[0], tuplet(3, 2), "8th triplets, beat by beat");
+    assert_eq!(syllables(&p)[..4], [Ta, Ta, Ta, Ki], "0, 8, 12, 16");
+}
+
+#[test]
+fn sixteenths_and_8th_triplets_together_read_each_by_its_own() {
+    use SyllableName::{Ka, Ki, Ta};
+    assert_eq!(syllables(&bar(&[0, 3, 4])), [Ta, Ka, Ki]);
+}
+
+#[test]
+fn a_triplet_grid_halfway_note_is_a_16th_triplets_ta() {
+    use SyllableName::{Ki, Ta};
+    let p = bar(&[0, 2, 6]).with_grid(Grid::Triplet);
+    assert_eq!(syllables(&p), [Ta, Ki, Ta]);
+}
+
+#[test]
+fn every_bar_reads_the_same_and_three_four_pairs_its_last_two_beats() {
+    let mut two = Pattern::new(TimeSignature::FOUR_FOUR, 2).unwrap();
+    for t in [0, 3, 4, 8, 15] {
+        for bar in [0, 48] {
+            two.set(Hit::new(t + bar, Instrument::Snare, HitKind::Normal))
+                .unwrap();
+        }
+    }
+    let n = notation(&two);
+    let read = |bar: usize| -> Vec<_> {
+        n.bars[bar]
+            .iter()
+            .flat_map(|g| &g.events)
+            .filter_map(|e| e.konnakol)
+            .collect()
+    };
+    assert_eq!(read(0), read(1));
+    let mut three = Pattern::new(TimeSignature::new(3, 4).unwrap(), 1).unwrap();
+    three
+        .set(Hit::new(28, Instrument::HiHat, HitKind::Normal))
+        .unwrap();
+    // Beats 2 and 3 under one quarter-triplet bracket: 28 is its last.
+    assert_eq!(tuplets(&three)[1], tuplet(3, 2));
+    assert_eq!(syllables(&three), [SyllableName::Ta]);
+}

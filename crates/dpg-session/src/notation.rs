@@ -1,11 +1,12 @@
 //! The pattern spelled as notation: each beat on the simplest grid that
 //! holds its notes - 16ths, 8th triplets, 16th triplets - with note
 //! values, dots, rests and tuplet brackets, the 8th count above and
-//! konnakol under the notes. The UI only draws what this decides.
+//! konnakol under the notes, read from the groups as written so the two
+//! always agree. The UI only draws what this decides.
 
 use std::collections::BTreeMap;
 
-use drum_patterns::{Pattern, count, konnakol};
+use drum_patterns::{Grid as PatternGrid, NoteValue, Pattern, TICKS_PER_QUARTER, count};
 use serde::Serialize;
 
 use crate::names::{CountName, InstrumentName, KindName, SyllableName};
@@ -93,7 +94,7 @@ pub struct NoteHit {
 
 /// The grid a group is written on: its step in ticks, the written value of
 /// one step, and the bracket that takes it there.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq, Eq)]
 struct Grid {
     step: u32,
     value: u8,
@@ -115,17 +116,10 @@ pub fn notation(pattern: &Pattern) -> Notation {
             kind: hit.kind.into(),
         });
     }
-    let syllables: BTreeMap<u32, SyllableName> = konnakol(pattern)
-        .into_iter()
-        .map(|m| (m.tick, m.syllable.into()))
-        .collect();
-    let speller = Speller {
-        notes: &notes,
-        syllables: &syllables,
-    };
+    let speller = Speller { notes: &notes };
 
     let beats = u32::from(time.beats());
-    let triplets = pattern.grid() == drum_patterns::Grid::Triplet;
+    let triplets = pattern.grid() == PatternGrid::Triplet;
     let bars = (0..u32::from(pattern.bars()))
         .map(|bar| {
             let mut groups = Vec::new();
@@ -135,7 +129,10 @@ pub fn notation(pattern: &Pattern) -> Notation {
                 // Two beats whose notes fall only on the quarter-triplet
                 // grid read as one bracket of three quarters.
                 let pair = 2 * per_beat;
-                if per_beat == 12 && beat + 2 <= beats && speller.step(start, pair) == Some(8) {
+                if per_beat == TICKS_PER_QUARTER
+                    && beat + 2 <= beats
+                    && speller.step(start, pair) == Some(QUARTER_TRIPLET)
+                {
                     groups.push(speller.group(start, pair, QUARTER_TRIPLETS));
                     beat += 2;
                     continue;
@@ -143,10 +140,10 @@ pub fn notation(pattern: &Pattern) -> Notation {
                 let grid = match speller.step(start, per_beat) {
                     // On the triplet grid a note halfway is the fourth
                     // 16th triplet, not a straight 8th.
-                    Some(6) if triplets => SIXTEENTH_TRIPLETS,
-                    Some(step) if step.is_multiple_of(3) => SIXTEENTHS,
-                    Some(4) => EIGHTH_TRIPLETS,
-                    Some(2) => SIXTEENTH_TRIPLETS,
+                    Some(EIGHTH) if triplets => SIXTEENTH_TRIPLETS,
+                    Some(step) if step.is_multiple_of(SIXTEENTH) => SIXTEENTHS,
+                    Some(EIGHTH_TRIPLET) => EIGHTH_TRIPLETS,
+                    Some(SIXTEENTH_TRIPLET) => SIXTEENTH_TRIPLETS,
                     Some(_) => THIRTY_SECOND_SEXTUPLETS,
                     None => SIXTEENTHS,
                 };
@@ -169,37 +166,42 @@ pub fn notation(pattern: &Pattern) -> Notation {
     }
 }
 
+const EIGHTH: u32 = NoteValue::Eighth.ticks();
+const SIXTEENTH: u32 = NoteValue::Sixteenth.ticks();
+const QUARTER_TRIPLET: u32 = NoteValue::QuarterTriplet.ticks();
+const EIGHTH_TRIPLET: u32 = NoteValue::EighthTriplet.ticks();
+const SIXTEENTH_TRIPLET: u32 = NoteValue::SixteenthTriplet.ticks();
+
 const SIXTEENTHS: Grid = Grid {
-    step: 3,
+    step: SIXTEENTH,
     value: 16,
     tuplet: None,
 };
 const EIGHTH_TRIPLETS: Grid = Grid {
-    step: 4,
+    step: EIGHTH_TRIPLET,
     value: 8,
     tuplet: tuplet(3, 2),
 };
 const SIXTEENTH_TRIPLETS: Grid = Grid {
-    step: 2,
+    step: SIXTEENTH_TRIPLET,
     value: 16,
     tuplet: tuplet(6, 4),
 };
 /// Straight 16ths and 8th triplets in one beat: twelve 32nds in the time
-/// of eight. Rare, and the one grid that holds both.
+/// of eight, a tick each. Rare, and the one grid that holds both.
 const THIRTY_SECOND_SEXTUPLETS: Grid = Grid {
     step: 1,
     value: 32,
     tuplet: tuplet(12, 8),
 };
 const QUARTER_TRIPLETS: Grid = Grid {
-    step: 8,
+    step: QUARTER_TRIPLET,
     value: 4,
     tuplet: tuplet(3, 2),
 };
 
 struct Speller<'a> {
     notes: &'a BTreeMap<u32, Vec<NoteHit>>,
-    syllables: &'a BTreeMap<u32, SyllableName>,
 }
 
 impl Speller<'_> {
@@ -218,17 +220,19 @@ impl Speller<'_> {
             .range(start..start + len)
             .map(|(t, _)| (t - start) / grid.step)
             .collect();
+        let konnakol = Konnakol::new(grid, len, &onsets);
         let mut events = Vec::new();
         let fill = |events: &mut Vec<Event>, from: u32, to: u32| {
             for (at, size) in rests(from, to) {
-                events.push(self.event(start, grid, at, size, true));
+                events.push(self.event(start, grid, at, size, None));
             }
         };
         fill(&mut events, 0, onsets.first().copied().unwrap_or(units));
         for (i, &at) in onsets.iter().enumerate() {
             let next = onsets.get(i + 1).copied().unwrap_or(units);
             let size = note_size(next - at);
-            events.push(self.event(start, grid, at, size, false));
+            let syllable = konnakol.syllable(at * grid.step);
+            events.push(self.event(start, grid, at, size, Some(syllable)));
             fill(&mut events, at + size, next);
         }
         // A value is written where it changes, not over every note: 24
@@ -249,7 +253,16 @@ impl Speller<'_> {
         }
     }
 
-    fn event(&self, start: u32, grid: Grid, at: u32, size: u32, rest: bool) -> Event {
+    /// A note with its syllable, or a rest with none.
+    fn event(
+        &self,
+        start: u32,
+        grid: Grid,
+        at: u32,
+        size: u32,
+        note: Option<SyllableName>,
+    ) -> Event {
+        let rest = note.is_none();
         let tick = start + at * grid.step;
         let (value, dots) = written(grid.value, size);
         let label = (!rest).then(|| {
@@ -269,11 +282,52 @@ impl Speller<'_> {
             } else {
                 self.notes[&tick].clone()
             },
-            konnakol: if rest {
-                None
-            } else {
-                self.syllables.get(&tick).copied()
-            },
+            konnakol: note,
+        }
+    }
+}
+
+/// The konnakol of one group, read from the grid it's written on (the
+/// spec's *Notation*): та-ка by the 16th on straight 16ths, та-ки-та
+/// along each three of a triplet bracket.
+struct Konnakol {
+    grid: Grid,
+    /// The triplets' step in a beat of 16ths and 8th triplets together:
+    /// the coarsest triplet whose threes fill the beat and hold every note
+    /// off the 16ths.
+    mixed_step: u32,
+}
+
+impl Konnakol {
+    /// `onsets` in steps of `grid`, over a group `len` ticks long.
+    fn new(grid: Grid, len: u32, onsets: &[u32]) -> Self {
+        let off: Vec<u32> = onsets
+            .iter()
+            .map(|o| o * grid.step)
+            .filter(|t| !t.is_multiple_of(SIXTEENTH))
+            .collect();
+        let mixed_step = [QUARTER_TRIPLET, EIGHTH_TRIPLET, SIXTEENTH_TRIPLET]
+            .into_iter()
+            .find(|&s| len.is_multiple_of(3 * s) && off.iter().all(|t| t.is_multiple_of(s)))
+            .unwrap_or(1);
+        Self { grid, mixed_step }
+    }
+
+    /// The syllable of a note `offset` ticks into the group.
+    fn syllable(&self, offset: u32) -> SyllableName {
+        let straight = || match offset.is_multiple_of(EIGHTH) {
+            true => SyllableName::Ta,
+            false => SyllableName::Ka,
+        };
+        let step = match self.grid {
+            SIXTEENTHS => return straight(),
+            THIRTY_SECOND_SEXTUPLETS if offset.is_multiple_of(SIXTEENTH) => return straight(),
+            THIRTY_SECOND_SEXTUPLETS => self.mixed_step,
+            grid => grid.step,
+        };
+        match (offset / step) % 3 {
+            1 => SyllableName::Ki,
+            _ => SyllableName::Ta,
         }
     }
 }

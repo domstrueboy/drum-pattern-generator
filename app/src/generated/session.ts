@@ -900,7 +900,8 @@ eighthsMove: boolean,
 sixteenthsMove: boolean, };
 
 /**
- * A konnakol syllable; the UI writes it in the screen's language.
+ * A konnakol syllable; the UI writes it in the screen's language - the
+ * spec's `т`, `к`, `к`.
  */
 export type SyllableName = "ta" | "ka" | "ki";
 

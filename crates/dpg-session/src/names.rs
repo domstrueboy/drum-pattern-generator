@@ -3,7 +3,7 @@
 
 use dpg_engine::{CrashRule, Subdivision};
 use dpg_samples::{ClickSound, Preset};
-use drum_patterns::{CountLabel, Feel, HiHatAccents, HitKind, Instrument, NoteValue, Syllable};
+use drum_patterns::{CountLabel, Feel, HiHatAccents, HitKind, Instrument, NoteValue};
 use serde::{Deserialize, Serialize};
 
 #[cfg(test)]
@@ -126,13 +126,20 @@ names! {
     }
 }
 
-names! {
-    /// A konnakol syllable; the UI writes it in the screen's language.
-    SyllableName => Syllable {
-        Ta = "ta" => Syllable::Ta,
-        Ka = "ka" => Syllable::Ka,
-        Ki = "ki" => Syllable::Ki,
-    }
+/// A konnakol syllable; the UI writes it in the screen's language - the
+/// spec's `т`, `к`, `к`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
+pub enum SyllableName {
+    /// "та": a straight note on an 8th, or a triplet three's first or last.
+    #[serde(rename = "ta")]
+    Ta,
+    /// "ка": a straight 16th between 8ths.
+    #[serde(rename = "ka")]
+    Ka,
+    /// "ки": the middle of a triplet three.
+    #[serde(rename = "ki")]
+    Ki,
 }
 
 /// Where the crash plays, as its menu writes it: `"never"`, `"once"` or

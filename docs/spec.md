@@ -78,7 +78,10 @@ kit's place.
   | a triplet, any value | `т к т` along each group of three |
 
   Dotted values land on the 16th grid and take its syllable. A note
-  starting a beat is `т` either way.
+  starting a beat is `т` either way. The groups of three are the
+  triplet brackets as drawn: a note left out keeps its place in the
+  three, and a beat drawn as its own 8th triplets reads as such, even
+  under a quarter-triplet pulse.
 - Count, konnakol and notes are large, bold and bright: readable from a
   distance.
 - A playhead moves in time while playing.
