@@ -102,7 +102,9 @@ Ordered. One step at a time, each a commit.
 
 1. **0.6.0 is built** (2026-12-17, 11f): the user sends it. Step 14
    is done; the author's feedback comes when he has some.
-2. Then step 15 (the UI/UX session - every function is in now), from
+2. **Step 17, a second code and plan review** (the user, 2026-12-18):
+   17a-17c done, `.claude/plans/review-2.md`; the user picks, then 17d.
+3. Then step 15 (the UI/UX session - every function is in now), from
    the user's ideas there. Steps 12, 13 and 16 come at the end, once
    the app is ready for normal use (the user, 2026-12-17).
 
@@ -797,6 +799,36 @@ Decided (the user, 2026-12-17), for 14c:
    on the notes as drawn.
 5. **What a tap places:** the next kind in a cycle, as step sequencers
    do - not a long press for the kind.
+
+### 17. A second code and plan review
+
+Asked for by the user (2026-12-18), before the UI/UX session reshapes
+the screen: since step 10's tidy-up (`ca7377a`), 25 commits and about
+5,200 lines changed (9.9, 11, 14), much of it built fast. Same rules as
+step 10: no behaviour changes, the tests stay green.
+
+| Sub-step | What |
+|---|---|
+| 17a | **The code:** step 10's map brought up to date, then every module and component checked against AGENTS.md - the crate boundaries, the audio thread, sibling tests, no timing in TypeScript, 40 px, capital labels. Each one-line purpose that no longer holds, each duplicate, dead path, weak test or stale doc comment is a finding |
+| 17b | **The plan and docs:** PLAN.md is about 900 lines, most of it done steps - what's done moves to README and the docs (AGENTS.md: PLAN holds what's left), each step's leftovers and *Open decisions* checked for what is still open, `docs/spec.md` checked against the app |
+| 17c | **The findings,** ranked in `.claude/plans/review-2.md`, for the user to pick |
+| 17d | **The fixes,** a commit per finding or a few small ones together |
+
+Known already, to look at first:
+
+| Where | Why look |
+|---|---|
+| `app/src/notation/drawBar.ts`, `NotationView.vue` | Rewritten several times in one day for 14c: its constants, the headroom rule, what is left from the earlier designs |
+| `dpg-session/src/taps.rs` (~590), `groove_file.rs` (~560), `snapshot.rs` (~510) | The biggest modules now |
+| `MainActivity.kt`, `main.ts`, `base.css` | The insets bridge (11f) - Kotlin, JS and CSS in step |
+| Step 10's #19 and #20 | Still waiting: is either due now? |
+
+Done: 17a-17c (2026-12-18): `.claude/plans/review-2.md` - the map
+brought up to date, PLAN and the spec checked, 13 code findings and 4
+for the plan and docs, with fmt, clippy, 534 tests, `cargo doc` and
+`pnpm build` clean. Two change behaviour and wait for the user: #1 (a
+note the generator placed, tapped away, becomes an edit and the count
+stays - confirmed) and #2 (accents past 4 show nowhere).
 
 ### 15. A UI/UX session
 
