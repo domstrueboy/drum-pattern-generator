@@ -4,20 +4,26 @@ A phone app for drummers and anyone learning the kit: generate a groove,
 read it, hear it, practise it. One screen, as simple as a metronome.
 Android first, iOS later.
 
-**Status:** the shell is decided - a throwaway spike (branch
-`spike/tauri-android`) played a sample-exact loop on the test phone.
-Done: `drum-patterns` (every generator rule), `dpg-samples` (audio
-files to kit sounds), `dpg-hal` (the output) and `dpg-engine` (playing a
-groove: metronome, tap tempo, bar skip, crash, mixer) and the first
-real UI - `app/` shows the screen in portrait and landscape with the
-groove in notation (VexFlow) and a playhead, through `dpg-session`,
-which holds every command the screen sends. Sounds are in - six metronome
-sounds, five synthesized kit presets and kits of your own (Sound,
-New kit) - and the look: a kit drawing that lights up as it plays and
-opens each drum's menu, Tap tempo blinking in time, and four dark and
-four light themes (Settings). Then saved grooves and settings, swing
-and triplets, and notes by hand: **Edit**, under the notation, lays a
-grid over it to tap notes in and away. What's left is in [PLAN.md](PLAN.md).
+**Status:** 0.6.0, on Android and Windows. What's left is in
+[PLAN.md](PLAN.md); how it works is in [docs/design.md](docs/design.md).
+
+What the app does now:
+
+- A groove in notation (VexFlow), stacked or scrolled, with the count,
+  the note values and konnakol, and a playhead.
+- Each part from its menu: the hi-hat's pulse (straight, triplet,
+  dotted), swing and accents; the snare's feel, accents and ghost notes;
+  base, extra and Random kicks - Generate harder each press, Random with
+  back and forward.
+- **Edit**, under the notation: a grid over the notes to tap them in
+  and away, the menus' counts following.
+- A metronome with six sounds, Tap tempo that blinks in time, Bar skip,
+  the crash, a mixer with solo and mute.
+- Five synthesized kits, each editable and restorable, and kits of your
+  own: Copy the kit playing, load a drum's sound from its row.
+- Saved grooves; the screen as it was at the next launch; eight
+  themes; Russian or English; portrait and landscape with a rotation
+  lock.
 
 To run the app on a desktop: `pnpm install`, then `pnpm tauri dev`, in
 `app/` from a Windows terminal.
@@ -27,6 +33,7 @@ To listen on a desktop: `cargo run -p dpg-play -- <kit folder>`, then
 `crates/dpg-play/src/kit.rs`.
 
 - [docs/spec.md](docs/spec.md) - what the app does, rule by rule
+- [docs/design.md](docs/design.md) - how it works, and why
 - [docs/spec-original-ru.md](docs/spec-original-ru.md) - the original
   description, as written
 - [docs/mockup.html](docs/mockup.html) - the author's prototype, open
@@ -41,7 +48,7 @@ its own real-time thread; the web view draws and sends commands.
 ```
 crates/
   drum-patterns   pattern model + generator rules - pure, shared with the looper
-  dpg-samples     decoding, resampling, trimming, kits
+  dpg-samples     decoding, resampling, trimming, kits, synthesized sounds
   dpg-engine      voices, scheduler, mixer, metronome, bar skip
   dpg-hal         the cpal output backend + a mock for tests
   dpg-session     the screen's state and every command - the app's logic
@@ -91,4 +98,20 @@ keyAlias=upload
 password=...
 ```
 
-Without that file, builds sign with Android's debug key.
+Without that file, builds sign with Android's debug key. **Back up the
+key and its password:** a lost key means a new app for every installed
+copy.
+
+## Releases
+
+Each one an APK (arm64) and a Windows setup, sent to the author with
+`Прочитай меня <version>.txt`: what's new.
+
+| Version | Date | What's new |
+|---|---|---|
+| 0.1.0 | 2026-11-30 | The first: the whole screen, presets, kits of your own, the kit drawing, themes |
+| 0.2.0 | 2026-12-01 | Saved grooves and settings, the screen as it was at launch, label fixes |
+| 0.3.0 | 2026-12-03 | The author's first feedback: BPM by 5 and held, the rotation lock, Random back and forward, accents and ghost notes repeated, kick Random |
+| 0.4.0 | 2026-12-07 | Half and double time move only the snare; presets edited and restored, Copy, a load button on each drum's row |
+| 0.5.0 | 2026-12-17 | Swing, the triplet grid, konnakol following the brackets |
+| 0.6.0 | 2026-12-17 | Notes by hand: Edit's grid over the notation, spaced in time |

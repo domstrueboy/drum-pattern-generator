@@ -1,7 +1,6 @@
 //! The snare part: the main hits on 2 and 4, then accents on the grid's
-//! 8ths on top -
-//! one bar's repeated (Generate), or each bar's own (Random). Ghost notes
-//! are in `ghost_notes`. Every part is placed against 2 and 4; the feel
+//! 8ths on top - one bar's repeated (Generate), or each bar's own
+//! (Random). Ghost notes are in `ghost_notes`. Every part is placed against 2 and 4; the feel
 //! moves the main hits last, so half and double time move only the snare.
 
 use rand::Rng;
@@ -82,11 +81,11 @@ fn main_hits(pattern: &Pattern, feel: Feel) -> Vec<u32> {
 }
 
 /// Generate's accents: `count` accented snare hits placed once and
-/// repeated in every bar, on the grid's 8ths free in each - never on the 1, which is
-/// the kick's, a main hit or a kick already written. Asking for more than
-/// the free 8ths places one on each. `pins` count within one bar and
-/// repeat like the rest. Main hits, ghost notes and other instruments are
-/// left alone.
+/// repeated in every bar, on the grid's 8ths free in each - never on the
+/// 1, which is the kick's, a main hit or a kick already written. Asking
+/// for more than the free 8ths places one on each. `pins` count within
+/// one bar and repeat like the rest. Main hits, ghost notes and other
+/// instruments are left alone.
 pub fn snare_accents(pattern: &mut Pattern, count: u8, pins: &Pins, rng: &mut impl Rng) {
     clear_accents(pattern);
     let per_bar = pattern.time().ticks_per_bar();

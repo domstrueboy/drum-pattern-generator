@@ -1,7 +1,10 @@
 use dpg_samples::Preset;
+use drum_patterns::Instrument;
 
 use super::*;
+use crate::kit_files::MANIFEST;
 use crate::test_util::{TempDir, studio_kit as kit};
+use crate::user_kit::Layer;
 
 #[test]
 fn a_saved_kit_loads_as_it_was() {

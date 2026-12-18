@@ -6,7 +6,6 @@ import type { Rotation } from "./generated/session";
 
 export type {
   AppSnapshot,
-  ChannelView as ChannelState,
   ClickSoundName as ClickSound,
   Command,
   CrashName as Crash,
@@ -32,11 +31,9 @@ export type {
   RandomStep,
   RandomView,
   Rotation,
-  SamplesView as SamplesState,
   Snapshot as SessionState,
   SubdivisionName as Subdivision,
   SwingNotes,
-  SwingView as SwingState,
   SyllableName as Syllable,
   Theme,
   View,

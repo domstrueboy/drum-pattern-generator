@@ -34,8 +34,8 @@ impl Session {
     }
 
     /// Opens a saved groove: its hits exactly as saved, its menus, bars,
-    /// Bar skip, crash, swing and tempo; it plays at once if playing. A file that
-    /// doesn't check out changes nothing.
+    /// Bar skip, crash, swing and tempo; it plays at once if playing. A
+    /// file that doesn't check out changes nothing.
     pub fn open_groove(&mut self, file: &GrooveFile) -> Result<(), GrooveError> {
         let opened = file.unpack()?;
         self.parts = opened.parts;

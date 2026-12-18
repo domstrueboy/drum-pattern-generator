@@ -1,5 +1,5 @@
 //! Writing a file whole, so a crash mid-write leaves the old one: the
-//! saved grooves and the state file both go this way.
+//! saved grooves, the state file and a renamed kit's `kit.json`.
 
 use std::fs;
 use std::io;

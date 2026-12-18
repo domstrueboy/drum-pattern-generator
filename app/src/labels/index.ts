@@ -161,6 +161,11 @@ export function useLabels(): Labels {
 }
 
 /** Where the crash plays, as its menu names it. */
+/** A count a bar as a menu shows it: `3`, or `2–3` where the bars differ. */
+export function countLabel(low: number, high: number): string {
+  return low < high ? `${low}–${high}` : `${high}`;
+}
+
 export function crashLabel(rule: Crash): string {
   if (rule === "never") return labels.crashNever;
   if (rule === "once") return labels.crashOnce;

@@ -72,11 +72,11 @@ impl Default for Groove {
 }
 
 impl Groove {
-    /// Builds the pattern on the grid its pulse sets: snare, base kicks, extra kicks, ghost notes,
-    /// each part fitting around those before it; then the feel moves the
-    /// snare's main hits, and the hi-hat goes on top. Each part
-    /// draws from its own seed, so a part's count only moves the parts
-    /// that avoid it.
+    /// Builds the pattern on the grid its pulse sets: snare, base kicks,
+    /// extra kicks, ghost notes, each part fitting around those before it;
+    /// then the feel moves the snare's main hits, and the hi-hat goes on
+    /// top. Each part draws from its own seed, so a part's count only
+    /// moves the parts that avoid it.
     pub fn build(&self) -> Result<Pattern, PatternError> {
         let mut pattern = Pattern::new(self.time, self.bars)?.with_grid(Grid::of(self.hi_hat));
         let rng = |part: u64| StdRng::seed_from_u64(mix(self.seed, part));

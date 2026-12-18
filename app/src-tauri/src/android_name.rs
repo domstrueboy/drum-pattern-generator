@@ -11,6 +11,7 @@ pub(crate) fn display_name(uri: &str) -> Option<String> {
     // SAFETY: the VM and the activity are the app's own, alive while it runs.
     let vm = unsafe { JavaVM::from_raw(ctx.vm().cast()) }.ok()?;
     let mut env = vm.attach_current_thread().ok()?;
+    // SAFETY: the activity's context, a global reference the app holds.
     let context = unsafe { JObject::from_raw(ctx.context().cast()) };
     let name = query(&mut env, &context, uri);
     if name.is_err() {
@@ -59,20 +60,31 @@ fn query(env: &mut JNIEnv, context: &JObject, uri: &str) -> jni::errors::Result<
     if cursor.is_null() {
         return Ok(None);
     }
-    let mut name = None;
-    if env.call_method(&cursor, "moveToFirst", "()Z", &[])?.z()? {
-        let value = env
-            .call_method(
-                &cursor,
-                "getString",
-                "(I)Ljava/lang/String;",
-                &[JValue::Int(0)],
-            )?
-            .l()?;
-        if !value.is_null() {
-            name = Some(env.get_string(&JString::from(value))?.into());
-        }
+    // Closed whatever the read gave: a cursor left open is a leak Android
+    // reports.
+    let name = first_string(env, &cursor);
+    if name.is_err() {
+        let _ = env.exception_clear();
     }
     env.call_method(&cursor, "close", "()V", &[])?;
-    Ok(name)
+    name
+}
+
+/// The cursor's first row's first column, if it has one.
+fn first_string(env: &mut JNIEnv, cursor: &JObject) -> jni::errors::Result<Option<String>> {
+    if !env.call_method(cursor, "moveToFirst", "()Z", &[])?.z()? {
+        return Ok(None);
+    }
+    let value = env
+        .call_method(
+            cursor,
+            "getString",
+            "(I)Ljava/lang/String;",
+            &[JValue::Int(0)],
+        )?
+        .l()?;
+    if value.is_null() {
+        return Ok(None);
+    }
+    Ok(Some(env.get_string(&JString::from(value))?.into()))
 }

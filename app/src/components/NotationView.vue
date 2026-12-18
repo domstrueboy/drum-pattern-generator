@@ -3,19 +3,19 @@
 // with the count above, the note values over the notes, the konnakol
 // under them, the playhead, and over it all the swing, when there is one.
 // Every note sits in the middle of a column, the drums' lines a column's
-// width apart: with Notes on, the grid's squares lie over them, and
+// width apart: with Edit on, its squares lie over them, and
 // nothing moves.
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
 import { useLabels } from "../labels";
 import { drawBar, type BarLayout } from "../notation/drawBar";
 import { LOOKS } from "../look";
 import type { Playhead, SessionState } from "../session";
-import { noteColumns, useNotes } from "../useNotes";
-import NotesOverlay from "./NotesOverlay.vue";
+import { noteColumns, useEdit } from "../useEdit";
+import EditGrid from "./EditGrid.vue";
 
 const props = defineProps<{ s: SessionState; playhead: Playhead | null }>();
 const t = useLabels();
-const { open } = useNotes();
+const { open } = useEdit();
 
 const root = ref<HTMLElement | null>(null);
 const staffs = ref<HTMLElement[]>([]);
@@ -191,7 +191,7 @@ function value(label: string) {
         </div>
         <div class="staff-box">
           <div :ref="(el) => (staffs[i] = el as HTMLElement)" class="staff"></div>
-          <NotesOverlay
+          <EditGrid
             v-if="open && layouts[i]"
             :s="s"
             :from="i * s.ticksPerBar"

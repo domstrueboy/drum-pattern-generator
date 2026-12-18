@@ -118,9 +118,9 @@ impl NoteValue {
 
 /// The places a groove's notes take within each beat: straight - 8ths and
 /// the 16ths between - or triplets, where the 8ths go to 8th triplets and
-/// the 16ths to 16th triplets, the и on the third of each three (the
-/// author, 2026-12-11; the rest the agent's reading, to hear). Written
-/// for quarter-note beats.
+/// the 16ths to 16th triplets, the и on the third of each three - the
+/// spec's *Hi-hat submenu* says where each part goes. Written for
+/// quarter-note beats.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Grid {
     /// 8ths and 16ths.

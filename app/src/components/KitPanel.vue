@@ -6,7 +6,7 @@
 // so the kit, the buttons and the faders stay where they are. While
 // playing, the drawing lights each drum as it's heard.
 import { computed } from "vue";
-import { DRUMS, INSTRUMENTS, color, label } from "../instruments";
+import { DRUMS, INSTRUMENTS, color, label, markedLabel } from "../instruments";
 import { crashLabel, useLabels } from "../labels";
 import type { Instrument, Lit, SessionState } from "../session";
 import { type Menu, useMenu } from "../useMenu";
@@ -25,14 +25,6 @@ const t = useLabels();
 const drum = computed(() =>
   (INSTRUMENTS as Menu[]).includes(menu.value as Menu) ? (menu.value as Instrument) : null,
 );
-
-/** A drum with notes set by hand outside its counts is marked, as an
- * edited preset is. */
-function marked(s: SessionState, i: Instrument): string {
-  const edited =
-    i === "hiHat" ? s.hiHat.edited : i === "snare" ? s.snare.edited : i === "kick" && s.kick.edited;
-  return edited ? " *" : "";
-}
 
 function pick(which: Instrument) {
   open(menu.value === which ? null : which);
@@ -53,7 +45,7 @@ function pick(which: Instrument) {
       :style="{ color: color(i), borderColor: color(i), gridRow: row + 1 }"
       @click="pick(i)"
     >
-      {{ label(t, i) }}{{ marked(s, i) }}
+      {{ markedLabel(t, s, i) }}
     </button>
 
     <button

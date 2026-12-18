@@ -31,7 +31,7 @@ pub(crate) enum Place {
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Choice {
     pub(crate) place: Place,
-    pub(crate) kit: Box<UserKit>,
+    pub(crate) kit: UserKit,
 }
 
 impl Choice {
@@ -39,7 +39,7 @@ impl Choice {
     pub(crate) fn factory(preset: Preset) -> Self {
         Self {
             place: Place::Preset(preset),
-            kit: Box::new(UserKit::new(preset)),
+            kit: UserKit::new(preset),
         }
     }
 }
@@ -68,8 +68,8 @@ impl Session {
         self.preset_edits = Some(edits);
         if let Place::Preset(preset) = self.choice.place {
             let kit = self.load_edits(preset);
-            if *self.choice.kit != kit {
-                *self.choice.kit = kit;
+            if self.choice.kit != kit {
+                self.choice.kit = kit;
                 self.play_kit();
             }
         }
@@ -98,7 +98,7 @@ impl Session {
         layer: Layer,
         sample: Option<Sample>,
     ) {
-        let mut kit = self.choice.kit.as_ref().clone();
+        let mut kit = self.choice.kit.clone();
         if kit.set(instrument, layer, sample).is_err() {
             self.kit_error = Some(KitError::NeedsNormal);
             return;
@@ -111,7 +111,7 @@ impl Session {
         if let Place::Preset(_) = self.choice.place {
             return;
         }
-        let mut kit = self.choice.kit.as_ref().clone();
+        let mut kit = self.choice.kit.clone();
         kit.fill = preset;
         self.keep(kit);
     }
@@ -135,7 +135,7 @@ impl Session {
             self.kit_error = Some(storage_error(&e));
             return;
         }
-        *self.choice.kit = kit;
+        self.choice.kit = kit;
         self.kit = built;
         send_kit(&mut self.remote, &self.kit);
     }
@@ -148,7 +148,7 @@ impl Session {
         }
         self.choice = Choice {
             place: Place::Preset(preset),
-            kit: Box::new(self.load_edits(preset)),
+            kit: self.load_edits(preset),
         };
         self.play_kit();
     }
@@ -157,7 +157,7 @@ impl Session {
         let Some(kit) = self.load(id) else { return };
         self.choice = Choice {
             place: Place::Saved(id),
-            kit: Box::new(kit),
+            kit,
         };
         self.play_kit();
     }
@@ -170,13 +170,13 @@ impl Session {
             self.kit_error = Some(KitError::NoName);
             return;
         };
-        let mut kit = self.choice.kit.as_ref().clone();
+        let mut kit = self.choice.kit.clone();
         kit.name = name;
         match self.save(None, &kit) {
             Ok(id) => {
                 self.choice = Choice {
                     place: Place::Saved(id),
-                    kit: Box::new(kit),
+                    kit,
                 };
                 self.read_kits();
             }

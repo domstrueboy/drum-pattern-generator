@@ -8,7 +8,7 @@ Adapted from looper-pedal's; where they agree, keep them agreeing.
 ```
 app             Tauri 2 shell (src-tauri) + Vue 3 / TypeScript UI
 dpg-session     the screen's state and commands, driving the engine (no tauri)
-dpg-engine      voices, scheduler, mixer, metronome, bar skip (no cpal)
+dpg-engine      voices, scheduler, mixer, metronome, bar skip, swing (no cpal)
 dpg-samples     decode, resample, trim, kits, synthesized sounds (no cpal)
 dpg-hal         audio output devices and streams, plus a mock (no patterns)
 drum-patterns   pattern model + generator rules (no audio, no UI, no I/O)
@@ -57,7 +57,8 @@ caller, so a test can pin a result and a groove can be reproduced.
 Vue 3 `<script setup>` + TypeScript, Vite, pnpm. Components PascalCase
 (`TransportBar.vue`), composables `useThing.ts`. Every label starts with
 a capital letter (the spec asks for it). Sizes for touch: nothing
-tappable under 40 px.
+tappable under 40 px, except where the spec records the user's call
+(the kit drawing's tap zones, Edit's squares).
 
 ### Doc comments
 

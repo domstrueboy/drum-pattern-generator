@@ -3,7 +3,8 @@
 // Random giving each bar its own; ghost notes, Generate repeating one
 // bar's a level harder each press, and in a frame Random's count spread
 // over the whole pattern, at the level reached.
-import { useLabels } from "../labels";
+import { markedLabel } from "../instruments";
+import { countLabel, useLabels } from "../labels";
 import type { Feel, SessionState } from "../session";
 import { useSession } from "../useSession";
 import CountStepper from "./CountStepper.vue";
@@ -15,10 +16,12 @@ const { send } = useSession();
 const t = useLabels();
 const feels: Feel[] = ["basic", "half", "double"];
 const accents = [0, 1, 2, 3, 4];
+/** Accents past the buttons - taps can place more - show as a number. */
+const MOST = accents[accents.length - 1];
 </script>
 
 <template>
-  <MenuPanel :title="t.instruments.snare + (s.snare.edited ? ' *' : '')" color="var(--snare)">
+  <MenuPanel :title="markedLabel(t, s, 'snare')" color="var(--snare)">
     <div class="field">
       <span class="caption">{{ t.feel }}</span>
       <div class="options">
@@ -43,8 +46,11 @@ const accents = [0, 1, 2, 3, 4];
         >
           {{ n === 0 ? t.none : n }}
         </button>
-        <span v-if="s.snare.accents.low < s.snare.accents.high" class="level">
-          {{ s.snare.accents.low }}–{{ s.snare.accents.high }}
+        <span
+          v-if="s.snare.accents.low < s.snare.accents.high || s.snare.accents.high > MOST"
+          class="level"
+        >
+          {{ countLabel(s.snare.accents.low, s.snare.accents.high) }}
         </span>
       </div>
       <div class="options">

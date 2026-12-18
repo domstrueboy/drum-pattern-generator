@@ -17,7 +17,7 @@ async function send(command: Command) {
   await call("send", { command });
 }
 
-/** Opens the system's file picker for the kit editor; Rust reads the file. */
+/** Opens the system's file picker for the kit playing; Rust reads the file. */
 async function pickSample(instrument: Instrument, layer: Layer) {
   await call("pick_sample", { instrument, layer });
 }

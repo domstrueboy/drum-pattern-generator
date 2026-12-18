@@ -1,8 +1,8 @@
-//! Notes set by hand (step 14). The first tap pins the whole groove: every
-//! counted part keeps the notes it plays as pins, its count at zero, so a
-//! tap moves nothing else and a menu's count is its pins plus what the
-//! count adds. The hi-hat and the snare's main hits have no count to
-//! follow: a tap there is a plain edit laid over the pattern.
+//! Notes set by hand. Each tap first pins the whole groove: every counted
+//! part keeps the notes it plays as pins, its count at zero, so a tap
+//! moves nothing else and a menu's count is its pins plus what the count
+//! adds. The hi-hat and the snare's main hits have no count to follow: a
+//! tap there is a plain edit laid over the pattern.
 
 use std::ops::Range;
 
@@ -17,7 +17,7 @@ mod tests;
 
 /// One counted part's pins, once tapped.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Tapped {
+pub(crate) struct Tapped {
     /// The notes, in the order they were pinned - the latest last.
     pub(crate) on: Vec<u32>,
     /// Places a generator would fill on its own, kept empty: only kick
@@ -68,7 +68,7 @@ impl Tapped {
 
 /// A hit set or taken away by hand where no count follows it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Edit {
+pub(crate) struct Edit {
     /// Ticks from the pattern's start.
     pub(crate) tick: u32,
     pub(crate) instrument: Instrument,
@@ -79,7 +79,7 @@ pub struct Edit {
 /// The groove's taps. `None` is a part its generator places alone -
 /// every part before the first tap, and a part made afresh since.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Taps {
+pub(crate) struct Taps {
     pub(crate) accents: Option<Tapped>,
     pub(crate) ghosts: Option<Tapped>,
     pub(crate) base_kicks: Option<Tapped>,
@@ -135,9 +135,10 @@ enum Span {
 
 impl Parts {
     /// Sets the note at `tick` by hand - in, changed, or away (`None`).
-    /// The first tap pins every counted part; the note then joins the part
-    /// its place and kind belong to, whose count follows. What no part
-    /// can play becomes an edit. The crash isn't the pattern's.
+    /// Every counted part playing is pinned first - the notes a count
+    /// placed since the last tap too; the note then joins the part its
+    /// place and kind belong to, whose count follows. What no part can
+    /// play becomes an edit. The crash isn't the pattern's.
     pub fn set_note(&mut self, tick: u32, instrument: Instrument, kind: Option<HitKind>) {
         if instrument == Instrument::Crash || tick >= self.len_ticks() {
             return;
@@ -151,7 +152,7 @@ impl Parts {
             return;
         }
         for part in Counted::ALL {
-            if self.active(part) && self.tapped(part).is_none() {
+            if self.active(part) && (self.tapped(part).is_none() || self.count(part) > 0) {
                 self.pin_all(part, &pattern);
             }
         }
@@ -394,7 +395,8 @@ impl Parts {
         }
     }
 
-    /// Every note a part plays now, as pins; its count to zero.
+    /// Every note a part plays now, as pins - those not pinned yet after
+    /// its pins, so the latest still goes first; its count to zero.
     fn pin_all(&mut self, part: Counted, pattern: &Pattern) {
         let edited = |tick: u32, instrument| {
             self.taps
@@ -403,7 +405,7 @@ impl Parts {
                 .any(|e| (e.tick, e.instrument) == (tick, instrument))
         };
         let main = self.main_hits();
-        let mut on: Vec<u32> = pattern
+        let mut placed: Vec<u32> = pattern
             .hits()
             .iter()
             .filter(|h| !edited(h.tick, h.instrument))
@@ -412,12 +414,11 @@ impl Parts {
             })
             .map(|h| self.pin_tick(part, h.tick))
             .collect();
-        on.sort_unstable();
-        on.dedup();
-        *self.tapped_slot(part) = Some(Tapped {
-            on,
-            off: Vec::new(),
-        });
+        placed.sort_unstable();
+        placed.dedup();
+        let tapped = self.tapped_slot(part).get_or_insert_with(Tapped::default);
+        placed.retain(|t| !tapped.on.contains(t));
+        tapped.on.extend(placed);
         *self.count_mut(part) = 0;
     }
 

@@ -20,6 +20,7 @@ Every label starts with a capital letter.
 | Metronome | Its title, BPM -5 / - / + / +5, subdivision 4 / 8 / 8т / 16, sound button - in a band of the metronome's colour, apart from the rows around it. On a phone, two lines: the title with the BPM, then subdivision and sound (the user, 2026-12-02). |
 | Transport | **Tap tempo** in the centre, **Start/Stop** under it, and under Start the **Drums** and **Metronome** toggles, half its width each. Left: **Sound**, **Grooves**, **Settings**, one under another. Right: **Drums** and **Metronome** faders, one above the other. |
 | Notation | Full width. |
+| Edit | A row right under the notation: **Edit**, and **16** while it's on (see *Notes by hand*). |
 | Kit | The kit, whole, on the left: hi-hat, snare, kick and crash - the drums the app plays. Right of it a row for each: the **Hi-hat**, **Snare**, **Kick** and **Crash** buttons, only as wide as the longest name, then a load button for the drum's own sound, then a volume fader and **S** (solo) / **M** (mute) - for the crash, where it plays. |
 
 A drum's button opens its menu, and so does tapping the drum in the
@@ -38,8 +39,9 @@ way up it is; pressed, it turns with the phone - all four ways,
 upside down too; pressed again, it stays where it is now. First
 launch: locked, portrait. A launch keeps the last one's lock.
 
-**Landscape:** the notation and the kit share the left half, notation
-above; Bars, Metronome and the transport stack on the right. The
+**Landscape:** the notation, Edit's row and the kit share the left
+half, in that order; Bars, Metronome and the transport stack on the
+right. The
 notation keeps at least one bar's height; a submenu scrolls inside the
 kit's place.
 
@@ -61,16 +63,16 @@ kit's place.
 - Spaced in time: the bar is split into even columns, a step of the
   groove's finest note each (8ths, or 16ths once it has one), and each
   note sits in the middle of its column. The hi-hat's, snare's and kick's
-  lines are a column's width apart, so the Notes grid's squares fit over
-  them and turning **Edit** on moves nothing (the user, 2026-12-17).
+  lines are a column's width apart, so Edit's squares fit over them and
+  turning **Edit** on moves nothing (the user, 2026-12-17).
 - Above the notes, a row of **note values** (4, 8, 16, triplets): one
   over a beat's first note and wherever the value changes within the
   beat - over every note, 24 labels a bar would overlap on a phone.
   Above that, the **8th count**: `1 и 2 и 3 и 4 и` - on triplets the
   `и` over the third of each three.
-- Over it all, while a groove swings - never on triplets - the **swing mark**: `Свинг 8: 67%`,
-  `· 16: 75%` added when the 16ths swing too. The notes stay written
-  straight, as swing is written on paper.
+- Over it all, while a groove swings - never on triplets - the **swing
+  mark**: `Свинг 8: 67%`, `· 16: 75%` added when the 16ths swing too.
+  The notes stay written straight, as swing is written on paper.
 - Below the notes, the **konnakol**, only under notes - nothing where
   there's no note. Syllables follow the usual konnakol groupings
   (та-ка for twos and fours, та-ки-та for threes), written by their
@@ -268,21 +270,24 @@ Random off; **◀** brings it back.
   moved hit on an accent leaves the accent (the louder of the two), on
   a ghost note it replaces it.
 
-- **Extra accents** (Russian **Доп. акценты**) a bar: **None** (a groove starts with none), 1, 2, 3 or 4
-  accented snare hits on the 8ths
-  (`и 2 и 3 и 4 и`), added on top of the feel's main hits - never on
-  basic's 2 and 4 or a kick, and never on the 1, which is the kick's.
-  **Generate** places them afresh, one bar's way repeated in every bar
-  (on 8ths free in all of them); **Random** (see above) gives each bar
-  its own. Choosing a count keeps the rule and the placement.
+- **Extra accents** (Russian **Доп. акценты**) a bar: **None** (a
+  groove starts with none), 1, 2, 3 or 4 accented snare hits on the
+  8ths (`и 2 и 3 и 4 и`), added on top of the feel's main hits - never
+  on basic's 2 and 4 or a kick, and never on the 1, which is the
+  kick's. **Generate** places them afresh, one bar's way repeated in
+  every bar (on 8ths free in all of them); **Random** (see above) gives
+  each bar its own. Choosing a count keeps the rule and the placement.
+  Notes tapped in can take the count past 4: the menu then shows it as
+  a number beside the buttons.
 
 - **Ghost notes** (Russian **Призрачные ноты**; the author, 2026-11-30,
   not гоуст-ноты): a count a bar, and **Generate**, one bar's ghost
   notes repeated in every bar (on 16ths allowed in all of them). Each
-  press gives a harder variant than the last - there's no separate difficulty
-  setting, but the menu shows the level reached, as **Difficulty 2/4**.
-  Choosing a count again starts again at level 1. Each level opens new positions, and a variant uses at least
-  one of them:
+  press gives a harder variant than the last - there's no separate
+  difficulty setting, but the menu shows the level reached, as
+  **Difficulty 2/4**. Choosing a count again starts again at level 1.
+  Each level opens new positions, and a variant uses at least one of
+  them:
 
   | Level | Ghost notes may go |
   |---|---|
@@ -300,10 +305,11 @@ Random off; **◀** brings it back.
 
 - **Base kicks (8ths):** a count the user sets, and **Generate**. On 8ths
   only, inside the bar, on the 8ths the snare doesn't take. The first
-  is always on the 1; Generate moves the others.
-- **Extra kicks (16ths):** a count a bar, and **Generate**, harder with each
-  press like the ghost notes, the level shown the same way. Only on the 16ths between the 8ths, never
-  on a snare hit:
+  is always on the 1, unless tapped away (*Notes by hand*); Generate
+  moves the others.
+- **Extra kicks (16ths):** a count a bar, and **Generate**, harder with
+  each press like the ghost notes, the level shown the same way. Only on
+  the 16ths between the 8ths, never on a snare hit:
 
   | Level | Extra kicks may go |
   |---|---|
@@ -343,9 +349,10 @@ What a tap does to the groove (the user, 2026-12-07 and 2026-12-10):
 
 - A tapped note joins the generated pattern, and the menus follow as if
   the generator had placed it: a ghost note tapped in makes the ghost
-  notes' count one more. Generate's accents and ghost notes repeat in
-  every bar, so a tap there changes every bar.
-- The first tap holds the whole groove as it is, so a tap never moves
+  notes' count one more, and a note tapped away makes its count one
+  less - whether a tap or the count placed it. Generate's accents and
+  ghost notes repeat in every bar, so a tap there changes every bar.
+- Each tap holds the whole groove as it is, so a tap never moves
   another note.
 - **Generate** or **Random** makes its part afresh: the part's taps go,
   its count stays as they left it.
@@ -410,8 +417,9 @@ for now.
 The app ships only its own synthesized sounds; any other sound is the
 user's, added by them (the author, by 2026-12-07).
 
-Accents and ghost notes: each instrument holds 1 or 2 samples, and the
-user can assign each one.
+Accents and ghost notes: an instrument holds 1 sample, the snare 1 or
+2, a normal and a ghost, as the user assigns them - only the snare
+plays ghost notes (the user, after the first kit of their own).
 
 | Samples | Accent | Normal | Ghost |
 |---|---|---|---|
@@ -431,8 +439,9 @@ The **Grooves** button, between Sound and Settings, opens their menu
   while playing too, at once; **Delete** asks once more first.
 
 A saved groove keeps the pattern and how it's played: its hits exactly
-as they were, every menu's choices, bars, Bar skip, the crash and the
-BPM. Not the kit, mixer, metronome or theme - those stay as they are.
+as they were, every menu's choices, the notes set by hand, bars, Bar
+skip, the crash, the swing and the BPM. Not the kit, mixer, metronome
+or theme - those stay as they are.
 
 ## Settings menu
 

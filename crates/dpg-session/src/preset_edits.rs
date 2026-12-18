@@ -9,7 +9,7 @@ use std::path::PathBuf;
 
 use dpg_samples::Preset;
 
-use crate::kit_folder::{MANIFEST, json_name, read_kit, write_kit};
+use crate::kit_files::{MANIFEST, json_name, read_kit, write_kit};
 use crate::names::PresetName;
 use crate::user_kit::UserKit;
 

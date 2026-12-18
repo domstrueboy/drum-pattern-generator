@@ -1,6 +1,6 @@
-//! Ghost notes: quiet snare hits on the grid's 16ths, simple at first and harder
-//! with each Generate - one bar's repeated - or a count for the whole
-//! pattern from Random.
+//! Ghost notes: quiet snare hits on the grid's 16ths, simple at first and
+//! harder with each Generate - one bar's repeated - or a count for the
+//! whole pattern from Random.
 //!
 //! | Level | Allowed |
 //! |---|---|

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // The one screen. Portrait: top to bottom as the spec lists it.
 // Landscape: the notation and the kit on the left, the other controls on
-// the right. Notes' row comes right under the notation.
+// the right. Edit's row comes right under the notation.
 import { computed, watch, watchEffect } from "vue";
 import BarsRow from "./components/BarsRow.vue";
 import KitPanel from "./components/KitPanel.vue";
 import MetronomeRow from "./components/MetronomeRow.vue";
 import NotationView from "./components/NotationView.vue";
-import NotesBar from "./components/NotesBar.vue";
+import EditBar from "./components/EditBar.vue";
 import TransportRow from "./components/TransportRow.vue";
 import { setLanguage } from "./labels";
 import { LOOKS } from "./look";
@@ -56,7 +56,7 @@ const playhead = usePlayhead(() => s.value?.playing ?? false);
         <TransportRow :s="s" :blink="playhead?.blink ?? 0" />
       </div>
       <NotationView class="area-notation" :s="s" :playhead="playhead" />
-      <NotesBar class="area-notes" :s="s" />
+      <EditBar class="area-edit" :s="s" />
       <KitPanel class="area-kit" :s="s" :lit="playhead?.lit ?? null" />
     </div>
     <p v-if="state && !state.error" class="status">
@@ -101,7 +101,7 @@ main {
     grid-template-rows: minmax(170px, 1fr) auto minmax(0, auto);
     grid-template-areas:
       "notation controls"
-      "notes controls"
+      "edit controls"
       "kit controls";
   }
 
@@ -121,12 +121,12 @@ main {
     overflow-y: auto;
   }
 
-  .area-notes {
-    grid-area: notes;
+  .area-edit {
+    grid-area: edit;
   }
 
   .area-notation,
-  .area-notes,
+  .area-edit,
   .area-kit {
     border-right: 1px solid var(--line);
   }

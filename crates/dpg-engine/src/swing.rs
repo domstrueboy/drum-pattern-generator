@@ -1,7 +1,7 @@
 //! Swing: the second note of each pair played later - the 8th between two
 //! beats, the 16th between two 8ths - from halfway towards the end of its
 //! pair. The notes between move in proportion; only the straight grid
-//! moves, so triplets stay even (the author, 2026-12-11).
+//! moves, so triplets stay even.
 
 use drum_patterns::{NoteValue, TICKS_PER_QUARTER};
 

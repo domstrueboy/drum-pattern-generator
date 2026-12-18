@@ -7,7 +7,7 @@ const open = ref(false);
 const fine = ref(false);
 
 /** Whether Edit is on, and whether 16ths were asked for. */
-export function useNotes() {
+export function useEdit() {
   return { open, fine };
 }
 

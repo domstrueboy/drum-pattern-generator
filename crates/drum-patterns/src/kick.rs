@@ -31,9 +31,9 @@ mod tests;
 /// the 8ths - the extra kicks - and other instruments are left alone.
 pub fn base_kicks(pattern: &mut Pattern, count: u8, pins: &Pins, rng: &mut impl Rng) {
     let per_bar = pattern.time().ticks_per_bar();
-    let eighth = pattern.grid().eighth();
-    let on_eighth = move |tick: u32| (tick % per_bar).is_multiple_of(eighth);
-    pattern.retain(|h| h.instrument != Instrument::Kick || !on_eighth(h.tick));
+    let grid = pattern.grid();
+    let eighth = grid.eighth();
+    pattern.retain(|h| h.instrument != Instrument::Kick || !grid.on_eighth(h.tick % per_bar));
 
     for bar in 0..pattern.bars() as u32 {
         let start = bar * per_bar;

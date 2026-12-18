@@ -149,6 +149,71 @@ fn a_count_raised_adds_around_the_pins() {
     assert_eq!(after.len(), before.len() + 2, "one more ghost in each bar");
 }
 
+fn ghost_ticks(parts: &Parts) -> Vec<u32> {
+    let pattern = parts.build();
+    let ghosts = pattern.hits_of(SNARE).filter(|h| h.kind == HitKind::Ghost);
+    ghosts.map(|h| h.tick).collect()
+}
+
+#[test]
+fn a_note_placed_by_a_raised_count_tapped_away_takes_one_from_it() {
+    let (mut parts, _) = worked();
+    parts.set_note(free_sixteenth(&parts, 0), SNARE, Some(HitKind::Ghost));
+    let (_, shown) = parts.shown(Counted::Ghosts);
+    parts.set_ghosts(shown + 1);
+    let pins = parts.taps.ghosts.as_ref().unwrap().on.clone();
+    let placed = ghost_ticks(&parts)
+        .into_iter()
+        .find(|t| *t < 48 && !pins.contains(t))
+        .expect("a ghost the count placed");
+    parts.set_note(placed, SNARE, None);
+    assert_eq!(parts.shown(Counted::Ghosts), (shown, shown));
+    assert_eq!(parts.taps.edits, [], "a pin taken away, not an edit");
+    assert!(!parts.edited(SNARE));
+    assert_eq!(kind_at(&parts, placed, SNARE), None);
+    assert_eq!(
+        kind_at(&parts, placed + 48, SNARE),
+        None,
+        "gone from both bars"
+    );
+}
+
+#[test]
+fn a_kick_placed_by_a_raised_count_tapped_away_takes_one_from_its_bar() {
+    let (mut parts, _) = worked();
+    parts.set_note(free_eighth(&parts, 1), KICK, Some(HitKind::Normal));
+    parts.set_base_kicks(4);
+    assert_eq!(parts.menu_counts().base_kicks, (3, 4));
+    let pins = parts.taps.base_kicks.as_ref().unwrap().on.clone();
+    let pattern = parts.build();
+    let placed = pattern
+        .hits_of(KICK)
+        .map(|h| h.tick)
+        .find(|t| *t < 48 && t % 6 == 0 && !pins.contains(t))
+        .expect("a kick the count placed");
+    parts.set_note(placed, KICK, None);
+    assert_eq!(parts.menu_counts().base_kicks, (2, 4));
+    assert_eq!(parts.taps.edits, []);
+    assert_eq!(kind_at(&parts, placed, KICK), None);
+}
+
+#[test]
+fn a_tap_with_counts_above_zero_moves_no_other_note() {
+    let (mut parts, _) = worked();
+    parts.set_note(free_sixteenth(&parts, 0), SNARE, Some(HitKind::Ghost));
+    parts.set_ghosts(parts.shown(Counted::Ghosts).1 + 2);
+    parts.set_base_kicks(parts.shown(Counted::BaseKicks).1 + 1);
+    let before = hits(&parts);
+    let tick = free_eighth(&parts, 1);
+    parts.set_note(tick, KICK, Some(HitKind::Normal));
+    let mut expected = before;
+    expected.push(Hit::new(tick, KICK, HitKind::Normal));
+    expected.sort_by_key(|h| (h.tick, h.instrument));
+    let mut after = hits(&parts);
+    after.sort_by_key(|h| (h.tick, h.instrument));
+    assert_eq!(after, expected);
+}
+
 #[test]
 fn the_hi_hat_and_the_main_hits_take_edits() {
     let (mut parts, _) = worked();

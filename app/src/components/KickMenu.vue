@@ -2,6 +2,7 @@
 // Kick: base kicks with Generate, extra kicks with Generate (harder each
 // press), and in a frame Random - each bar's 1 and its count spread over
 // the whole pattern, in place of both.
+import { markedLabel } from "../instruments";
 import { useLabels } from "../labels";
 import type { SessionState } from "../session";
 import { useSession } from "../useSession";
@@ -15,7 +16,7 @@ const t = useLabels();
 </script>
 
 <template>
-  <MenuPanel :title="t.instruments.kick + (s.kick.edited ? ' *' : '')" color="var(--kick)">
+  <MenuPanel :title="markedLabel(t, s, 'kick')" color="var(--kick)">
     <div class="field">
       <span class="caption">{{ t.baseKicks }}</span>
       <div class="options">

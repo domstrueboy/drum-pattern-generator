@@ -5,6 +5,7 @@
 // the beats or the и, and in one frame Random - a fresh variant each press,
 // back and forward through those heard - and Density, which only Random
 // uses.
+import { markedLabel } from "../instruments";
 import { useLabels } from "../labels";
 import type { HiHatAccents, Pulse, SessionState, SwingNotes } from "../session";
 import { useSession } from "../useSession";
@@ -52,7 +53,7 @@ function density(event: Event) {
 </script>
 
 <template>
-  <MenuPanel :title="t.instruments.hiHat + (s.hiHat.edited ? ' *' : '')" color="var(--hi-hat)">
+  <MenuPanel :title="markedLabel(t, s, 'hiHat')" color="var(--hi-hat)">
     <div class="field">
       <span class="caption">{{ t.pulse }}</span>
       <div class="pulses">

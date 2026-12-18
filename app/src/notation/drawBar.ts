@@ -31,7 +31,10 @@ const MARGIN = 16;
 /** A stem's length up from the top note, in VexFlow units. */
 const STEM = 35;
 
-/** The accent mark over the stems: its gap above the beam, height, half its width. */
+/**
+ * The accent mark over the stems: its gap above the beam, its height and
+ * half its width.
+ */
 const ACCENT = { gap: 2, height: 6, half: 5 } as const;
 
 /**
@@ -59,7 +62,7 @@ const KEYS: [Instrument, string][] = [
 ];
 
 /**
- * The drums with a square in the Notes grid, and the staff line of each,
+ * The drums with a square in Edit's grid, and the staff line of each,
  * from the top line down: two staff spaces apart, a square each.
  */
 const ROWS = { hiHat: -0.5, snare: 1.5, kick: 3.5 } as const;
@@ -177,8 +180,8 @@ function beams(notes: StaveNote[], events: NoteEvent[]): Beam[] {
  * Draws `groups` - one bar, starting at `start` - into `host`, at most
  * `width` CSS pixels wide and `height` tall, replacing what was there.
  * Every note sits in the middle of its column, a column a `step` of ticks,
- * and the drums' lines are a column's width apart: the Notes grid's
- * squares, whether it's shown or not, so turning it on moves nothing.
+ * and the drums' lines are a column's width apart: Edit's squares,
+ * whether it's on or not, so turning it on moves nothing.
  */
 export function drawBar(
   host: HTMLElement,
@@ -282,20 +285,13 @@ export function drawBar(
     x: ((note.getNoteHeadBeginX() + note.getNoteHeadEndX()) / 2) * scale,
     event: events[i],
   }));
-  // The bar ends where its last column does.
-  const end = { tick: start + ticksPerBar, x: columns * square };
-  const points = [...placed, end];
+  // Time runs evenly through the columns, a tick at its column's middle;
+  // the bar ends where its last column does.
+  const edge = columns * square;
 
   return {
     xAt(tick: number) {
-      if (points.length === 1 || tick <= points[0].tick) return points[0].x;
-      for (let i = 1; i < points.length; i++) {
-        const [a, b] = [points[i - 1], points[i]];
-        if (tick <= b.tick) {
-          return a.x + ((tick - a.tick) / (b.tick - a.tick)) * (b.x - a.x);
-        }
-      }
-      return end.x;
+      return Math.min(edge, ((tick - start) / step + 0.5) * square);
     },
     notes: placed,
     square,

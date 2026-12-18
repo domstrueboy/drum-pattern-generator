@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The Notes grid, laid over a bar of the notation: a see-through square
+// Edit's grid, laid over a bar of the notation: a see-through square
 // on each drum's line in every column, the note drawn in its middle. A
 // tap moves the note to its next kind, as step sequencers do.
 import { computed } from "vue";

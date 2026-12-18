@@ -7,6 +7,7 @@ mod command;
 mod groove_file;
 mod groove_folder;
 mod id_folder;
+mod kit_files;
 mod kit_folder;
 mod names;
 mod notation;

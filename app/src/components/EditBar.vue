@@ -5,10 +5,10 @@
 import { computed } from "vue";
 import { useLabels } from "../labels";
 import type { SessionState } from "../session";
-import { noteColumns, useNotes } from "../useNotes";
+import { noteColumns, useEdit } from "../useEdit";
 
 const props = defineProps<{ s: SessionState }>();
-const { open, fine } = useNotes();
+const { open, fine } = useEdit();
 const t = useLabels();
 
 const columns = computed(() => noteColumns(props.s));
@@ -17,7 +17,7 @@ const fineName = computed(() => `16${props.s.noteStep === 2 ? t.triplet : ""}`);
 </script>
 
 <template>
-  <div class="notes-bar">
+  <div class="edit-bar">
     <button class="wide" :class="{ selected: open }" @click="open = !open">✎ {{ t.edit }}</button>
     <button
       v-if="open"
@@ -34,7 +34,7 @@ const fineName = computed(() => `16${props.s.noteStep === 2 ? t.triplet : ""}`);
 </template>
 
 <style scoped>
-.notes-bar {
+.edit-bar {
   display: flex;
   align-items: center;
   gap: 6px;
