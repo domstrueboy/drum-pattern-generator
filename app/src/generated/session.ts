@@ -99,7 +99,11 @@ by: number, } | { "type": "tap" } | { "type": "metronome" } | { "type": "drums" 
 /**
  * `4`, `8`, `8t` or `16`.
  */
-value: SubdivisionName, } | { "type": "metronomeSound" } | { "type": "soundPreset", 
+value: SubdivisionName, } | { "type": "metronomeSound", 
+/**
+ * One of the six clicks.
+ */
+sound: ClickSoundName, } | { "type": "soundPreset", 
 /**
  * The style.
  */

@@ -1,37 +1,36 @@
 <script setup lang="ts">
-// Hi-hat: the pulse in three columns (straight, triplet, dotted) with the
-// swing of the 8ths and of the 16ths in their rows - Reset, Swing and
-// Shuffle under each, and a caption while nothing would move - accents on
-// the beats or the и, and in one frame Random - a fresh variant each press,
-// back and forward through those heard - and Density, which only Random
+// Hi-hat: the pulse in one row - the note, then a triplet or dotted mark
+// on it - the swing of the 8ths and of the 16ths, each with Reset, Swing
+// and Shuffle and a caption while nothing would move, accents on the
+// beats or the &, and Random in a frame with Density, which only Random
 // uses.
+import { computed } from "vue";
+import { MARKS, NOTES, allows, split, withMark, withNote } from "../domain/pulse";
 import type { HiHatAccents, Pulse, SwingNotes } from "../domain/session";
 import { useLabels } from "../labels";
 import { useSession, useSessionState } from "../stores/useSession";
 import ChoiceRow from "../ui/ChoiceRow.vue";
 import Field from "../ui/Field.vue";
-import Frame from "../ui/Frame.vue";
-import RandomStepper from "./RandomStepper.vue";
+import RandomFrame from "../ui/RandomFrame.vue";
+import Slider from "../ui/Slider.vue";
 
 const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
-
-// Row by row, so the columns read 4 8 16 | swing | 4т 8т 16т | 4. 8.
-type Cell = { pulse: Pulse } | { swing: SwingNotes } | null;
-const cells: Cell[] = [
-  { pulse: "4" }, null, { pulse: "4t" }, { pulse: "4." },
-  { pulse: "8" }, { swing: "eighths" }, { pulse: "8t" }, { pulse: "8." },
-  { pulse: "16" }, { swing: "sixteenths" }, { pulse: "16t" }, null,
-];
 const accents: HiHatAccents[] = ["off", "beats", "offbeats"];
+const swings: { notes: SwingNotes; name: string }[] = [
+  { notes: "eighths", name: "8" },
+  { notes: "sixteenths", name: "16" },
+];
+
+const pulse = computed(() => split(s.value.hiHat.pulse));
+
+function choose(value: Pulse) {
+  if (value !== s.value.hiHat.pulse) send({ type: "pulse", value });
+}
 
 function swing(notes: SwingNotes, place: number) {
   send({ type: "swing", notes, place });
-}
-
-function slid(notes: SwingNotes, event: Event) {
-  swing(notes, Number((event.target as HTMLInputElement).value));
 }
 
 /** Whether the slider sits on a button's place - f32 both, sent as is. */
@@ -43,67 +42,68 @@ function at(notes: SwingNotes, place: number) {
 function moves(notes: SwingNotes) {
   return notes === "eighths" ? s.value.swing.eighthsMove : s.value.swing.sixteenthsMove;
 }
-
-function percent(notes: SwingNotes) {
-  return `${Math.round(s.value.swing[notes] * 100)}%`;
-}
-
-function density(event: Event) {
-  send({ type: "density", percent: Number((event.target as HTMLInputElement).value) });
-}
 </script>
 
 <template>
   <Field :caption="t.pulse">
-    <div class="pulses">
-      <template v-for="(c, i) in cells" :key="i">
-        <button
-          v-if="c && 'pulse' in c"
-          class="square"
-          :class="{ chosen: s.hiHat.pulse === c.pulse }"
-          @click="send({ type: 'pulse', value: c.pulse })"
-        >
-          {{ t.pulses[c.pulse] }}
-        </button>
-        <div v-else-if="c" class="swing">
-          <div class="slider">
-            <input
-              type="range"
-              :min="s.limits.swingStraight"
-              :max="s.limits.swingDotted"
-              step="any"
-              :value="s.swing[c.swing]"
-              :aria-label="t.swingSlider(c.swing === 'eighths' ? '8' : '16')"
-              @input="slid(c.swing, $event)"
-            />
-            <span class="caption percent">{{ percent(c.swing) }}</span>
-          </div>
-          <div class="presets">
-            <button
-              :disabled="at(c.swing, s.limits.swingStraight)"
-              @click="swing(c.swing, s.limits.swingStraight)"
-            >
-              {{ t.swingReset }}
-            </button>
-            <button
-              :class="{ chosen: at(c.swing, s.limits.swingTriplet) }"
-              @click="swing(c.swing, s.limits.swingTriplet)"
-            >
-              {{ t.swing }}
-            </button>
-            <button
-              :class="{ chosen: at(c.swing, s.limits.swingDotted) }"
-              @click="swing(c.swing, s.limits.swingDotted)"
-            >
-              {{ t.shuffle }}
-            </button>
-          </div>
-          <span v-if="!moves(c.swing)" class="caption">{{ t.swingIdle }}</span>
-        </div>
-        <span v-else></span>
-      </template>
+    <div class="pulse" role="group" :aria-label="t.pulse">
+      <button
+        v-for="note in NOTES"
+        :key="note"
+        :class="{ chosen: pulse.note === note }"
+        :aria-pressed="pulse.note === note"
+        @click="choose(withNote(s.hiHat.pulse, note))"
+      >
+        {{ note }}
+      </button>
+      <span class="divider"></span>
+      <button
+        v-for="mark in MARKS"
+        :key="mark"
+        class="mark"
+        :class="{ chosen: pulse.mark === mark }"
+        :aria-pressed="pulse.mark === mark"
+        :aria-label="t.pulseMarks[mark]"
+        :title="t.pulseMarks[mark]"
+        :disabled="!allows(pulse.note, mark)"
+        @click="choose(withMark(s.hiHat.pulse, mark))"
+      >
+        {{ mark === "t" ? t.triplet : "." }}
+      </button>
     </div>
   </Field>
+  <div v-for="{ notes, name } in swings" :key="notes" class="swing">
+    <Slider
+      :value="s.swing[notes]"
+      :min="s.limits.swingStraight"
+      :max="s.limits.swingDotted"
+      :caption="`${t.swing} ${name}`"
+      :readout="`${Math.round(s.swing[notes] * 100)}%`"
+      color="var(--hi-hat)"
+      @slide="(place) => swing(notes, place)"
+    />
+    <div class="presets">
+      <button
+        :disabled="at(notes, s.limits.swingStraight)"
+        @click="swing(notes, s.limits.swingStraight)"
+      >
+        {{ t.swingReset }}
+      </button>
+      <button
+        :class="{ chosen: at(notes, s.limits.swingTriplet) }"
+        @click="swing(notes, s.limits.swingTriplet)"
+      >
+        {{ t.swing }}
+      </button>
+      <button
+        :class="{ chosen: at(notes, s.limits.swingDotted) }"
+        @click="swing(notes, s.limits.swingDotted)"
+      >
+        {{ t.shuffle }}
+      </button>
+    </div>
+    <span v-if="!moves(notes)" class="caption">{{ t.swingIdle }}</span>
+  </div>
   <Field :caption="t.accents">
     <ChoiceRow
       :options="accents"
@@ -112,34 +112,46 @@ function density(event: Event) {
       @choose="(a) => send({ type: 'hiHatAccents', accents: a })"
     />
   </Field>
-  <Frame color="var(--hi-hat)">
-    <Field :caption="t.random">
-      <RandomStepper part="hiHat" :random="s.hiHat.random" />
-    </Field>
-    <Field as="label" :caption="`${t.density} ${s.hiHat.density}%`">
-      <input
-        class="density"
-        type="range"
-        min="0"
-        max="100"
-        step="5"
-        :value="s.hiHat.density"
-        @change="density"
-      />
-    </Field>
-  </Frame>
+  <RandomFrame
+    color="var(--hi-hat)"
+    :random="s.hiHat.random"
+    @step="(step) => send({ type: 'random', part: 'hiHat', step })"
+  >
+    <Slider
+      :value="s.hiHat.density"
+      :min="0"
+      :max="100"
+      :step="5"
+      :caption="t.density"
+      :readout="`${s.hiHat.density}%`"
+      color="var(--hi-hat)"
+      @change="(percent) => send({ type: 'density', percent })"
+    />
+  </RandomFrame>
 </template>
 
 <style scoped>
-.pulses {
-  display: grid;
-  grid-template-columns: 48px minmax(150px, 1fr) 48px 48px;
-  align-items: start;
+.pulse {
+  display: flex;
+  align-items: center;
   gap: 6px;
 }
 
-.pulses button.square {
-  width: 48px;
+.pulse button {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+}
+
+.pulse .mark {
+  font-weight: 700;
+}
+
+.divider {
+  align-self: stretch;
+  width: 1px;
+  margin: 4px 2px;
+  background: var(--line);
 }
 
 .swing {
@@ -148,40 +160,19 @@ function density(event: Event) {
   gap: 4px;
 }
 
-.slider {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.slider input {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  margin: 0;
-  accent-color: var(--hi-hat);
-}
-
-.percent {
-  width: 32px;
-  text-align: right;
-}
-
 .presets {
   display: flex;
-  gap: 4px;
+  gap: 6px;
 }
 
 .presets button {
   flex: 1;
   min-width: 0;
-  padding: 0 2px;
-  font-size: 14px;
+  min-height: 40px;
+  padding: 0 4px;
 }
 
-.density {
-  height: 40px;
-  margin: 0;
-  accent-color: var(--hi-hat);
+.caption {
+  font-size: 13px;
 }
 </style>

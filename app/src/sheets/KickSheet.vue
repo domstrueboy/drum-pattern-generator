@@ -1,13 +1,11 @@
 <script setup lang="ts">
 // Kick: base kicks with Generate, extra kicks with Generate (harder each
-// press), and in a frame Random - each bar's 1 and its count spread over
-// the whole pattern, in place of both.
+// press), and Random - each bar's 1 and its own count spread over the
+// whole pattern, in place of both while it plays.
 import { useLabels } from "../labels";
 import { useSession, useSessionState } from "../stores/useSession";
-import Field from "../ui/Field.vue";
-import Frame from "../ui/Frame.vue";
-import Stepper from "../ui/Stepper.vue";
-import RandomStepper from "./RandomStepper.vue";
+import CountRow from "../ui/CountRow.vue";
+import RandomFrame from "../ui/RandomFrame.vue";
 
 const s = useSessionState();
 const { send } = useSession();
@@ -15,51 +13,33 @@ const t = useLabels();
 </script>
 
 <template>
-  <Field :caption="t.baseKicks">
-    <div class="options">
-      <Stepper
-        :value="s.kick.base.high"
-        :low="s.kick.base.low"
-        :min="0"
-        :max="s.limits.count"
-        :label="t.baseKicks"
-        @change="(count) => send({ type: 'baseKicks', count })"
-      />
-      <button :disabled="s.kick.base.high === 0" @click="send({ type: 'generateBaseKicks' })">
-        {{ t.generate }}
-      </button>
-    </div>
-  </Field>
-  <Field :caption="t.extraKicks">
-    <div class="options">
-      <Stepper
-        :value="s.kick.extra.high"
-        :low="s.kick.extra.low"
-        :min="0"
-        :max="s.limits.count"
-        :label="t.extraKicks"
-        @change="(count) => send({ type: 'extraKicks', count })"
-      />
-      <button :disabled="s.kick.extra.high === 0" @click="send({ type: 'generateExtraKicks' })">
-        {{ t.generate }}
-      </button>
-      <span v-if="s.kick.extra.high > 0" class="level">
-        {{ t.difficulty }} {{ s.kick.extraLevel }}/{{ s.limits.extraKickLevels }}
-      </span>
-    </div>
-  </Field>
-  <Frame color="var(--kick)">
-    <Field :caption="t.wholePattern">
-      <div class="options">
-        <Stepper
-          :value="s.kick.randomCount"
-          :min="1"
-          :max="s.limits.count"
-          :label="t.wholePattern"
-          @change="(count) => send({ type: 'kickRandomCount', count })"
-        />
-        <RandomStepper part="kicks" :random="s.kick.random" />
-      </div>
-    </Field>
-  </Frame>
+  <CountRow
+    :name="t.baseKicks"
+    :value="s.kick.base.high"
+    :low="s.kick.base.low"
+    :min="0"
+    :max="s.limits.count"
+    @change="(count) => send({ type: 'baseKicks', count })"
+    @generate="send({ type: 'generateBaseKicks' })"
+  />
+  <CountRow
+    :name="t.extraKicks"
+    :level="s.kick.extra.high > 0 ? `${s.kick.extraLevel}/${s.limits.extraKickLevels}` : null"
+    :value="s.kick.extra.high"
+    :low="s.kick.extra.low"
+    :min="0"
+    :max="s.limits.count"
+    @change="(count) => send({ type: 'extraKicks', count })"
+    @generate="send({ type: 'generateExtraKicks' })"
+  />
+  <RandomFrame
+    :caption="t.wholePattern"
+    color="var(--kick)"
+    :random="s.kick.random"
+    :count="s.kick.randomCount"
+    :count-max="s.limits.count"
+    :note="s.kick.random.on ? t.kickRandomNote : null"
+    @count="(count) => send({ type: 'kickRandomCount', count })"
+    @step="(step) => send({ type: 'random', part: 'kicks', step })"
+  />
 </template>

@@ -19,6 +19,8 @@ const props = withDefaults(
     column?: boolean;
     /** Closer together, for a row of square buttons. */
     dense?: boolean;
+    /** A grid this many options wide, every option as wide. */
+    columns?: number;
   }>(),
   { tone: "chosen", square: false, column: false, dense: false },
 );
@@ -31,7 +33,12 @@ const isSquare = (option: T) =>
 </script>
 
 <template>
-  <div class="choices" :class="{ column, dense }" role="group">
+  <div
+    class="choices"
+    :class="{ column, dense, grid: columns }"
+    :style="columns ? { gridTemplateColumns: `repeat(${columns}, 1fr)` } : undefined"
+    role="group"
+  >
     <button
       v-for="option in options"
       :key="key(option)"
@@ -57,6 +64,10 @@ const isSquare = (option: T) =>
 .dense {
   flex-wrap: nowrap;
   gap: 4px;
+}
+
+.grid {
+  display: grid;
 }
 
 .column {

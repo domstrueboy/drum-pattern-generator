@@ -5,7 +5,6 @@
 import { shallowRef } from "vue";
 import type {
   ClickSound,
-  Crash,
   DrumInstrument,
   Feel,
   HiHatAccents,
@@ -17,6 +16,7 @@ import type {
   Syllable,
   Theme,
 } from "../domain/session";
+import type { Mark } from "../domain/pulse";
 import { en } from "./en";
 import { ru } from "./ru";
 
@@ -114,12 +114,17 @@ export interface Labels {
   crash: string;
   crashNever: string;
   crashOnce: string;
-  /** "Every 4 bars" and on, from the bar count. */
-  crashEvery: (bars: number) => string;
+  /** The crash sheet: "Plays" over Never and Once, "Every" before the periods. */
+  crashPlays: string;
+  crashEveryCaption: string;
+  /** A period in that row: "8 bars". */
+  crashPeriod: (bars: number) => string;
   invert: string;
   off: string;
   pulse: string;
   pulses: Record<Pulse, string>;
+  /** The pulse row's marks, for a screen reader: triplet, dotted. */
+  pulseMarks: Record<Mark, string>;
   swingReset: string;
   swingIdle: string;
   swing: string;
@@ -129,8 +134,11 @@ export interface Labels {
   random: string;
   previousVariant: string;
   nextVariant: string;
-  /** The ghost notes Random frame's caption. */
+  /** The Random frames' captions: over the whole pattern, or each bar its own. */
   wholePattern: string;
+  eachBar: string;
+  /** Under the kicks' Random while it plays. */
+  kickRandomNote: string;
   density: string;
   feel: string;
   feels: Record<Feel, string>;
@@ -171,14 +179,7 @@ export function useLabels(): Labels {
   return labels;
 }
 
-/** Where the crash plays, as its menu names it. */
 /** A count a bar as a menu shows it: `3`, or `2–3` where the bars differ. */
 export function countLabel(low: number, high: number): string {
   return low < high ? `${low}–${high}` : `${high}`;
-}
-
-export function crashLabel(rule: Crash): string {
-  if (rule === "never") return labels.crashNever;
-  if (rule === "once") return labels.crashOnce;
-  return labels.crashEvery(rule.every);
 }

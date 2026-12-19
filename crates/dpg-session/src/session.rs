@@ -152,7 +152,7 @@ impl Session {
                 let mix = remote.mix();
                 mix.set_drums_on(!mix.snapshot().drums_on);
             }
-            Command::MetronomeSound => remote.set_click_sound(remote.click_sound().next()),
+            Command::MetronomeSound { sound } => remote.set_click_sound(sound.into()),
             Command::SoundPreset { preset } => self.choose_preset(preset.into()),
             Command::SoundKit { id } => self.choose_saved(id),
             Command::KitFill { preset } => self.set_fill(preset.into()),

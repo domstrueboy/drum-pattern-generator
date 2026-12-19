@@ -71,7 +71,7 @@ function up(event: PointerEvent) {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 12px 12px;
   border-top: 1px solid var(--line);
 }

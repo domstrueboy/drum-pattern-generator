@@ -4,8 +4,8 @@
 use serde::Deserialize;
 
 use crate::names::{
-    CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName, PulseName,
-    SubdivisionName,
+    ClickSoundName, CrashName, FeelName, HiHatAccentsName, InstrumentName, KindName, PresetName,
+    PulseName, SubdivisionName,
 };
 use crate::parts::{RandomPart, RandomStep};
 use crate::settings::{Language, Rotation, Theme, View};
@@ -70,8 +70,11 @@ pub enum Command {
         /// `4`, `8`, `8t` or `16`.
         value: SubdivisionName,
     },
-    /// The metronome's next sound; after the last, the first.
-    MetronomeSound,
+    /// The metronome's sound.
+    MetronomeSound {
+        /// One of the six clicks.
+        sound: ClickSoundName,
+    },
     /// The kit's style, from the Sound menu: every instrument at once.
     SoundPreset {
         /// The style.

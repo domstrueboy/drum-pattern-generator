@@ -3,7 +3,7 @@ use dpg_engine::Engine;
 use super::*;
 use crate::command::{Command, Fader};
 use crate::kit_folder::KitFolder;
-use crate::names::{PresetName, PulseName};
+use crate::names::{ClickSoundName, PresetName, PulseName};
 use crate::session::Session;
 use crate::test_util::{TempDir, as_version_1, session, wav};
 use crate::user_kit::{Layer, Sample, UserKit};
@@ -22,7 +22,9 @@ fn worked() -> (Session, Engine) {
         Command::Subdivision {
             value: SubdivisionName::Triplet,
         },
-        Command::MetronomeSound,
+        Command::MetronomeSound {
+            sound: ClickSoundName::Clave,
+        },
         Command::Fader {
             fader: Fader::Instrument(InstrumentName::Snare),
             position: 0.6,
@@ -65,7 +67,12 @@ fn a_launch_comes_back_where_the_last_left_off() {
     assert_eq!(b.mixer, a.mixer);
     assert_eq!(
         (b.bpm, b.metronome, b.subdivision, b.metronome_sound),
-        (140.0, false, SubdivisionName::Triplet, a.metronome_sound)
+        (
+            140.0,
+            false,
+            SubdivisionName::Triplet,
+            ClickSoundName::Clave
+        )
     );
     assert!(!b.mixer.drums_on);
     assert_eq!(

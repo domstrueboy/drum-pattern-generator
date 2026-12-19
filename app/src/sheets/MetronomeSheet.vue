@@ -1,8 +1,7 @@
 <script setup lang="ts">
-// The metronome: how many clicks a beat, and its sound - each press of
-// the sound button steps to the next. Its level is on its part button,
-// on and off on the dashboard.
-import type { Subdivision } from "../domain/session";
+// The metronome: how many clicks a beat, and which of the six sounds.
+// Its level is on its part button, on and off on the dashboard.
+import type { ClickSound, Subdivision } from "../domain/session";
 import { useLabels } from "../labels";
 import { useSession, useSessionState } from "../stores/useSession";
 import ChoiceRow from "../ui/ChoiceRow.vue";
@@ -12,6 +11,7 @@ const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
 const subdivisions: Subdivision[] = ["4", "8", "8t", "16"];
+const sounds: ClickSound[] = ["click", "ableton", "cowbell", "clave", "bongo", "electronic"];
 </script>
 
 <template>
@@ -27,10 +27,13 @@ const subdivisions: Subdivision[] = ["4", "8", "8t", "16"];
     />
   </Field>
   <Field :caption="t.sound">
-    <div class="options">
-      <button class="wide" @click="send({ type: 'metronomeSound' })">
-        🔊 {{ t.clickSounds[s.metronomeSound] }}
-      </button>
-    </div>
+    <ChoiceRow
+      :options="sounds"
+      :value="s.metronomeSound"
+      :label="(sound) => t.clickSounds[sound]"
+      tone="on"
+      :columns="3"
+      @choose="(sound) => send({ type: 'metronomeSound', sound })"
+    />
   </Field>
 </template>

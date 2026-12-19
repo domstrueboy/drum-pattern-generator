@@ -337,7 +337,9 @@ fn reconnecting_keeps_every_setting_but_stops() {
                 instrument: InstrumentName::Snare,
             },
             Command::Ghosts { count: 2 },
-            Command::MetronomeSound,
+            Command::MetronomeSound {
+                sound: ClickSoundName::Cowbell,
+            },
             Command::SoundPreset {
                 preset: PresetName::Metal,
             },
@@ -378,13 +380,16 @@ fn hi_hat_accents_go_on_the_beats_and_are_spelled() {
 }
 
 #[test]
-fn the_sound_button_steps_through_the_six_and_round() {
+fn the_metronome_plays_the_sound_chosen() {
     let (mut session, _engine) = session(1);
     assert_eq!(session.snapshot().metronome_sound, ClickSoundName::Click);
-    let s = apply(&mut session, &[const { Command::MetronomeSound }; 5]);
-    assert_eq!(s.metronome_sound, ClickSoundName::Electronic);
-    let s = apply(&mut session, &[Command::MetronomeSound]);
-    assert_eq!(s.metronome_sound, ClickSoundName::Click);
+    let s = apply(
+        &mut session,
+        &[Command::MetronomeSound {
+            sound: ClickSoundName::Bongo,
+        }],
+    );
+    assert_eq!(s.metronome_sound, ClickSoundName::Bongo);
 }
 
 #[test]

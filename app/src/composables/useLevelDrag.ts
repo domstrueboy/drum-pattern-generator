@@ -1,7 +1,8 @@
 // A part button's two gestures: a tap opens its sheet, a slide up or
 // down sets its level. Which one is decided as the finger moves: past a
 // few pixels mostly upright it's a slide, any other move is neither, and
-// a finger lifted where it landed is a tap.
+// a finger lifted where it landed is a tap. The tap is the button's own
+// click, as for a key, so it comes once whatever the web view sends.
 
 import { ref } from "vue";
 
@@ -38,6 +39,8 @@ export function useLevelDrag({ level, tap, slide }: Options) {
   const sliding = ref<number | null>(null);
   let start: { x: number; y: number; level: number } | null = null;
   let state: "press" | "slide" | "neither" = "press";
+  /** A slide or a sideways move just ended: the click after it isn't a tap. */
+  let moved = false;
 
   function end() {
     start = null;
@@ -49,6 +52,7 @@ export function useLevelDrag({ level, tap, slide }: Options) {
       if (event.button !== 0) return;
       start = { x: event.clientX, y: event.clientY, level: level() ?? 0 };
       state = "press";
+      moved = false;
       // Moves past the button's edge still count.
       (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
     },
@@ -63,13 +67,13 @@ export function useLevelDrag({ level, tap, slide }: Options) {
       }
     },
     onPointerup() {
-      if (start && state === "press") tap();
+      if (start && state !== "press") moved = true;
       end();
     },
     onPointercancel: end,
-    // A key press; a pointer's tap has opened it already.
-    onClick(event: MouseEvent) {
-      if (event.detail === 0) tap();
+    onClick() {
+      if (moved) moved = false;
+      else tap();
     },
     onKeydown(event: KeyboardEvent) {
       const now = level();

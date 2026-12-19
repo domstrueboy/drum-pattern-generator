@@ -25,6 +25,12 @@ fn commands_read_from_the_ui_json() {
         }
     );
     assert_eq!(
+        parse(r#"{"type":"metronomeSound","sound":"clave"}"#),
+        Command::MetronomeSound {
+            sound: ClickSoundName::Clave
+        }
+    );
+    assert_eq!(
         parse(r#"{"type":"barSkip","play":2,"skip":1}"#),
         Command::BarSkip { play: 2, skip: 1 }
     );
