@@ -54,11 +54,27 @@ caller, so a test can pin a result and a groove can be reproduced.
 
 ### UI
 
-Vue 3 `<script setup>` + TypeScript, Vite, pnpm. Components PascalCase
-(`TransportBar.vue`), composables `useThing.ts`. Every label starts with
-a capital letter (the spec asks for it). Sizes for touch: nothing
-tappable under 40 px, except where the spec records the user's call
-(the kit drawing's tap zones, Edit's squares).
+Vue 3 `<script setup>` + TypeScript, Vite, pnpm, vitest. Components
+PascalCase (`PartBar.vue`), composables `useThing.ts`, tests in sibling
+files (`pulse.test.ts`). Every label starts with a capital letter (the
+spec asks for it). Sizes for touch: nothing tappable under 40 px,
+except where the spec records the user's call (Edit's squares).
+
+| Layer | Folder | Rule |
+|---|---|---|
+| Domain | `domain/` | Pure TS, no Vue: `parts.ts`, `pulse.ts`, `look.ts`, `notation/` |
+| Stores | `stores/` | `useSession` (the snapshot, `send`, `useSessionState()`), `useNav` (tab, sheet, Edit, what Back closes) - the only UI state outside a component |
+| Composables | `composables/` | One element's behaviour: `useHold`, `useLevelDrag`, `useConfirm`, ... |
+| Controls | `ui/` | Props in, events out: `ChoiceRow`, `Stepper`, `CountRow`, `RandomFrame`, `Slider`, `Field`, `Frame`, ... |
+| Pieces | `pattern/`, `sheets/`, `screens/` | Read the session with `useSessionState()`, send commands |
+| Shell | `shell/` | `AppShell`, `Dashboard`, `TabBar`, `Sheet`: the layout |
+
+1. **Controls never send.** A `ui/` component emits; the piece using it sends.
+2. **One way to read the session:** `useSessionState()`. No snapshot passed down as a prop.
+3. **One owner of the UI's own state:** `useNav`. No other module-level ref.
+4. **No `:deep()`.** A shared look is a component (`Field`, `Frame`), not a class reached into.
+5. **The shell owns the layout.** Only `shell/` knows portrait from landscape; it tells a piece what it needs (`fit`).
+6. **Colour tokens say what they mean:** `--chosen` (an option picked), `--on` (a switch on), `--part` - each defined for dark and light themes.
 
 ### Doc comments
 

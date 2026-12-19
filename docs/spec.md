@@ -8,30 +8,51 @@ points go to *Open questions* at the end, not into a guess in code.
 ## The idea
 
 An app for drummers and anyone learning the kit, to invent and practise
-rhythm patterns. Very simple to use: one screen, close to a metronome
-app. Two layouts, portrait and landscape; the table below is portrait.
-Every label starts with a capital letter.
+rhythm patterns. Very simple to use, close to a metronome app: the
+groove on one screen, each part a tap away, Start always in reach. Two
+layouts, portrait and landscape. Every label starts with a capital
+letter.
 
-## Screen, top to bottom
+## Layout
+
+Four screens - **Pattern**, **Sound**, **Grooves**, **Settings** - over
+a **dashboard** they all share, and a tab bar at the bottom to switch
+them (the user, 2026-12-19, picked from the mockups of step 15).
 
 | Area | What's there |
 |---|---|
-| Bars | Length 1 / 2 / 3 / 4 bars, then **Bar skip**. At the right edge, apart from the length: the view, stacked (all bars visible) or scrolled left-right. |
-| Metronome | Its title, BPM -5 / - / + / +5, subdivision 4 / 8 / 8т / 16, sound button - in a band of the metronome's colour, apart from the rows around it. On a phone, two lines: the title with the BPM, then subdivision and sound (the user, 2026-12-02). |
-| Transport | **Tap tempo** in the centre, **Start/Stop** under it, and under Start the **Drums** and **Metronome** toggles, half its width each. Left: **Sound**, **Grooves**, **Settings**, one under another. Right: **Drums** and **Metronome** faders, one above the other. |
-| Notation | Full width. |
-| Edit | A row right under the notation: **Edit**, and **16** while it's on (see *Notes by hand*). |
-| Kit | The kit, whole, on the left: hi-hat, snare, kick and crash - the drums the app plays. Right of it a row for each: the **Hi-hat**, **Snare**, **Kick** and **Crash** buttons, only as wide as the longest name, then a load button for the drum's own sound, then a volume fader and **S** (solo) / **M** (mute) - for the crash, where it plays. |
+| Dashboard | **-5** / **-** / the BPM / **+** / **+5**, then **Tap tempo**; under them **Start**, and the **Drums** and **Metronome** switches (*Start/Stop*). |
+| Tabs | Pattern, Sound, Grooves, Settings: an icon and a name each. |
+| Pattern | The Bars row, the notation, the kit drawing (in one line only, see *Kit photo*), the part bar. |
 
-A drum's button opens its menu, and so does tapping the drum in the
-kit; the drum whose menu is open is lit, the rest dim. The kit, the
-buttons and the faders never move: every submenu opens under them, full
-width, and has **Back** at the top. A submenu opens under the notation
-and the transport without covering them. (The user, 2026-11-30: the
-author's layout had a half-visible photo right of the buttons.) On a
-360 px phone the drum's tap zones in the kit are about 34 px, under the
-40 px of every other button: the buttons beside it open the same menus
-(the user, 2026-12-07).
+**The Bars row:** the padlock (on a phone), the **Bars** button, and
+the view. The Bars button says the length - `4 bars`, and Bar skip's
+variant in amber while it's on, `Skip 2-1` - and opens the Bars sheet:
+the length 1 / 2 / 3 / 4, *Bar skip*, and the view. The view, at the
+row's right edge too, each press the other: **stacked**, a bar a row,
+or **in one line**, a bar on screen and the rest a swipe away. In one
+line the notation's top line says which bar is on screen, `Bar 2 of
+4`, with a dot a bar: filled the bar on screen, ringed in amber the bar
+playing.
+
+**The part bar:** **Hi-hat**, **Snare**, **Kick**, **Crash**, the
+**Metronome** (its icon), then **✎** (*Notes by hand*). A tap opens the
+part's sheet. A slide up or down sets the part's level - about 150 px
+for all of it - and the button's fill shows it; the Crash has no level.
+A part with notes set by hand is marked, `Hi-hat *`; a part not heard -
+muted, the drums or the metronome off - dims.
+
+**Sheets:** a part's menu rises from the bottom over Pattern, as tall as
+it needs and no taller than the screen, the tab bar stepping aside. On
+top the part bar again - another part a tap away, ✕ last - then, for a
+drum, its sound: **⤓** naming the file playing (the snare two,
+**Normal** and **Ghost**), **✕** beside a file to go back to the kit's
+fill, then **S** (solo) and **M** (mute); the Crash has no S or M.
+A choice plays at once and leaves the sheet open. ✕, a tap above the
+sheet, its handle pulled down or Back closes it.
+
+**Back** (Android) closes the sheet, then Edit, then goes to Pattern;
+on Pattern it leaves the app.
 
 **Orientation:** a padlock in the top-left corner, as Android's own
 rotation lock (the author, 2026-11-30). Locked, the screen stays which
@@ -39,11 +60,10 @@ way up it is; pressed, it turns with the phone - all four ways,
 upside down too; pressed again, it stays where it is now. First
 launch: locked, portrait. A launch keeps the last one's lock.
 
-**Landscape:** the notation, Edit's row and the kit share the left
-half, in that order; Bars, Metronome and the transport stack on the
-right. The
-notation keeps at least one bar's height; a submenu scrolls inside the
-kit's place.
+**Landscape:** Pattern on the left, the notation drawn to fit its
+height; on the right the sheet open, the screen chosen or the kit
+drawing, then the dashboard and the tabs. A sheet beside Pattern has the
+part's name and ✕ on top, not a second part bar.
 
 ## Notation
 
@@ -112,8 +132,10 @@ holds every value the spec asks for. 4/4 first; other time signatures
 
 ## Metronome
 
-- Turned on and off by the **Metronome** toggle under Start (the user,
-  2026-12-02): off grey, on yellow, its label still readable.
+- Turned on and off by the **Metronome** switch on the dashboard: off
+  grey, on amber, its label still readable. Its level is the Metronome
+  part button's, as a drum's is, against the phone's volume (the user,
+  2026-12-19).
 - It clicks only while playing, together with the pattern - never
   without Start.
 - First launch: 120 BPM, metronome on (the user, 2026-12-02),
@@ -122,25 +144,29 @@ holds every value the spec asks for. 4/4 first; other time signatures
   included, as it was; only playing stops.
 - BPM changes by 1 with - and +, by 5 with -5 and +5. Holding any of
   them keeps changing it, as stock metronomes do (the author,
-  2026-11-30).
-- Subdivision: **4 / 8 / 8т / 16** = one, two, three or four clicks a beat.
-- Sound button cycles through 6 sounds: click; Ableton-style click;
-  cowbell; high clave, as on a CR-78-style drum machine; bongo;
-  electronic - a bright beep, like the user's Nux DP-2000's, that cuts
-  through an acoustic groove. The bar's first beat sounds higher.
+  2026-11-30); a finger that moves is scrolling, and changes nothing.
+- Its sheet, from the Metronome part button: **Pulse** - **4 / 8 / 8т /
+  16** = one, two, three or four clicks a beat - and **Sound**, six
+  buttons: click; Ableton-style click; cowbell; high clave, as on a
+  CR-78-style drum machine; bongo; electronic - a bright beep, like the
+  user's Nux DP-2000's, that cuts through an acoustic groove. The bar's
+  first beat sounds higher.
 - **Tap tempo** sets the BPM from taps, and blinks in time while
   playing: beats brighter, the chosen subdivisions dimmer - whether the
   metronome clicks or not, so it's a metronome to watch.
 
 ## Start/Stop
 
-One button, larger than the others: Start becomes Stop while playing.
+One button, larger than the others, on the dashboard: Start becomes
+Stop while playing.
 
-Under it two toggles, both on at first (the user, 2026-12-02):
+Beside it two switches, both on at first (the user, 2026-12-02):
 **Drums** and **Metronome**. Drums off silences every drum - the kit
 stays dark - while the metronome and the time go on, so the metronome
-can play alone; the Drums fader keeps its place. Like the mixer, a
-launch keeps both, a saved groove neither.
+can play alone. The app has no volume of its own: the drums are as loud
+as the phone's volume, each drum's level against it (the user,
+2026-12-19). Like the mixer, a launch keeps both, a saved groove
+neither.
 
 ## Bar skip
 
@@ -160,11 +186,11 @@ or one of eight variants, each drawn as its bars, ■ played and □ silent
 
 ## Crash
 
-The **Crash** button, last under Kick, or the crash in the kit opens its
-menu. The menu chooses where the crash plays,
-counted in bars of playback, not of the pattern: **never**, **once at
-the start** (the default), **every квадрат** (4 bars), **every 2
-квадрата** (8 bars), and so on. More options may come later.
+The **Crash** part button, or the crash in the kit drawing, opens its
+sheet. It chooses where the crash plays, counted in bars of playback,
+not of the pattern: **Plays** **Never** or **Once at the start** (the
+default), or **Every** **4 bars** (a квадрат), **8 bars** or **16
+bars**. More options may come later.
 
 ## Random
 
@@ -194,10 +220,12 @@ Random off; **◀** brings it back.
   the bars as the ghost notes are, on any 16th or 8th without a snare
   hit - no levels.
 
-## Hi-hat submenu
+## Hi-hat sheet
 
-- **Pulse:** column 1: 4, 8, 16. Column 2: 4т, 8т, 16т. Column 3: 4., 8.
-  The chosen one is highlighted and the notation changes with it. A
+- **Pulse:** one row - **4**, **8**, **16**, then **t** (triplet) and
+  **.** (dotted), which switch each other off; 16 takes no dot, so it's
+  greyed there (the user, 2026-12-19). That makes 4, 8, 16, 4т, 8т, 16т,
+  4. and 8.; the notation changes with the choice. A
   pulse that doesn't divide the bar (4. and 8. in 4/4) runs on across
   the barline, landing somewhere new in each bar of the pattern, and
   starts over with each loop of it (the author, 2026-11-30): 1 bar
@@ -252,7 +280,7 @@ Random off; **◀** brings it back.
   denser; 50% by default. Random and Density share a frame: Density
   acts only on Random (the author, 2026-11-30).
 
-## Snare submenu
+## Snare sheet
 
 - **Time feel** (Russian **Время**, the author, 2026-11-30) - the
   snare's main hits:
@@ -271,15 +299,19 @@ Random off; **◀** brings it back.
   moved hit on an accent leaves the accent (the louder of the two), on
   a ghost note it replaces it.
 
-- **Extra accents** (Russian **Доп. акценты**) a bar: **None** (a
-  groove starts with none), 1, 2, 3 or 4 accented snare hits on the
-  8ths (`и 2 и 3 и 4 и`), added on top of the feel's main hits - never
-  on basic's 2 and 4 or a kick, and never on the 1, which is the
-  kick's. **Generate** places them afresh, one bar's way repeated in
-  every bar (on 8ths free in all of them); **Random** (see above) gives
-  each bar its own. Choosing a count keeps the rule and the placement.
-  Notes tapped in can take the count past 4: the menu then shows it as
-  a number beside the buttons.
+- **Extra accents** (Russian **Доп. акценты**) a bar, 0 to 4 - a
+  groove starts with none: accented snare hits on the 8ths (`и 2 и 3 и
+  4 и`), added on top of the feel's main hits - never on basic's 2 and 4
+  or a kick, and never on the 1, which is the kick's. **Generate**
+  places them afresh, one bar's way repeated in every bar (on 8ths free
+  in all of them); **Random** (see above), in a frame under the count,
+  **Random, each bar its own**, gives each bar its own. Changing the
+  count keeps the rule and the placement. Notes tapped in can take the
+  count past 4.
+
+  Every count in the Snare and Kick sheets is one row: its name (and
+  **Difficulty 2/4** under it where Generate gets harder), **-** n
+  **+**, then **Generate** (the user, 2026-12-19).
 
 - **Ghost notes** (Russian **Призрачные ноты**; the author, 2026-11-30,
   not гоуст-ноты): a count a bar, and **Generate**, one bar's ghost
@@ -302,7 +334,7 @@ Random off; **◀** brings it back.
   whole pattern**: its count, then the buttons. It plays at the level
   shown.
 
-## Kick submenu
+## Kick sheet
 
 - **Base kicks (8ths):** a count the user sets, and **Generate**. On 8ths
   only, inside the bar, on the 8ths the snare doesn't take. The first
@@ -324,18 +356,18 @@ Random off; **◀** brings it back.
 
 ## Notes by hand
 
-**Edit**, in a row right under the notation, lays a grid over the
-notes and takes it away; nothing else turns it on. Every bar stays in
-view and nothing moves or changes size (the user, 2026-12-17). It stays
-apart from the menus: a drum's menu stays open under the kit while
-notes are tapped.
+**✎** (Edit), last in the part bar, lays a grid over the notes; while
+it's on, ✎ gives way to **16** and **✕**, which takes the grid away.
+Nothing else turns it on. Every bar stays in view and nothing moves or
+changes size (the user, 2026-12-17). It stays apart from the sheets: a
+part's sheet opens over it, and the grid is there when it closes.
 
 - A square on each drum's line - hi-hat, snare, kick - in every column,
   the note in its middle: see-through, thin lines between squares, a
   tint of the drum's colour where a note is. On a phone a square is
   about 46 px in a bar of 8ths and 23 px in a bar of 16ths - under the
   40 px of every button, as the notes are spaced (the user's call).
-- **16**, beside Edit, gives an 8ths groove 16ths to tap one in; the
+- **16**, in ✎'s place, gives an 8ths groove 16ths to tap one in; the
   notation takes the finer columns while it's on. A groove with 16ths
   has them anyway, and 16 stays on.
 - Every bar has its squares: stacked, a bar a row; scrolled, side by
@@ -374,7 +406,7 @@ What a tap does to the groove (the user, 2026-12-07 and 2026-12-10):
 - More bars repeat the bars tapped; fewer keep the taps in the bars
   left.
 
-## Sound menu
+## Sound screen
 
 Five preset kits; one choice switches the whole kit - hi-hat, snare,
 kick and crash together - also while the pattern plays:
@@ -391,29 +423,32 @@ Kits are added, deleted and edited on purpose - the author's rule, by
 2026-12-07, after his Nux DP-2000. Recording happens outside the app
 for now.
 
-- **Copy:** the kit playing - a preset too - is copied, files and all,
-  and the copy plays, to be edited. It's named at once - `Rock 2`, the
-  next number free - and **Rename** changes it any time. A new kit is
-  always a copy: there's no empty one (the user, 2026-12-07). Saved
-  kits are listed under the presets, as **My kits**, and chosen the
-  same way.
+The screen, top to bottom (the user, 2026-12-19): **Kit**, the presets
+three a row; **My kits**, the saved kits the same way; then **This
+kit**, a frame round the kit playing.
+
+- **Copy:** **+ Copy**, wide, copies the kit playing - a preset too -
+  files and all, and the copy plays, to be edited. It's named at once -
+  `Rock 2`, the next number free. A new kit is always a copy: there's
+  no empty one (the user, 2026-12-07).
+- **A saved kit** also has its name with **Rename**, **Delete** beside
+  Copy (two presses to be sure), and **Where there's no file**: the
+  preset that plays for a drum without a file, in one row.
 - **Kept at once:** every change to a kit is kept as it's made, as on
   the DP-2000 - no Save or Cancel (the user, 2026-12-07).
-- **The kit playing's files:** the Sound menu lists the kit playing's
-  files - the snare's ghost too - each with a button to pick it and one
-  to remove it; the preset playing where there's no file. A saved kit
-  also has its fill, Rename, and Delete, two presses to be sure.
+- **A sound per drum:** each drum's sheet has its **⤓** at the top,
+  naming the file playing, or the fill's preset where there's none -
+  the snare two, normal and ghost. It picks the file into the kit
+  playing - a preset too, as its edit (the user, 2026-12-07); **✕**
+  beside a file takes it out. A file that won't load says why under
+  them. Sound itself lists no files: a line in This kit says where they
+  are.
 - **Presets are editable and restorable:** a file picked while a preset
   plays edits the preset; it stays the preset, marked `Rock *`, and
   plays its edits whenever chosen. Removing its last file makes it the
   factory preset again. **Restore factory presets**, under the presets,
   shown while any is edited, takes them all back at once, two presses to
   be sure (the user, 2026-12-07). Saved kits stay as they are.
-
-- **A sound per drum:** each drum's row has a load button; it picks the
-  drum's normal file into the kit playing - a preset too, as its edit
-  (the user, 2026-12-07). A file that won't load says why under the
-  rows.
 
 The app ships only its own synthesized sounds; any other sound is the
 user's, added by them (the author, by 2026-12-07).
@@ -431,22 +466,26 @@ More layers (hard, soft) may come later.
 
 ## Saved grooves
 
-The **Grooves** button, between Sound and Settings, opens their menu
-(the user, 2026-11-30):
+The **Grooves** screen (the user, 2026-12-19):
 
-- **Save:** a name, and the groove playing is saved under it as a new
-  one.
-- **My grooves:** every saved groove, oldest first. A name opens it -
-  while playing too, at once; **Delete** asks once more first.
+- **Open now:** the saved groove last opened or saved, in a frame -
+  `Changed since saved` once the groove playing differs from it, and
+  then **Save over it**, which keeps its name. A launch keeps which one
+  is open, and whether it changed.
+- **Save as a new groove:** a name, and the groove playing is saved
+  under it as a new one, open from then on.
+- **My grooves**, newest first, the open one marked **Open**. A name
+  opens it - while playing too, at once; **✕** deletes it, asking once
+  more first. Deleting the open one leaves none open.
 
 A saved groove keeps the pattern and how it's played: its hits exactly
 as they were, every menu's choices, the notes set by hand, bars, Bar
 skip, the crash, the swing and the BPM. Not the kit, mixer, metronome
 or theme - those stay as they are.
 
-## Settings menu
+## Settings screen
 
-Next to Sound. (The user, 2026-11-30: it holds the theme too; there's
+The last tab. (The user, 2026-11-30: it holds the theme too; there's
 no Color button.)
 
 - **Theme:** eight to pick from, shown as swatches - four dark,
@@ -469,14 +508,21 @@ A realistic photo of a real kit in a good-looking recording studio. While
 playing, the hi-hat, snare, kick and crash each light up in their colour
 as they're heard, as in EZdrummer or Addictive Drums: brighter for an
 accent, dimmer for a ghost note, fading within a moment. A drum that
-isn't heard - muted, soloed out, its fader down, a silent bar - stays
+isn't heard - muted, soloed out, its level down, a silent bar - stays
 dark. Until there's a photo we may
 ship, a drawing of our own stands in.
+
+The drawing shows on Pattern with the notation in one line, under it;
+stacked, the notation takes its place. In landscape it's on the right
+while no sheet or other screen is. A tap on a drum opens its sheet, as
+its part button does; the drum whose sheet is open is picked out, the
+others dim. Its tap zones follow the drawing - the snare's whole head is
+the snare's - each about 50 px across on a phone (the user, 2026-12-19).
 
 ## Open questions
 
 For the author. Answers replace the question with the rule.
 
 None open. The last, triplet pulses (2) and swing (6), are rules under
-*Hi-hat submenu* since 0.5.0; from then on what's built stands, and the
+*Hi-hat sheet* since 0.5.0; from then on what's built stands, and the
 author's feedback comes when he has some (the user, 2026-12-17).

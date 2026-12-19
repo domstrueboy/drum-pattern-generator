@@ -117,10 +117,14 @@ writes them to `samples/` to judge by ear.
   upgraded as JSON before it's parsed. Within v2 a field is only added
   (with a default, left out while empty) or dropped, never changed in
   meaning: no v3 for a new setting.
-- **`state.json`:** the groove plus metronome, mixer, kit choice, theme,
-  view and settings, written a second after a change, whole, only when
-  it differs. A launch brings back what checks out and never starts
-  playing.
+- **The open groove:** the saved groove last opened or saved, kept as
+  the session packed it then. *Changed since saved* is the groove packed
+  now against it, so stepping Random away and back reads unchanged.
+- **`state.json`:** the groove plus the open groove's id, metronome,
+  mixer, kit choice, theme, view and settings, written a second after a
+  change, whole, only when it differs. A launch brings back what checks
+  out and never starts playing; the open groove is packed from its file
+  again, so a launch still knows whether it changed.
 
 ## Notes by hand (`taps.rs`)
 
@@ -157,6 +161,22 @@ places kept empty. The looper's way in, `Groove`, passes none.
   note in the middle of its column, the drums' lines a column apart, so
   Edit's squares lie on the notes and nothing moves when it opens.
 
+## The UI (`app/src`)
+
+The layers and their rules are in AGENTS.md (*UI*). How the parts that
+aren't plain work:
+
+- **A press decided on movement.** `useHold` (BPM's buttons) steps at
+  once only for a mouse; a finger waits until it lifts or holds still,
+  and moving more than 10 px is a scroll, not a press.
+  `useLevelDrag` (the part buttons): past 8 px vertically it's a level
+  slide, 150 px for 0-100 %, sent as the finger moves; a tap opens the
+  sheet, from the click only, so a slide never opens it.
+- **`useNav`** keeps the tab, the sheet and Edit, and decides what Back
+  closes; a sheet belongs to its screen and closes with it.
+- **The bar on screen** in one line is read from the notation's scroll;
+  the bar playing from the playhead.
+
 ## Android
 
 From the step 1 spike (branch `spike/tauri-android`, kept, never merged)
@@ -174,4 +194,5 @@ and the phone builds since.
 | The test phone's screen is 369 CSS px wide, about 353 inside a row's padding | Rows are laid out for it |
 | Edge to edge, the web view's safe-area insets cover only the camera | `MainActivity` reports the system bars' room (`DpgInsets`, CSS px); `main.ts` sets `--bar-*`; `base.css` pads by the larger of the two |
 | Rotation | `DpgOrientation`: the padlock holds one of four rotations or lets the sensor turn the screen |
+| Back | `MainActivity` asks the page first (`window.dpgBack`, set by `useBackButton`): a sheet, Edit or a screen to close says so, and only `false` leaves the app |
 | `tauri android build/dev` symlinks the library into `jniLibs`, which Windows refuses without Developer Mode | Turn it on, or copy the `.so` (README) |

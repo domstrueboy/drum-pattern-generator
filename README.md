@@ -1,29 +1,34 @@
 # Drum Pattern Generator
 
 A phone app for drummers and anyone learning the kit: generate a groove,
-read it, hear it, practise it. One screen, as simple as a metronome.
-Android first, iOS later.
+read it, hear it, practise it. The groove on one screen, as simple as a
+metronome. Android first, iOS later.
 
-**Status:** 0.6.0, on Android and Windows. What's left is in
+**Status:** 0.7.0, on Android and Windows. What's left is in
 [PLAN.md](PLAN.md); how it works is in [docs/design.md](docs/design.md).
 
 What the app does now:
 
-- A groove in notation (VexFlow), stacked or scrolled, with the count,
-  the note values and konnakol, and a playhead.
-- Each part from its menu: the hi-hat's pulse (straight, triplet,
-  dotted), swing and accents; the snare's feel, accents and ghost notes;
-  base, extra and Random kicks - Generate harder each press, Random with
-  back and forward.
-- **Edit**, under the notation: a grid over the notes to tap them in
-  and away, the menus' counts following.
-- A metronome with six sounds, Tap tempo that blinks in time, Bar skip,
-  the crash, a mixer with solo and mute.
+- Four screens - Pattern, Sound, Grooves, Settings - over a dashboard
+  with the tempo, Tap tempo, Start and the Drums and Metronome switches.
+- A groove in notation (VexFlow), stacked or in one line, with the
+  count, the note values and konnakol, a playhead, and which bar is on
+  screen.
+- A part bar: a tap opens a part's sheet, a slide sets its level. The
+  hi-hat's pulse (straight, triplet, dotted), swing and accents; the
+  snare's feel, accents and ghost notes; base, extra and Random kicks -
+  Generate harder each press, Random with back and forward; the crash;
+  the metronome's pulse and six sounds.
+- **Edit** (✎): a grid over the notes to tap them in and away, the
+  counts following.
+- The Bars sheet: the length, Bar skip, the view.
 - Five synthesized kits, each editable and restorable, and kits of your
-  own: Copy the kit playing, load a drum's sound from its row.
-- Saved grooves; the screen as it was at the next launch; eight
-  themes; Russian or English; portrait and landscape with a rotation
-  lock.
+  own: Copy the kit playing, load a drum's sound in its sheet, solo and
+  mute.
+- Saved grooves, with the open one and whether it changed since; the
+  screen as it was at the next launch; eight themes, dark and light;
+  Russian or English; portrait and landscape with a rotation lock;
+  Android's Back.
 
 To run the app on a desktop: `pnpm install`, then `pnpm tauri dev`, in
 `app/` from a Windows terminal. `pnpm test` there runs the UI's tests.
@@ -115,3 +120,4 @@ Each one an APK (arm64) and a Windows setup, sent to the author with
 | 0.4.0 | 2026-12-07 | Half and double time move only the snare; presets edited and restored, Copy, a load button on each drum's row |
 | 0.5.0 | 2026-12-17 | Swing, the triplet grid, konnakol following the brackets |
 | 0.6.0 | 2026-12-17 | Notes by hand: Edit's grid over the notation, spaced in time |
+| 0.7.0 | 2026-12-19 | The UI rebuilt: tabs over a dashboard, a part bar with sheets, Sound and Grooves screens, the Bars sheet, Back |

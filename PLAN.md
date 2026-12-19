@@ -8,7 +8,7 @@ README.
 ## Product
 
 - **For drummers and learners:** generate a groove, read it, hear it,
-  practise it. One screen, metronome-simple.
+  practise it. The groove on one screen, metronome-simple.
 - **The author is a musician**, not a developer: the spec is his, the
   code is ours. Questions about behaviour go to him through the spec's
   *Open questions*.
@@ -40,7 +40,7 @@ Settled; worth not re-litigating without a new reason.
   table). The model carries a time signature: 4/4 first, others later.
 - **A kit is data:** each instrument holds 1 or 2 samples (one played
   louder and quieter, or separate normal and ghost - see the spec's
-  Sound menu); the format leaves room for more layers. Built-in
+  Sound screen); the format leaves room for more layers. Built-in
   presets are kits shipped with the app; user kits are the same thing
   loaded from files. Synthesized presets (Electro, Hip-hop) are rendered
   into buffers at load, so the engine only ever plays buffers.
@@ -78,24 +78,24 @@ Settled; worth not re-litigating without a new reason.
 
 ## Roadmap
 
-Ordered. One step at a time, each a commit. Steps 1-11, 14 and 17 are
-done: what they built is in README, how it works in
+Ordered. One step at a time, each a commit. Steps 1-11, 14, 15 and 17
+are done: what they built is in README, how it works in
 [docs/design.md](docs/design.md), and git keeps their history.
 
 ### Next session - start here
 
-1. **0.6.0 is built** (2026-12-17): the user sends it. The author's
-   feedback comes when he has some.
-2. **Step 17 is done** (2026-12-18): a second code and plan review,
-   every finding fixed - among them a tap on a note a raised count had
-   placed, which now takes one from the count.
-3. **Steps 15a and 15b are done** (2026-12-19): the walk-through and the
-   mockups, every area picked. 15c.1 to 15c.5 - the groundwork, the
-   shell, the part sheets, the Sound and Grooves screens, Bars and the
-   rest - are built: the user checks them on the phone. Next:
-   **15c.6**, the spec, README, AGENTS.md and a version. Steps
-   12, 13 and 16 come at the end, once the app is ready for normal use
-   (the user, 2026-12-17).
+1. **0.7.0 is built** (2026-12-19): the UI rebuilt in step 15; the
+   user sends it. The author's feedback comes when he has some.
+2. **Step 15 is done** (2026-12-19): the walk-through, seven rounds of
+   mockups picked by the user (the design canvas,
+   https://claude.ai/artifact/GV1uo8Y6QFG2gTotAbXKiD, private), and the
+   build in six steps. What it built is in the spec (*Layout* and on),
+   the UI's rules in AGENTS.md; the agent's notes are in
+   `.claude/plans/ux-15a.md` to `ux-15c.md`.
+3. **Nothing ordered is left** before steps 12, 13 and 16, which wait
+   until the app is ready for normal use (the user, 2026-12-17). Next is
+   the user's call: the author's feedback on 0.7.0, or something from
+   *Later*.
 
 Still the user's to say: step 14's tap rules were the agent's choices,
 "for the user to check" - they are in docs/design.md (*Notes by hand*).
@@ -107,78 +107,6 @@ How to check and build (Windows side, from WSL through
 phone build is the Developer Mode workaround in README (copy the `.so`, then
 `gradlew --no-daemon assembleArm64Debug -x rustBuildArm64Debug`, then
 `adb install -r`).
-
-### 15. A UI/UX session
-
-Asked by the user (2026-12-07), once every function is in: the agent
-studies how the app is used and suggests a smoother, more convenient
-UI. No code until the user picks.
-
-| Sub-step | What |
-|---|---|
-| 15a | **The walk-through** - done 2026-12-19: the main tasks on the test phone, 18 findings ranked |
-| 15b | **The variants** - done 2026-12-19: six rounds of mockups, each picked by the user. The drawings: the design canvas https://claude.ai/artifact/GV1uo8Y6QFG2gTotAbXKiD (private) |
-| 15c | **The build**, in the steps below |
-
-What 15b picked (the user, 2026-12-19):
-
-- **Tabs and a dashboard.** Tabs Pattern, Sound, Grooves, Settings over
-  a dashboard fixed at the bottom: −5 − BPM + +5, Tap tempo, Start,
-  then Drums and Metronome as on/off switches only. No faders: the
-  drums' loudness is the phone's volume.
-- **The part bar** on Pattern: Hi-hat, Snare, Kick, Crash, Metronome,
-  ✎ (Edit). A tap opens the part's sheet; a vertical slide sets its
-  level, the fill shows it (not Crash).
-- **A part's menu is a sheet** over the notation, as tall as its menu,
-  the tabs hidden while it's open; its top row has the drum's ⤓ with
-  the file's name (Snare: Normal and Ghost), S and M.
-- **Hi-hat:** the pulse in one row (4 · 8 · 16 · t · .), Swing 8 and 16
-  blocks, Accents, Random with Density in one frame.
-- **Snare, Kick:** one count row everywhere (name, Difficulty under it,
-  − n +, Generate) - Extra accents lose None/1-4 - and one Random frame.
-- **Metronome:** its sheet holds the pulse and the sound; its level is
-  on its button, relative to the phone's volume.
-- **The kit drawing** shows only with the notation in one line.
-- **Sound:** kits, my kits, this kit (Rename, + Copy first, Delete),
-  the fill in one row; each drum's files move to its sheet.
-- **Grooves:** "Open now" with the open groove, "changed since saved"
-  and Save over it; Save as new; the list newest first, the open one
-  marked.
-- **Back** closes the sheet, then Edit, then goes to Pattern, then
-  leaves the app.
-
-Defaults taken for what wasn't drawn (the user, 2026-12-19):
-landscape puts the notation on the left, the screen or sheet and the
-dashboard on the right; with Edit on, ✎ turns into 16 and ✕; Bars and
-Bar skip (#15) get a mockup before step 15c.5; Restore factory presets
-stays, shown while a preset is edited; the pure TS gets vitest tests in
-sibling files (`pulse.test.ts`).
-
-**The UI's architecture** (15c), to go into AGENTS.md at 15c.6:
-
-| Layer | Folder | Rule |
-|---|---|---|
-| Domain helpers | `src/domain/` | Pure TS, no Vue: `parts.ts` (the five parts, their colour, fader, S/M, layers), `pulse.ts`, `look.ts`, `notation/` |
-| Stores | `src/stores/` | `useSession` (the snapshot, `send`, `useSessionState()`), `useNav` (tab, sheet, Edit, what Back closes) - the only UI state outside a component |
-| Composables | `src/composables/` | One element's behaviour: `useHold`, `useLevelDrag`, `useConfirm`, `usePlayhead`, `useTheme`, `useBackButton` |
-| Controls | `src/ui/` | Props in, events out, never send: `ChoiceRow`, `Stepper`, `CountRow`, `RandomFrame`, `PartButton`, `ToggleButton`, `LoadButton`, `Slider`, `Field`, `Frame` |
-| Pieces, sheets, screens | `src/pattern/`, `src/sheets/`, `src/screens/` | Read the session through `useSessionState()`, send commands; no `s` prop through the tree |
-| Shell | `src/shell/` | `AppShell`, `Dashboard`, `TabBar`, `Sheet`: the only place that knows the layout and the orientation |
-
-No `:deep()` across components; colour tokens say what they mean
-(`--chosen`, `--on`, `--part`) in both kinds of theme.
-
-"Findings" are the numbers in 15a's ranked list (the agent's notes,
-`.claude/plans/ux-15a.md`, with the screenshots).
-
-| Step | What | Findings | Size |
-|---|---|---|---|
-| 15c.1 | **Groundwork** - built 2026-12-19: the folders; `useSessionState`, `useNav` (in place of `useMenu`, `useEdit`); `parts.ts`; semantic colour tokens; `useHold` decides a press from a scroll; the first controls (`ChoiceRow`, `Stepper`, `Field`, `Frame`, `ToggleButton`), today's menus moved onto them; vitest. Looks as today but for the two fixes | 3, 18 | M |
-| 15c.2 | **The shell** - built 2026-12-19: `AppShell`, `Dashboard`, `TabBar`, the four screens, `Sheet`, the part bar with `useLevelDrag`; today's menus inside the new sheet and screens; Android Back (`MainActivity.kt` asks `window.dpgBack`). Rust: the Drums fader goes (an old settings file still loads; the engine's drums bus stays at its default). `KitPanel`, `MenuHost`, `MenuPanel`, `TransportRow`, `MetronomeRow`, `LevelFader`, `EditBar` gone. Landscape is basic: the part bar shows twice while a sheet is open, for 15c.5 | 1, 2, 4, 5, 12, 13, 16, 17 | L |
-| 15c.3 | **The part sheets** - built 2026-12-19: Hi-hat (pulse in one row, swing, Random frame with Density) fits without scrolling; Snare, Kick (round 6's count rows and Random frames), Crash (Plays, Every), Metronome (six sounds; Rust: `metronomeSound` names the sound); `CountRow`, `RandomFrame`, `Slider`, `pulse.ts`. A part button's tap now comes from its click: on the phone the 15c.2 one didn't open the sheet | 6, 8, 11, 14 | M |
-| 15c.4 | **Sound and Grooves screens** - built 2026-12-19: Sound as round 4 (kits and my kits in grids of three, This kit with Rename, + Copy, Delete, the fill in one row); a drum's file is removed by a ✕ beside its ⤓ in the sheet (not drawn: the files' list was the only place); Grooves with Open now, Changed since saved, Save over it, the list newest first. Rust: `openGroove { id, changed }` in the snapshot, kept across launches; `saveGrooveOver` | 7, 10 | M |
-| 15c.5 | **Bars and the rest** - built 2026-12-19: round 7's B - one Bars button ("4 bars · Skip 2-1") opens the Bars sheet (length; Bar skip Off and its eight variants drawn ■ □, no invert; the view), so no "Ba…"; in one line "Bar n of m" with dots, the bar on screen and the bar playing; landscape: the part bar once (a sheet beside it has the part's name), the kit drawing on the right, the shell tells the notation to fit; every screen checked in a light theme in the mock (nothing dark left). The kit's tap zones (#14) follow the drawing: the snare's whole head is the snare's | 9, 14, 15, 18 | M |
-| 15c.6 | **Spec and release:** spec.md (layout, transport, kit, metronome, saved grooves), README, AGENTS.md's UI rules, a version | - | S |
 
 ### At the end: once the app is ready for normal use
 
@@ -218,8 +146,7 @@ To settle on the way:
 - **What may be sold.** Only sounds we may ship (rule 5): a kit sold
   inside the app needs its own licence.
 - **If the app goes free with a paid unlock,** what's locked shapes the
-  screen - noted when step 15 makes its choice, though 16 now comes
-  after it.
+  screen - step 15's screens were drawn without a lock in mind.
 
 ## Later (unordered)
 
@@ -228,7 +155,7 @@ To settle on the way:
   loading - and a level per file: the user's own samples play quieter
   than the presets (the user, 2026-12-10). Options: a gain per file in
   `kit.json`, set by ear; or each file matched to the presets' level on
-  loading. The drum's fader only moves all of its sounds together.
+  loading. The drum's level only moves all of its sounds together.
 - **Modes** (the user, 2026-12-10), one app, chosen at the start or in
   Settings:
   - *Pattern notes* - today's: generate, read and practise a groove.
