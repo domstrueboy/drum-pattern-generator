@@ -3,30 +3,30 @@
 // plays at once if playing - or delete it. A saved groove keeps the
 // pattern and the tempo, not the kit, mixer or metronome.
 import { computed, ref } from "vue";
+import { useConfirm } from "../composables/useConfirm";
 import { useLabels } from "../labels";
-import type { SessionState } from "../session";
-import { useConfirm } from "../useConfirm";
-import { useSession } from "../useSession";
-import ErrorLine from "./ErrorLine.vue";
+import { useSession, useSessionState } from "../stores/useSession";
+import ErrorLine from "../ui/ErrorLine.vue";
+import Field from "../ui/Field.vue";
+import NameField from "../ui/NameField.vue";
 import MenuPanel from "./MenuPanel.vue";
-import NameField from "./NameField.vue";
 
-const props = defineProps<{ s: SessionState }>();
-const { send, state } = useSession();
+const s = useSessionState();
+const { send } = useSession();
 const t = useLabels();
 
 // The name is typed here and sent with Save; a save that worked clears it.
 const name = ref("");
 async function save() {
   await send({ type: "saveGroove", name: name.value });
-  if (!state.value?.session?.groovesError) name.value = "";
+  if (!s.value.groovesError) name.value = "";
 }
 
 // Delete takes two presses.
 const { armed, press } = useConfirm((id) => send({ type: "deleteGroove", id }));
 
 const error = computed(() => {
-  const e = props.s.groovesError;
+  const e = s.value.groovesError;
   if (!e) return null;
   return e.kind === "noName" ? t.groovesErrors.noName : t.groovesErrors.storage(e.detail);
 });
@@ -40,8 +40,7 @@ const error = computed(() => {
 
     <ErrorLine :text="error" />
 
-    <div v-if="s.grooves.length" class="field">
-      <span class="caption">{{ t.myGrooves }}</span>
+    <Field v-if="s.grooves.length" :caption="t.myGrooves">
       <div v-for="g in s.grooves" :key="g.id" class="groove">
         <button class="groove-name" :title="t.open" @click="send({ type: 'openGroove', id: g.id })">
           {{ g.name }}
@@ -50,7 +49,7 @@ const error = computed(() => {
           {{ armed === g.id ? t.deleteSure : t.delete }}
         </button>
       </div>
-    </div>
+    </Field>
   </MenuPanel>
 </template>
 

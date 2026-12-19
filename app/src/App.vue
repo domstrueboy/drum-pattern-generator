@@ -9,25 +9,20 @@ import MetronomeRow from "./components/MetronomeRow.vue";
 import NotationView from "./components/NotationView.vue";
 import EditBar from "./components/EditBar.vue";
 import TransportRow from "./components/TransportRow.vue";
+import { usePlayhead } from "./composables/usePlayhead";
+import { useTheme } from "./composables/useTheme";
+import { ROTATIONS } from "./domain/session";
 import { setLanguage } from "./labels";
-import { LOOKS } from "./look";
-import { ROTATIONS } from "./session";
-import { usePlayhead, useRefresh, useSession } from "./useSession";
+import { useRefresh, useSession } from "./stores/useSession";
 
 const { state } = useSession();
 useRefresh();
 
-// The session's part, once an output has opened.
+// The session's part, once an output has opened: the guard for every
+// component below, which read it themselves.
 const s = computed(() => state.value?.session ?? null);
 
-// Settings' theme: its colours, and dark ink on a light one.
-watchEffect(() => {
-  const look = LOOKS[s.value?.theme ?? "black"];
-  const root = document.documentElement;
-  root.style.setProperty("--bg", look.from);
-  root.style.setProperty("--bg-to", look.to);
-  root.dataset.theme = look.light ? "light" : "dark";
-});
+useTheme(() => s.value?.theme);
 
 // Settings' language, every label at once.
 watchEffect(() => setLanguage(s.value?.language ?? "phone"));
@@ -51,13 +46,13 @@ const playhead = usePlayhead(() => s.value?.playing ?? false);
     <p v-if="state?.error" class="error">{{ state.error }}</p>
     <div v-if="s" class="screen">
       <div class="area-controls">
-        <BarsRow :s="s" />
-        <MetronomeRow :s="s" />
-        <TransportRow :s="s" :blink="playhead?.blink ?? 0" />
+        <BarsRow />
+        <MetronomeRow />
+        <TransportRow :blink="playhead?.blink ?? 0" />
       </div>
-      <NotationView class="area-notation" :s="s" :playhead="playhead" />
-      <EditBar class="area-edit" :s="s" />
-      <KitPanel class="area-kit" :s="s" :lit="playhead?.lit ?? null" />
+      <NotationView class="area-notation" :playhead="playhead" />
+      <EditBar class="area-edit" />
+      <KitPanel class="area-kit" :lit="playhead?.lit ?? null" />
     </div>
     <p v-if="state && !state.error" class="status">
       {{ state.device }} · {{ state.rate }} Hz ·
@@ -109,10 +104,7 @@ main {
     grid-area: controls;
     min-height: 0;
     overflow-y: auto;
-  }
-
-  .area-controls :deep(.row) {
-    padding: 4px 8px;
+    --row-padding: 4px 8px;
   }
 
   .area-notation {

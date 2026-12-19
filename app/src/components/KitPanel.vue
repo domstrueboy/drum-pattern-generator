@@ -6,29 +6,28 @@
 // so the kit, the buttons and the faders stay where they are. While
 // playing, the drawing lights each drum as it's heard.
 import { computed } from "vue";
-import { DRUMS, INSTRUMENTS, color, label, markedLabel } from "../instruments";
+import { DRUMS, INSTRUMENTS, color, label, markedLabel } from "../domain/parts";
+import type { Lit } from "../domain/session";
 import { crashLabel, useLabels } from "../labels";
-import type { Instrument, Lit, SessionState } from "../session";
-import { type Menu, useMenu } from "../useMenu";
-import { useSession } from "../useSession";
+import { useNav } from "../stores/useNav";
+import { useSession, useSessionState } from "../stores/useSession";
+import ToggleButton from "../ui/ToggleButton.vue";
 import KitDrawing from "./KitDrawing.vue";
 import KitErrorLine from "./KitErrorLine.vue";
 import LevelFader from "./LevelFader.vue";
 import MenuHost from "./MenuHost.vue";
 
-defineProps<{ s: SessionState; lit: Lit | null }>();
+defineProps<{ lit: Lit | null }>();
+const s = useSessionState();
 const { send, pickSample } = useSession();
-const { menu, open } = useMenu();
+const { menu, toggleMenu: pick } = useNav();
 const t = useLabels();
 
 /** The drum whose menu is open, if it's a drum's. */
-const drum = computed(() =>
-  (INSTRUMENTS as Menu[]).includes(menu.value as Menu) ? (menu.value as Instrument) : null,
-);
-
-function pick(which: Instrument) {
-  open(menu.value === which ? null : which);
-}
+const drum = computed(() => {
+  const open = menu.value;
+  return INSTRUMENTS.find((i) => i === open) ?? null;
+});
 </script>
 
 <template>
@@ -64,35 +63,37 @@ function pick(which: Instrument) {
 
     <div v-for="(i, row) in DRUMS" :key="i" class="mix" :style="{ gridRow: row + 1 }">
       <LevelFader
+        class="narrow"
         :value="s.mixer[i].level"
         :color="color(i)"
         :label="t.instruments[i]"
         @change="(position) => send({ type: 'fader', fader: i, position })"
       />
-      <button
+      <ToggleButton
         class="square"
-        :class="{ on: s.mixer[i].solo }"
+        :on="s.mixer[i].solo"
         :aria-label="t.solo"
         :title="t.solo"
-        @click="send({ type: 'solo', instrument: i })"
+        @toggle="send({ type: 'solo', instrument: i })"
       >
         S
-      </button>
-      <button
+      </ToggleButton>
+      <ToggleButton
         class="square"
-        :class="{ muted: s.mixer[i].mute }"
+        :on="s.mixer[i].mute"
+        tone="stop"
         :aria-label="t.mute"
         :title="t.mute"
-        @click="send({ type: 'mute', instrument: i })"
+        @toggle="send({ type: 'mute', instrument: i })"
       >
         M
-      </button>
+      </ToggleButton>
     </div>
     <span class="rule">{{ crashLabel(s.crash) }}</span>
 
     <!-- A file loaded from a drum's row says here why it wouldn't; the Sound menu says it itself. -->
     <KitErrorLine v-if="menu !== 'sound'" class="error" :error="s.kitError" />
-    <MenuHost class="menu" :s="s" />
+    <MenuHost class="menu" />
   </div>
 </template>
 
@@ -171,7 +172,8 @@ function pick(which: Instrument) {
   min-width: 0;
 }
 
-.mix :deep(.fader) {
+/* Narrower than a fader's own minimum, to fit S and M beside it. */
+.mix .narrow {
   min-width: 48px;
 }
 
@@ -183,11 +185,6 @@ function pick(which: Instrument) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.muted {
-  background: var(--stop);
-  color: white;
 }
 
 .error {

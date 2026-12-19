@@ -3,15 +3,18 @@
 // Random giving each bar its own; ghost notes, Generate repeating one
 // bar's a level harder each press, and in a frame Random's count spread
 // over the whole pattern, at the level reached.
-import { markedLabel } from "../instruments";
+import { markedLabel } from "../domain/parts";
+import type { Feel } from "../domain/session";
 import { countLabel, useLabels } from "../labels";
-import type { Feel, SessionState } from "../session";
-import { useSession } from "../useSession";
-import CountStepper from "./CountStepper.vue";
+import { useSession, useSessionState } from "../stores/useSession";
+import ChoiceRow from "../ui/ChoiceRow.vue";
+import Field from "../ui/Field.vue";
+import Frame from "../ui/Frame.vue";
+import Stepper from "../ui/Stepper.vue";
 import MenuPanel from "./MenuPanel.vue";
 import RandomStepper from "./RandomStepper.vue";
 
-defineProps<{ s: SessionState }>();
+const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
 const feels: Feel[] = ["basic", "half", "double"];
@@ -22,37 +25,29 @@ const MOST = accents[accents.length - 1];
 
 <template>
   <MenuPanel :title="markedLabel(t, s, 'snare')" color="var(--snare)">
-    <div class="field">
-      <span class="caption">{{ t.feel }}</span>
-      <div class="options">
-        <button
-          v-for="f in feels"
-          :key="f"
-          :class="{ selected: s.snare.feel === f }"
-          @click="send({ type: 'feel', feel: f })"
-        >
-          {{ t.feels[f] }}
-        </button>
-      </div>
-    </div>
-    <div class="field">
-      <span class="caption">{{ t.extraAccents }}</span>
-      <div class="options">
-        <button
-          v-for="n in accents"
-          :key="n"
-          :class="{ selected: s.snare.accents.high === n, square: n > 0 }"
-          @click="send({ type: 'accents', count: n })"
-        >
-          {{ n === 0 ? t.none : n }}
-        </button>
+    <Field :caption="t.feel">
+      <ChoiceRow
+        :options="feels"
+        :value="s.snare.feel"
+        :label="(f) => t.feels[f]"
+        @choose="(feel) => send({ type: 'feel', feel })"
+      />
+    </Field>
+    <Field :caption="t.extraAccents">
+      <ChoiceRow
+        :options="accents"
+        :value="s.snare.accents.high"
+        :label="(n) => (n === 0 ? t.none : String(n))"
+        :square="(n) => n > 0"
+        @choose="(count) => send({ type: 'accents', count })"
+      >
         <span
           v-if="s.snare.accents.low < s.snare.accents.high || s.snare.accents.high > MOST"
           class="level"
         >
           {{ countLabel(s.snare.accents.low, s.snare.accents.high) }}
         </span>
-      </div>
+      </ChoiceRow>
       <div class="options">
         <button :disabled="s.snare.accents.high === 0" @click="send({ type: 'generateAccents' })">
           {{ t.generate }}
@@ -63,11 +58,10 @@ const MOST = accents[accents.length - 1];
           :disabled="s.snare.accents.high === 0"
         />
       </div>
-    </div>
-    <div class="field">
-      <span class="caption">{{ t.ghosts }}</span>
+    </Field>
+    <Field :caption="t.ghosts">
       <div class="options">
-        <CountStepper
+        <Stepper
           :value="s.snare.ghosts"
           :min="0"
           :max="s.limits.count"
@@ -81,12 +75,11 @@ const MOST = accents[accents.length - 1];
           {{ t.difficulty }} {{ s.snare.ghostLevel }}/{{ s.limits.ghostLevels }}
         </span>
       </div>
-    </div>
-    <div class="frame">
-      <div class="field">
-        <span class="caption">{{ t.wholePattern }}</span>
+    </Field>
+    <Frame color="var(--snare)">
+      <Field :caption="t.wholePattern">
         <div class="options">
-          <CountStepper
+          <Stepper
             :value="s.snare.ghostRandomCount"
             :min="1"
             :max="s.limits.count"
@@ -95,7 +88,7 @@ const MOST = accents[accents.length - 1];
           />
           <RandomStepper part="ghosts" :random="s.snare.ghostRandom" />
         </div>
-      </div>
-    </div>
+      </Field>
+    </Frame>
   </MenuPanel>
 </template>

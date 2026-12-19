@@ -1,9 +1,13 @@
-import { onMounted, onUnmounted, ref, watch } from "vue";
+// The session as the screen sees it: the latest snapshot from Rust, and
+// the commands that change it. One for the whole screen.
+import { computed, onMounted, onUnmounted, ref, type ComputedRef } from "vue";
 import { invoke } from "@tauri-apps/api/core";
-import type { AppSnapshot, Command, Instrument, Layer, Playhead } from "./session";
+import type { AppSnapshot, Command, Instrument, Layer, SessionState } from "../domain/session";
 
-// One snapshot for the whole screen: every component reads the same one.
 const state = ref<AppSnapshot | null>(null);
+// The last session seen: kept while a lost output reopens, so nothing
+// under the screen's guard ever reads `null`.
+const session = ref<SessionState | null>(null);
 
 // Calls can resolve out of order - a refresh after a newer command - so
 // one taken before the snapshot shown is dropped. Rust numbers them.
@@ -11,6 +15,7 @@ async function call(name: string, args?: Record<string, unknown>) {
   const snapshot = await invoke<AppSnapshot>(name, args);
   if (state.value && snapshot.seq < state.value.seq) return;
   state.value = snapshot;
+  if (snapshot.session) session.value = snapshot.session;
 }
 
 async function send(command: Command) {
@@ -26,9 +31,22 @@ async function refresh() {
   await call("snapshot");
 }
 
-/** The session's latest snapshot, and a way to send it commands. */
+/** The whole snapshot - the output's state and the session, if it has opened - and the commands. */
 export function useSession() {
   return { state, send, pickSample };
+}
+
+const sessionState = computed(() => {
+  if (!session.value) throw new Error("useSessionState: no session yet");
+  return session.value;
+});
+
+/**
+ * The session, for every component under the screen's guard (which
+ * shows them only once an output has opened): never `null` there.
+ */
+export function useSessionState(): ComputedRef<SessionState> {
+  return sessionState;
 }
 
 /**
@@ -43,34 +61,4 @@ export function useRefresh() {
     timer = window.setInterval(refresh, 1000);
   });
   onUnmounted(() => window.clearInterval(timer));
-}
-
-/**
- * The playhead, asked of Rust once a screen frame while `playing` is
- * true; `null` while stopped. Rust places it, latency and all; this only
- * fetches it.
- */
-export function usePlayhead(playing: () => boolean) {
-  const playhead = ref<Playhead | null>(null);
-  // Each Start begins a new loop; a loop from before a quick Stop and
-  // Start sees it is stale and ends, so only one ever asks.
-  let loop = 0;
-  async function frame(mine: number) {
-    if (mine !== loop) return;
-    const p = await invoke<Playhead | null>("playhead");
-    if (mine !== loop) return;
-    playhead.value = p;
-    requestAnimationFrame(() => frame(mine));
-  }
-  watch(
-    playing,
-    (on) => {
-      const mine = ++loop;
-      if (on) requestAnimationFrame(() => frame(mine));
-      else playhead.value = null;
-    },
-    { immediate: true },
-  );
-  onUnmounted(() => loop++);
-  return playhead;
 }

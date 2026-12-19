@@ -26,7 +26,7 @@ What the app does now:
   lock.
 
 To run the app on a desktop: `pnpm install`, then `pnpm tauri dev`, in
-`app/` from a Windows terminal.
+`app/` from a Windows terminal. `pnpm test` there runs the UI's tests.
 
 To listen on a desktop: `cargo run -p dpg-play -- <kit folder>`, then
 `?` for the commands. The kit's file names are in

@@ -3,66 +3,71 @@
 // column round (1-1, 1-2, 1-3). A choice closes the menu.
 import { computed, ref } from "vue";
 import { useLabels } from "../labels";
-import type { SessionState } from "../session";
-import { useMenu } from "../useMenu";
-import { useSession } from "../useSession";
+import { useNav } from "../stores/useNav";
+import { useSession, useSessionState } from "../stores/useSession";
+import ChoiceRow from "../ui/ChoiceRow.vue";
 import MenuPanel from "./MenuPanel.vue";
 
-const props = defineProps<{ s: SessionState }>();
+const s = useSessionState();
 const { send } = useSession();
-const { open } = useMenu();
+const { openMenu } = useNav();
 const t = useLabels();
 
-const inverted = ref(props.s.barSkip !== null && props.s.barSkip.play < props.s.barSkip.skip);
+/** A variant: bars played, then bars silent. */
+type Variant = [play: number, skip: number];
+
+const inverted = ref(s.value.barSkip !== null && s.value.barSkip.play < s.value.barSkip.skip);
 const first = computed(() =>
-  [1, 2, 3].map((n) => (inverted.value ? [1, n] : [n, 1])),
+  [1, 2, 3].map((n): Variant => (inverted.value ? [1, n] : [n, 1])),
 );
-const second = [2, 4, 8].map((n) => [n, n]);
+const second = [2, 4, 8].map((n): Variant => [n, n]);
 
-function choose([play, skip]: number[]) {
+/** The variant playing, if Bar skip is on. */
+const playing = computed((): Variant | null =>
+  s.value.barSkip ? [s.value.barSkip.play, s.value.barSkip.skip] : null,
+);
+
+const name = ([play, skip]: Variant) => `${play}-${skip}`;
+
+function choose([play, skip]: Variant) {
   send({ type: "barSkip", play, skip });
-  open(null);
-}
-
-function chosen([play, skip]: number[]) {
-  return props.s.barSkip?.play === play && props.s.barSkip?.skip === skip;
+  openMenu(null);
 }
 </script>
 
 <template>
   <MenuPanel :title="t.barSkip">
     <div class="columns">
-      <div class="column">
+      <ChoiceRow
+        class="column"
+        :options="first"
+        :value="playing"
+        :label="name"
+        :key-of="name"
+        tone="on"
+        column
+        @choose="choose"
+      >
         <button
-          v-for="v in first"
-          :key="v.join()"
           class="wide"
-          :class="{ on: chosen(v) }"
-          @click="choose(v)"
-        >
-          {{ v[0] }}-{{ v[1] }}
-        </button>
-        <button
-          class="wide"
-          :class="{ selected: inverted }"
+          :class="{ chosen: inverted }"
           :aria-label="t.invert"
           :title="t.invert"
           @click="inverted = !inverted"
         >
           ⇄
         </button>
-      </div>
-      <div class="column">
-        <button
-          v-for="v in second"
-          :key="v.join()"
-          class="wide"
-          :class="{ on: chosen(v) }"
-          @click="choose(v)"
-        >
-          {{ v[0] }}-{{ v[1] }}
-        </button>
-      </div>
+      </ChoiceRow>
+      <ChoiceRow
+        class="column"
+        :options="second"
+        :value="playing"
+        :label="name"
+        :key-of="name"
+        tone="on"
+        column
+        @choose="choose"
+      />
     </div>
   </MenuPanel>
 </template>
@@ -73,10 +78,9 @@ function chosen([play, skip]: number[]) {
   gap: 8px;
 }
 
+/* Every variant as wide, the invert button with them. */
 .column {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  --choice-width: 88px;
 }
 
 .column .wide {

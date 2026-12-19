@@ -3,14 +3,13 @@
 // on each drum's line in every column, the note drawn in its middle. A
 // tap moves the note to its next kind, as step sequencers do.
 import { computed } from "vue";
-import { DRUMS, color, label } from "../instruments";
+import type { BarLayout } from "../domain/notation/drawBar";
+import { DRUMS, color, label } from "../domain/parts";
+import type { DrumInstrument, Kind } from "../domain/session";
 import { useLabels } from "../labels";
-import type { BarLayout } from "../notation/drawBar";
-import type { DrumInstrument, Kind, SessionState } from "../session";
-import { useSession } from "../useSession";
+import { useSession, useSessionState } from "../stores/useSession";
 
 const props = defineProps<{
-  s: SessionState;
   /** The first column's tick. */
   from: number;
   /** Ticks a column. */
@@ -18,6 +17,7 @@ const props = defineProps<{
   /** Where the bar's notation drew its columns and the drums' lines. */
   layout: BarLayout;
 }>();
+const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
 
@@ -31,7 +31,7 @@ const CYCLES: Record<DrumInstrument, (Kind | null)[]> = {
 /** What each drum plays where, from the notation. */
 const played = computed(() => {
   const kinds = new Map<string, Kind>();
-  for (const group of props.s.notation.bars.flat()) {
+  for (const group of s.value.notation.bars.flat()) {
     for (const event of group.events) {
       for (const hit of event.hits) kinds.set(`${hit.instrument}@${event.tick}`, hit.kind);
     }

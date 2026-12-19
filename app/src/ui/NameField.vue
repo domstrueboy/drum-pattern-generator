@@ -27,6 +27,16 @@ const t = useLabels();
 </template>
 
 <style scoped>
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.caption {
+  font-size: 13px;
+}
+
 .line {
   display: flex;
   gap: 6px;

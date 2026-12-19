@@ -5,14 +5,17 @@
 // the beats or the и, and in one frame Random - a fresh variant each press,
 // back and forward through those heard - and Density, which only Random
 // uses.
-import { markedLabel } from "../instruments";
+import { markedLabel } from "../domain/parts";
+import type { HiHatAccents, Pulse, SwingNotes } from "../domain/session";
 import { useLabels } from "../labels";
-import type { HiHatAccents, Pulse, SessionState, SwingNotes } from "../session";
-import { useSession } from "../useSession";
+import { useSession, useSessionState } from "../stores/useSession";
+import ChoiceRow from "../ui/ChoiceRow.vue";
+import Field from "../ui/Field.vue";
+import Frame from "../ui/Frame.vue";
 import MenuPanel from "./MenuPanel.vue";
 import RandomStepper from "./RandomStepper.vue";
 
-const props = defineProps<{ s: SessionState }>();
+const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
 
@@ -35,16 +38,16 @@ function slid(notes: SwingNotes, event: Event) {
 
 /** Whether the slider sits on a button's place - f32 both, sent as is. */
 function at(notes: SwingNotes, place: number) {
-  return Math.abs(props.s.swing[notes] - place) < 1e-4;
+  return Math.abs(s.value.swing[notes] - place) < 1e-4;
 }
 
 /** Whether the groove has a note this slider would move; a caption if not. */
 function moves(notes: SwingNotes) {
-  return notes === "eighths" ? props.s.swing.eighthsMove : props.s.swing.sixteenthsMove;
+  return notes === "eighths" ? s.value.swing.eighthsMove : s.value.swing.sixteenthsMove;
 }
 
 function percent(notes: SwingNotes) {
-  return `${Math.round(props.s.swing[notes] * 100)}%`;
+  return `${Math.round(s.value.swing[notes] * 100)}%`;
 }
 
 function density(event: Event) {
@@ -54,14 +57,13 @@ function density(event: Event) {
 
 <template>
   <MenuPanel :title="markedLabel(t, s, 'hiHat')" color="var(--hi-hat)">
-    <div class="field">
-      <span class="caption">{{ t.pulse }}</span>
+    <Field :caption="t.pulse">
       <div class="pulses">
         <template v-for="(c, i) in cells" :key="i">
           <button
             v-if="c && 'pulse' in c"
             class="square"
-            :class="{ selected: s.hiHat.pulse === c.pulse }"
+            :class="{ chosen: s.hiHat.pulse === c.pulse }"
             @click="send({ type: 'pulse', value: c.pulse })"
           >
             {{ t.pulses[c.pulse] }}
@@ -87,13 +89,13 @@ function density(event: Event) {
                 {{ t.swingReset }}
               </button>
               <button
-                :class="{ selected: at(c.swing, s.limits.swingTriplet) }"
+                :class="{ chosen: at(c.swing, s.limits.swingTriplet) }"
                 @click="swing(c.swing, s.limits.swingTriplet)"
               >
                 {{ t.swing }}
               </button>
               <button
-                :class="{ selected: at(c.swing, s.limits.swingDotted) }"
+                :class="{ chosen: at(c.swing, s.limits.swingDotted) }"
                 @click="swing(c.swing, s.limits.swingDotted)"
               >
                 {{ t.shuffle }}
@@ -104,27 +106,20 @@ function density(event: Event) {
           <span v-else></span>
         </template>
       </div>
-    </div>
-    <div class="field">
-      <span class="caption">{{ t.accents }}</span>
-      <div class="options">
-        <button
-          v-for="a in accents"
-          :key="a"
-          :class="{ selected: s.hiHat.accents === a }"
-          @click="send({ type: 'hiHatAccents', accents: a })"
-        >
-          {{ t.hiHatAccents[a] }}
-        </button>
-      </div>
-    </div>
-    <div class="frame">
-      <div class="field">
-        <span class="caption">{{ t.random }}</span>
+    </Field>
+    <Field :caption="t.accents">
+      <ChoiceRow
+        :options="accents"
+        :value="s.hiHat.accents"
+        :label="(a) => t.hiHatAccents[a]"
+        @choose="(a) => send({ type: 'hiHatAccents', accents: a })"
+      />
+    </Field>
+    <Frame color="var(--hi-hat)">
+      <Field :caption="t.random">
         <RandomStepper part="hiHat" :random="s.hiHat.random" />
-      </div>
-      <label class="field">
-        <span class="caption">{{ t.density }} {{ s.hiHat.density }}%</span>
+      </Field>
+      <Field as="label" :caption="`${t.density} ${s.hiHat.density}%`">
         <input
           class="density"
           type="range"
@@ -134,8 +129,8 @@ function density(event: Event) {
           :value="s.hiHat.density"
           @change="density"
         />
-      </label>
-    </div>
+      </Field>
+    </Frame>
   </MenuPanel>
 </template>
 

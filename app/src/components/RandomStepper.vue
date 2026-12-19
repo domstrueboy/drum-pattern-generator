@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // Random: a fresh variant each press, and back and forward through the
 // ones heard. The session keeps them; this shows which one plays.
+import type { RandomPart, RandomStep, RandomView } from "../domain/session";
 import { useLabels } from "../labels";
-import type { RandomPart, RandomStep, RandomView } from "../session";
-import { useSession } from "../useSession";
+import { useSession } from "../stores/useSession";
 
 const props = defineProps<{ part: RandomPart; random: RandomView; disabled?: boolean }>();
 const { send } = useSession();

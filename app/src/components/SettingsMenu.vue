@@ -2,13 +2,15 @@
 // The Settings menu. Theme: four dark and four light, each a swatch of its
 // own colours; a choice shows at once and the menu stays open to try
 // another. Then Play with the screen off, and the language.
+import { DARK, LIGHT, LOOKS } from "../domain/look";
+import type { Language, Theme } from "../domain/session";
 import { useLabels } from "../labels";
-import { DARK, LIGHT, LOOKS } from "../look";
-import type { Language, SessionState, Theme } from "../session";
-import { useSession } from "../useSession";
+import { useSession, useSessionState } from "../stores/useSession";
+import ChoiceRow from "../ui/ChoiceRow.vue";
+import Field from "../ui/Field.vue";
 import MenuPanel from "./MenuPanel.vue";
 
-defineProps<{ s: SessionState }>();
+const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
 
@@ -31,8 +33,7 @@ function swatch(theme: Theme): Record<string, string> {
 <template>
   <MenuPanel :title="t.settings">
     <h3 class="section">{{ t.theme }}</h3>
-    <div v-for="row in rows" :key="row.label" class="field">
-      <span class="caption">{{ t.themeRows[row.label] }}</span>
+    <Field v-for="row in rows" :key="row.label" class="theme-row" :caption="t.themeRows[row.label]">
       <div class="options">
         <button
           v-for="theme in row.themes"
@@ -46,36 +47,26 @@ function swatch(theme: Theme): Record<string, string> {
           {{ t.themes[theme] }}
         </button>
       </div>
-    </div>
+    </Field>
 
     <h3 class="section">{{ t.screenOff }}</h3>
-    <div class="field">
-      <div class="options">
-        <button
-          v-for="on in [true, false]"
-          :key="String(on)"
-          :class="{ selected: s.screenOff === on }"
-          :aria-pressed="s.screenOff === on"
-          @click="send({ type: 'screenOff', on })"
-        >
-          {{ on ? t.on : t.off }}
-        </button>
-      </div>
+    <Field>
+      <ChoiceRow
+        :options="[true, false]"
+        :value="s.screenOff"
+        :label="(on) => (on ? t.on : t.off)"
+        @choose="(on) => send({ type: 'screenOff', on })"
+      />
       <span class="caption">{{ s.screenOff ? t.screenOffHint.on : t.screenOffHint.off }}</span>
-    </div>
+    </Field>
 
     <h3 class="section">{{ t.language }}</h3>
-    <div class="options">
-      <button
-        v-for="language in languages"
-        :key="language"
-        :class="{ selected: s.language === language }"
-        :aria-pressed="s.language === language"
-        @click="send({ type: 'language', language })"
-      >
-        {{ t.languages[language] }}
-      </button>
-    </div>
+    <ChoiceRow
+      :options="languages"
+      :value="s.language"
+      :label="(language) => t.languages[language]"
+      @choose="(language) => send({ type: 'language', language })"
+    />
   </MenuPanel>
 </template>
 
@@ -86,7 +77,7 @@ function swatch(theme: Theme): Record<string, string> {
   font-weight: 600;
 }
 
-.field + .field {
+.theme-row + .theme-row {
   margin-top: 8px;
 }
 

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // Why the last kit command failed, in the screen's language.
 import { computed } from "vue";
-import { label } from "../instruments";
+import { label } from "../domain/parts";
+import type { KitError } from "../domain/session";
 import { useLabels } from "../labels";
-import type { KitError } from "../session";
-import ErrorLine from "./ErrorLine.vue";
+import ErrorLine from "../ui/ErrorLine.vue";
 
 const props = defineProps<{ error: KitError | null }>();
 const t = useLabels();

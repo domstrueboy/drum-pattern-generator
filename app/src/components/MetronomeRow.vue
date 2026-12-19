@@ -3,12 +3,13 @@
 // then clicks a beat and its sound, each press of the sound button
 // stepping to the next. The Metronome toggle under Start turns it on
 // and off.
+import { useHold } from "../composables/useHold";
+import type { Subdivision } from "../domain/session";
 import { useLabels } from "../labels";
-import type { SessionState, Subdivision } from "../session";
-import { useHold } from "../useHold";
-import { useSession } from "../useSession";
+import { useSession, useSessionState } from "../stores/useSession";
+import ChoiceRow from "../ui/ChoiceRow.vue";
 
-defineProps<{ s: SessionState }>();
+const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
 const hold = useHold();
@@ -35,17 +36,15 @@ function nudge(by: number) {
       </div>
     </div>
     <div class="line">
-      <div class="group">
-        <button
-          v-for="value in subdivisions"
-          :key="value"
-          class="square"
-          :class="{ on: s.subdivision === value }"
-          @click="send({ type: 'subdivision', value })"
-        >
-          {{ t.subdivisions[value] }}
-        </button>
-      </div>
+      <ChoiceRow
+        :options="subdivisions"
+        :value="s.subdivision"
+        :label="(value) => t.subdivisions[value]"
+        tone="on"
+        square
+        dense
+        @choose="(value) => send({ type: 'subdivision', value })"
+      />
       <button class="wide" @click="send({ type: 'metronomeSound' })">
         🔊 {{ t.clickSounds[s.metronomeSound] }}
       </button>

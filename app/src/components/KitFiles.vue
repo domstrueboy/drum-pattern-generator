@@ -4,19 +4,19 @@
 // notes, so only it offers a ghost file. Every change plays and is kept
 // at once - into a preset too, as its edits.
 import { ref, watch } from "vue";
-import { INSTRUMENTS, PRESETS, color, label } from "../instruments";
+import { useConfirm } from "../composables/useConfirm";
+import { INSTRUMENTS, PRESETS, color, label, layers } from "../domain/parts";
+import type { FilesView, KitEntry } from "../domain/session";
 import { useLabels } from "../labels";
-import type { FilesView, Instrument, KitEntry, Layer } from "../session";
-import { useConfirm } from "../useConfirm";
-import { useSession } from "../useSession";
-import NameField from "./NameField.vue";
+import { useSession } from "../stores/useSession";
+import ChoiceRow from "../ui/ChoiceRow.vue";
+import Field from "../ui/Field.vue";
+import NameField from "../ui/NameField.vue";
 
 /** `title` names the kit playing; `kit` is it, if it's a saved one. */
 const props = defineProps<{ title: string; kit?: KitEntry; files: FilesView }>();
 const { send, pickSample } = useSession();
 const t = useLabels();
-/** The files an instrument takes: a ghost only where the groove plays ghost notes. */
-const layers = (i: Instrument): Layer[] => (i === "snare" ? ["normal", "ghost"] : ["normal"]);
 
 // The name is typed here and sent with Rename; another kit, or a new
 // name, brings its own. Watched by value: every snapshot brings a new
@@ -65,19 +65,14 @@ const { armed, press } = useConfirm((id) => send({ type: "deleteKit", id }));
     </div>
   </div>
 
-  <div v-if="kit" class="field">
-    <span class="caption">{{ t.fill }}</span>
-    <div class="options">
-      <button
-        v-for="p in PRESETS"
-        :key="p"
-        :class="{ selected: files.fill === p }"
-        @click="send({ type: 'kitFill', preset: p })"
-      >
-        {{ t.presets[p] }}
-      </button>
-    </div>
-  </div>
+  <Field v-if="kit" :caption="t.fill">
+    <ChoiceRow
+      :options="PRESETS"
+      :value="files.fill"
+      :label="(p) => t.presets[p]"
+      @choose="(p) => send({ type: 'kitFill', preset: p })"
+    />
+  </Field>
 
   <div v-if="kit" class="options">
     <button :class="{ on: armed === kit.id }" @click="press(kit.id)">

@@ -2,25 +2,25 @@
 // Kick: base kicks with Generate, extra kicks with Generate (harder each
 // press), and in a frame Random - each bar's 1 and its count spread over
 // the whole pattern, in place of both.
-import { markedLabel } from "../instruments";
+import { markedLabel } from "../domain/parts";
 import { useLabels } from "../labels";
-import type { SessionState } from "../session";
-import { useSession } from "../useSession";
-import CountStepper from "./CountStepper.vue";
+import { useSession, useSessionState } from "../stores/useSession";
+import Field from "../ui/Field.vue";
+import Frame from "../ui/Frame.vue";
+import Stepper from "../ui/Stepper.vue";
 import MenuPanel from "./MenuPanel.vue";
 import RandomStepper from "./RandomStepper.vue";
 
-defineProps<{ s: SessionState }>();
+const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
 </script>
 
 <template>
   <MenuPanel :title="markedLabel(t, s, 'kick')" color="var(--kick)">
-    <div class="field">
-      <span class="caption">{{ t.baseKicks }}</span>
+    <Field :caption="t.baseKicks">
       <div class="options">
-        <CountStepper
+        <Stepper
           :value="s.kick.base.high"
           :low="s.kick.base.low"
           :min="0"
@@ -32,11 +32,10 @@ const t = useLabels();
           {{ t.generate }}
         </button>
       </div>
-    </div>
-    <div class="field">
-      <span class="caption">{{ t.extraKicks }}</span>
+    </Field>
+    <Field :caption="t.extraKicks">
       <div class="options">
-        <CountStepper
+        <Stepper
           :value="s.kick.extra.high"
           :low="s.kick.extra.low"
           :min="0"
@@ -51,12 +50,11 @@ const t = useLabels();
           {{ t.difficulty }} {{ s.kick.extraLevel }}/{{ s.limits.extraKickLevels }}
         </span>
       </div>
-    </div>
-    <div class="frame">
-      <div class="field">
-        <span class="caption">{{ t.wholePattern }}</span>
+    </Field>
+    <Frame color="var(--kick)">
+      <Field :caption="t.wholePattern">
         <div class="options">
-          <CountStepper
+          <Stepper
             :value="s.kick.randomCount"
             :min="1"
             :max="s.limits.count"
@@ -65,7 +63,7 @@ const t = useLabels();
           />
           <RandomStepper part="kicks" :random="s.kick.random" />
         </div>
-      </div>
-    </div>
+      </Field>
+    </Frame>
   </MenuPanel>
 </template>

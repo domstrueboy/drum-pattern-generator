@@ -3,33 +3,38 @@
 // on, 16, which gives an 8ths groove 16ths to tap one in. A groove with
 // 16ths has them anyway: 16 stays on.
 import { computed } from "vue";
+import { noteColumns } from "../domain/notation/columns";
 import { useLabels } from "../labels";
-import type { SessionState } from "../session";
-import { noteColumns, useEdit } from "../useEdit";
+import { useNav } from "../stores/useNav";
+import { useSessionState } from "../stores/useSession";
+import ToggleButton from "../ui/ToggleButton.vue";
 
-const props = defineProps<{ s: SessionState }>();
-const { open, fine } = useEdit();
+const s = useSessionState();
+const { nav, toggleEdit, toggleFine } = useNav();
 const t = useLabels();
 
-const columns = computed(() => noteColumns(props.s));
+const columns = computed(() => noteColumns(s.value, nav.edit));
 /** 16ths, or 16th triplets on the triplet grid: its step is 2 ticks. */
-const fineName = computed(() => `16${props.s.noteStep === 2 ? t.triplet : ""}`);
+const fineName = computed(() => `16${s.value.noteStep === 2 ? t.triplet : ""}`);
 </script>
 
 <template>
   <div class="edit-bar">
-    <button class="wide" :class="{ selected: open }" @click="open = !open">✎ {{ t.edit }}</button>
-    <button
-      v-if="open"
+    <ToggleButton class="wide" :on="nav.edit.on" tone="chosen" @toggle="toggleEdit">
+      ✎ {{ t.edit }}
+    </ToggleButton>
+    <ToggleButton
+      v-if="nav.edit.on"
       class="square"
-      :class="{ selected: columns.step === s.noteStep }"
+      :on="columns.step === s.noteStep"
+      tone="chosen"
       :disabled="columns.needed"
       :aria-label="t.fineGrid"
       :title="t.fineGrid"
-      @click="fine = !fine"
+      @toggle="toggleFine"
     >
       {{ fineName }}
-    </button>
+    </ToggleButton>
   </div>
 </template>
 

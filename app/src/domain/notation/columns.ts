@@ -1,0 +1,26 @@
+// The notation's columns, shared by the notation and Edit's grid.
+import type { SessionState } from "../session";
+
+/** What Edit asks of the columns: whether it's on, and whether 16ths were asked for. */
+export interface EditGrid {
+  on: boolean;
+  fine: boolean;
+}
+
+/**
+ * The notation's columns: steps of the groove's finest note - 8ths, or
+ * 16ths once it has one or Edit asks for them (8th and 16th triplets on
+ * the triplet grid). `needed`: a note off the 8ths has no column without
+ * 16ths, so they can't be turned off then.
+ */
+export function noteColumns(
+  s: Pick<SessionState, "notation" | "noteStep">,
+  edit: EditGrid,
+): { step: number; needed: boolean } {
+  const needed = s.notation.bars
+    .flat()
+    .flatMap((g) => g.events)
+    .some((e) => !e.rest && e.tick % (2 * s.noteStep) !== 0);
+  const finer = needed || (edit.on && edit.fine);
+  return { step: (finer ? 1 : 2) * s.noteStep, needed };
+}

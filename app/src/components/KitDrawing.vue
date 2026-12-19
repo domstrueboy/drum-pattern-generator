@@ -4,9 +4,9 @@
 // as its button does; the one open is picked out, the others dim. While
 // playing, each drum glows in its colour as it's heard - how brightly is
 // Rust's call, this only draws it.
-import { color, label } from "../instruments";
+import { color, label } from "../domain/parts";
 import { useLabels } from "../labels";
-import type { Instrument, Lit } from "../session";
+import type { Instrument, Lit } from "../domain/session";
 
 const props = defineProps<{ selected: Instrument | null; lit: Lit | null }>();
 const emit = defineEmits<{ pick: [drum: Instrument] }>();
@@ -202,7 +202,8 @@ g[data-drum] {
 }
 
 .zone:focus-visible {
-  stroke: var(--selected);
+  /* The frame is dark in every theme: a light ring. */
+  stroke: var(--kit-snare);
   stroke-dasharray: 3 3;
 }
 </style>

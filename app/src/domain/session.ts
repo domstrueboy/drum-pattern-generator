@@ -2,7 +2,7 @@
 // The types come from Rust: `cargo test -p dpg-session` writes them to
 // generated/session.ts. This file names them as the UI reads them.
 
-import type { Rotation } from "./generated/session";
+import type { Rotation } from "../generated/session";
 
 export type {
   AppSnapshot,
@@ -37,7 +37,7 @@ export type {
   SyllableName as Syllable,
   Theme,
   View,
-} from "./generated/session";
+} from "../generated/session";
 
 /** Which way up the screen is, in the order Android numbers them. */
 export const ROTATIONS = [

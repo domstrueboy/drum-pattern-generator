@@ -3,8 +3,7 @@
 // the kit. It opens below the kit, maybe below the screen, so it scrolls
 // into view: otherwise the press seems to do nothing.
 import { nextTick, ref, watch } from "vue";
-import type { SessionState } from "../session";
-import { useMenu } from "../useMenu";
+import { useNav } from "../stores/useNav";
 import BarSkipMenu from "./BarSkipMenu.vue";
 import CrashMenu from "./CrashMenu.vue";
 import GroovesMenu from "./GroovesMenu.vue";
@@ -14,8 +13,7 @@ import SettingsMenu from "./SettingsMenu.vue";
 import SnareMenu from "./SnareMenu.vue";
 import SoundMenu from "./SoundMenu.vue";
 
-defineProps<{ s: SessionState }>();
-const { menu } = useMenu();
+const { menu } = useNav();
 
 const panel = ref<HTMLElement | null>(null);
 watch(menu, async (which) => {
@@ -27,14 +25,14 @@ watch(menu, async (which) => {
 
 <template>
   <div v-if="menu" ref="panel" class="host">
-    <HiHatMenu v-if="menu === 'hiHat'" :s="s" />
-    <SnareMenu v-else-if="menu === 'snare'" :s="s" />
-    <KickMenu v-else-if="menu === 'kick'" :s="s" />
-    <CrashMenu v-else-if="menu === 'crash'" :s="s" />
-    <BarSkipMenu v-else-if="menu === 'barSkip'" :s="s" />
-    <GroovesMenu v-else-if="menu === 'grooves'" :s="s" />
-    <SettingsMenu v-else-if="menu === 'settings'" :s="s" />
-    <SoundMenu v-else :s="s" />
+    <HiHatMenu v-if="menu === 'hiHat'" />
+    <SnareMenu v-else-if="menu === 'snare'" />
+    <KickMenu v-else-if="menu === 'kick'" />
+    <CrashMenu v-else-if="menu === 'crash'" />
+    <BarSkipMenu v-else-if="menu === 'barSkip'" />
+    <GroovesMenu v-else-if="menu === 'grooves'" />
+    <SettingsMenu v-else-if="menu === 'settings'" />
+    <SoundMenu v-else-if="menu === 'sound'" />
   </div>
 </template>
 

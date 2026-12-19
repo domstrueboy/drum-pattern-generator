@@ -90,7 +90,8 @@ done: what they built is in README, how it works in
    every finding fixed - among them a tap on a note a raised count had
    placed, which now takes one from the count.
 3. **Steps 15a and 15b are done** (2026-12-19): the walk-through and the
-   mockups, every area picked. Next: **15c.1**, the groundwork. Steps
+   mockups, every area picked. 15c.1, the groundwork, is built: the
+   user checks it on the phone. Next: **15c.2**, the shell. Steps
    12, 13 and 16 come at the end, once the app is ready for normal use
    (the user, 2026-12-17).
 
@@ -100,8 +101,8 @@ Still the user's to say: step 14's tap rules were the agent's choices,
 How to check and build (Windows side, from WSL through
 `powershell.exe`): `cargo fmt --all`, `cargo test --workspace`,
 `cargo clippy --workspace --all-targets -- -D warnings`, `cargo doc
---workspace --no-deps`; `pnpm build` in `app/`; the phone build is the
-Developer Mode workaround in README (copy the `.so`, then
+--workspace --no-deps`; `pnpm test` and `pnpm build` in `app/`; the
+phone build is the Developer Mode workaround in README (copy the `.so`, then
 `gradlew --no-daemon assembleArm64Debug -x rustBuildArm64Debug`, then
 `adb install -r`).
 
@@ -170,7 +171,7 @@ No `:deep()` across components; colour tokens say what they mean
 
 | Step | What | Findings | Size |
 |---|---|---|---|
-| 15c.1 | **Groundwork:** the folders; `useSessionState`, `useNav` (in place of `useMenu`, `useEdit`); `parts.ts`; semantic colour tokens; `useHold` decides a press from a scroll; the first controls (`ChoiceRow`, `Stepper`, `Field`, `Frame`, `ToggleButton`), today's menus moved onto them; vitest. Looks as today but for the two fixes | 3, 18 | M |
+| 15c.1 | **Groundwork** - built 2026-12-19: the folders; `useSessionState`, `useNav` (in place of `useMenu`, `useEdit`); `parts.ts`; semantic colour tokens; `useHold` decides a press from a scroll; the first controls (`ChoiceRow`, `Stepper`, `Field`, `Frame`, `ToggleButton`), today's menus moved onto them; vitest. Looks as today but for the two fixes | 3, 18 | M |
 | 15c.2 | **The shell:** `AppShell`, `Dashboard`, `TabBar`, the four screens, `Sheet`, the part bar with `useLevelDrag`; today's menus inside the new sheet and screens; Android Back (`MainActivity.kt` to `main.ts`, as the insets). Rust: the Drums fader goes (an old settings file still loads). `KitPanel`, `MenuHost`, `MenuPanel`, `TransportRow`, `MetronomeRow`, `LevelFader`, `EditBar` go | 1, 2, 4, 5, 12, 13, 16, 17 | L |
 | 15c.3 | **The part sheets:** Hi-hat (pulse in one row, swing, Random frame), Snare, Kick, Crash, Metronome; `CountRow`, `RandomFrame`, `SoundRow`, `LoadButton`, `Slider`, `pulse.ts` | 6, 8, 11, 14 | M |
 | 15c.4 | **Sound and Grooves screens.** Rust: the open groove and whether it changed in the snapshot; `saveGrooveOver` | 7, 10 | M |

@@ -5,36 +5,28 @@
 // faders right. While playing, Tap tempo blinks as brightly as Rust says:
 // beats bright, subdivisions dim.
 import { useLabels } from "../labels";
-import type { SessionState } from "../session";
-import { useMenu } from "../useMenu";
-import { useSession } from "../useSession";
+import { useNav } from "../stores/useNav";
+import { useSession, useSessionState } from "../stores/useSession";
+import ToggleButton from "../ui/ToggleButton.vue";
 import LevelFader from "./LevelFader.vue";
 
-defineProps<{ s: SessionState; blink: number }>();
+defineProps<{ blink: number }>();
+const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
-const { menu, open } = useMenu();
+const { menu, toggleMenu } = useNav();
 </script>
 
 <template>
   <div class="row transport">
     <div class="menus">
-      <button
-        :class="{ selected: menu === 'sound' }"
-        @click="open(menu === 'sound' ? null : 'sound')"
-      >
+      <button :class="{ chosen: menu === 'sound' }" @click="toggleMenu('sound')">
         {{ t.sound }}
       </button>
-      <button
-        :class="{ selected: menu === 'grooves' }"
-        @click="open(menu === 'grooves' ? null : 'grooves')"
-      >
+      <button :class="{ chosen: menu === 'grooves' }" @click="toggleMenu('grooves')">
         {{ t.grooves }}
       </button>
-      <button
-        :class="{ selected: menu === 'settings' }"
-        @click="open(menu === 'settings' ? null : 'settings')"
-      >
+      <button :class="{ chosen: menu === 'settings' }" @click="toggleMenu('settings')">
         {{ t.settings }}
       </button>
     </div>
@@ -50,12 +42,12 @@ const { menu, open } = useMenu();
         {{ s.playing ? `■ ${t.stop}` : `▶ ${t.start}` }}
       </button>
       <div class="toggles">
-        <button :class="{ on: s.mixer.drumsOn }" @click="send({ type: 'drums' })">
+        <ToggleButton :on="s.mixer.drumsOn" @toggle="send({ type: 'drums' })">
           {{ t.drums }}
-        </button>
-        <button :class="{ on: s.metronome }" @click="send({ type: 'metronome' })">
+        </ToggleButton>
+        <ToggleButton :on="s.metronome" @toggle="send({ type: 'metronome' })">
           {{ t.metronome }}
-        </button>
+        </ToggleButton>
       </div>
     </div>
     <div class="faders">

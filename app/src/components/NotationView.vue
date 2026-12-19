@@ -6,16 +6,19 @@
 // width apart: with Edit on, its squares lie over them, and
 // nothing moves.
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from "vue";
+import { LOOKS } from "../domain/look";
+import { noteColumns } from "../domain/notation/columns";
+import { drawBar, type BarLayout } from "../domain/notation/drawBar";
+import type { Playhead } from "../domain/session";
 import { useLabels } from "../labels";
-import { drawBar, type BarLayout } from "../notation/drawBar";
-import { LOOKS } from "../look";
-import type { Playhead, SessionState } from "../session";
-import { noteColumns, useEdit } from "../useEdit";
+import { useNav } from "../stores/useNav";
+import { useSessionState } from "../stores/useSession";
 import EditGrid from "./EditGrid.vue";
 
-const props = defineProps<{ s: SessionState; playhead: Playhead | null }>();
+const props = defineProps<{ playhead: Playhead | null }>();
+const s = useSessionState();
 const t = useLabels();
-const { open } = useEdit();
+const { nav } = useNav();
 
 const root = ref<HTMLElement | null>(null);
 const staffs = ref<HTMLElement[]>([]);
@@ -35,9 +38,9 @@ const TEXT_LINES = 59;
 const MARK_LINE = 16;
 const layouts = shallowRef<BarLayout[]>([]);
 
-const notation = computed(() => props.s.notation);
+const notation = computed(() => s.value.notation);
 
-const step = computed(() => noteColumns(props.s).step);
+const step = computed(() => noteColumns(s.value, nav.edit).step);
 
 // Room over the notes for what the groove has: the same in every bar, and
 // nothing a tap could change, so the squares never move under a finger.
@@ -52,7 +55,7 @@ const headroom = computed(() => {
 // "Swing 8: 67% · 16: 75%" - each level that isn't straight and has a
 // note to move: none on the triplet grid, which plays even.
 const swingMark = computed(() => {
-  const { swing, limits } = props.s;
+  const { swing, limits } = s.value;
   const levels = (
     [
       ["8", swing.eighths, swing.eighthsMove],
@@ -88,13 +91,13 @@ const staffHeight = computed(() =>
 
 // A new snapshot every second carries the same notation; draw again only
 // when what's drawn would change - its ink follows the theme.
-const light = computed(() => LOOKS[props.s.theme].light);
+const light = computed(() => LOOKS[s.value.theme].light);
 const drawn = computed(() =>
   JSON.stringify([
     notation.value,
     step.value,
     width.value,
-    props.s.view,
+    s.value.view,
     staffHeight.value,
     light.value,
   ]),
@@ -105,7 +108,7 @@ watch(
     await fonts;
     await nextTick();
     if (width.value === 0) return;
-    const { ticksPerBar, ticksPerBeat } = props.s;
+    const { ticksPerBar, ticksPerBeat } = s.value;
     layouts.value = notation.value.bars.map((groups, i) =>
       drawBar(
         staffs.value[i],
@@ -124,7 +127,7 @@ watch(
 );
 
 function inBar(tick: number, bar: number) {
-  return Math.floor(tick / props.s.ticksPerBar) === bar;
+  return Math.floor(tick / s.value.ticksPerBar) === bar;
 }
 
 const countRows = computed(() =>
@@ -142,7 +145,7 @@ const countRows = computed(() =>
 const playheadAt = computed(() => {
   const p = props.playhead;
   if (!p) return null;
-  const bar = Math.floor(p.tick / props.s.ticksPerBar);
+  const bar = Math.floor(p.tick / s.value.ticksPerBar);
   const layout = layouts.value[bar];
   return layout ? { bar, x: layout.xAt(p.tick) } : null;
 });
@@ -151,7 +154,7 @@ const playheadAt = computed(() => {
 watch(
   () => playheadAt.value?.bar,
   (bar) => {
-    if (bar !== undefined && props.s.view === "scrolled") {
+    if (bar !== undefined && s.value.view === "scrolled") {
       root.value?.scrollTo({ left: bar * width.value, behavior: "smooth" });
     }
   },
@@ -192,8 +195,7 @@ function value(label: string) {
         <div class="staff-box">
           <div :ref="(el) => (staffs[i] = el as HTMLElement)" class="staff"></div>
           <EditGrid
-            v-if="open && layouts[i]"
-            :s="s"
+            v-if="nav.edit.on && layouts[i]"
             :from="i * s.ticksPerBar"
             :step="step"
             :layout="layouts[i]"

@@ -16,7 +16,7 @@ import type {
   Subdivision,
   Syllable,
   Theme,
-} from "../session";
+} from "../domain/session";
 import { en } from "./en";
 import { ru } from "./ru";
 
