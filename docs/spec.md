@@ -144,16 +144,17 @@ launch keeps both, a saved groove neither.
 
 ## Bar skip
 
-A toggle like the metronome's. On: the pattern plays N bars, then is
-silent for M bars, while the metronome and the time keep going; it loops
-every N + M bars. The silent bars silence every drum, the crash
-included. Choosing opens a menu; after a choice it closes, and
-the button shows the chosen variant and turns yellow.
+On: the pattern plays N bars, then is silent for M bars, while the
+metronome and the time keep going; it loops every N + M bars. The silent
+bars silence every drum, the crash included. It's chosen in the Bars
+sheet - the Bars button opens it - with the length and the view: **Off**,
+or one of eight variants, each drawn as its bars, ■ played and □ silent
+(the user, 2026-12-19). The Bars button then says the variant, in amber:
+"4 bars · Skip 2-1".
 
-| Column 1 | Column 2 |
-|---|---|
-| 1-1, 2-1, 3-1 | 2-2, 4-4, 8-8 |
-| invert button (two arrows): 1-1, 1-2, 1-3 | |
+| Play, then silent | Silent longer | Even |
+|---|---|---|
+| 1-1, 2-1, 3-1 | 1-2, 1-3 | 2-2, 4-4, 8-8 |
 
 `2-1` = 2 bars play, 1 is silent.
 

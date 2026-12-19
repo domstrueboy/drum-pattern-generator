@@ -90,10 +90,10 @@ done: what they built is in README, how it works in
    every finding fixed - among them a tap on a note a raised count had
    placed, which now takes one from the count.
 3. **Steps 15a and 15b are done** (2026-12-19): the walk-through and the
-   mockups, every area picked. 15c.1 to 15c.4 - the groundwork, the
-   shell, the part sheets, the Sound and Grooves screens - are built:
-   the user checks them on the phone. Next: **15c.5**, Bars and the
-   rest (Bar skip gets its mockup first). Steps
+   mockups, every area picked. 15c.1 to 15c.5 - the groundwork, the
+   shell, the part sheets, the Sound and Grooves screens, Bars and the
+   rest - are built: the user checks them on the phone. Next:
+   **15c.6**, the spec, README, AGENTS.md and a version. Steps
    12, 13 and 16 come at the end, once the app is ready for normal use
    (the user, 2026-12-17).
 
@@ -177,7 +177,7 @@ No `:deep()` across components; colour tokens say what they mean
 | 15c.2 | **The shell** - built 2026-12-19: `AppShell`, `Dashboard`, `TabBar`, the four screens, `Sheet`, the part bar with `useLevelDrag`; today's menus inside the new sheet and screens; Android Back (`MainActivity.kt` asks `window.dpgBack`). Rust: the Drums fader goes (an old settings file still loads; the engine's drums bus stays at its default). `KitPanel`, `MenuHost`, `MenuPanel`, `TransportRow`, `MetronomeRow`, `LevelFader`, `EditBar` gone. Landscape is basic: the part bar shows twice while a sheet is open, for 15c.5 | 1, 2, 4, 5, 12, 13, 16, 17 | L |
 | 15c.3 | **The part sheets** - built 2026-12-19: Hi-hat (pulse in one row, swing, Random frame with Density) fits without scrolling; Snare, Kick (round 6's count rows and Random frames), Crash (Plays, Every), Metronome (six sounds; Rust: `metronomeSound` names the sound); `CountRow`, `RandomFrame`, `Slider`, `pulse.ts`. A part button's tap now comes from its click: on the phone the 15c.2 one didn't open the sheet | 6, 8, 11, 14 | M |
 | 15c.4 | **Sound and Grooves screens** - built 2026-12-19: Sound as round 4 (kits and my kits in grids of three, This kit with Rename, + Copy, Delete, the fill in one row); a drum's file is removed by a ✕ beside its ⤓ in the sheet (not drawn: the files' list was the only place); Grooves with Open now, Changed since saved, Save over it, the list newest first. Rust: `openGroove { id, changed }` in the snapshot, kept across launches; `saveGrooveOver` | 7, 10 | M |
-| 15c.5 | **Bars and the rest:** Bar skip (after its mockup; with the padlock the row leaves it "Ba…" on the phone), the kit drawing in the one-line view, which bar is playing, landscape, every screen checked in a light theme | 9, 14, 15, 18 | M |
+| 15c.5 | **Bars and the rest** - built 2026-12-19: round 7's B - one Bars button ("4 bars · Skip 2-1") opens the Bars sheet (length; Bar skip Off and its eight variants drawn ■ □, no invert; the view), so no "Ba…"; in one line "Bar n of m" with dots, the bar on screen and the bar playing; landscape: the part bar once (a sheet beside it has the part's name), the kit drawing on the right, the shell tells the notation to fit; every screen checked in a light theme in the mock (nothing dark left). The kit's tap zones (#14) follow the drawing: the snare's whole head is the snare's | 9, 14, 15, 18 | M |
 | 15c.6 | **Spec and release:** spec.md (layout, transport, kit, metronome, saved grooves), README, AGENTS.md's UI rules, a version | - | S |
 
 ### At the end: once the app is ready for normal use

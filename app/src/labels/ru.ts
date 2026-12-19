@@ -4,6 +4,12 @@ import type { Labels } from "./index";
 
 export const ru: Labels = {
   bars: "Такты",
+  barsCount: (count) => (count === 1 ? "1 такт" : `${count} такта`),
+  skipShort: "Пропуск",
+  length: "Длина",
+  view: "Вид",
+  barSkipHint: "Играет первые такты, в остальных тишина: ■ играет, □ тишина. Метроном и время идут дальше.",
+  barOf: (bar, of) => `Такт ${bar} из ${of}`,
   stacked: "Друг под другом",
   scrolled: "В ряд",
   barSkip: "Пропуск такта",
@@ -108,7 +114,6 @@ export const ru: Labels = {
   crashPlays: "Играет",
   crashEveryCaption: "Раз в",
   crashPeriod: (bars) => (bars === 4 ? "Квадрат" : `${bars / 4} квадрата`),
-  invert: "Наоборот",
   off: "Выкл.",
   pulse: "Пульсация",
   pulses: { "4": "4", "8": "8", "16": "16", "4t": "4т", "8t": "8т", "16t": "16т", "4.": "4.", "8.": "8." },

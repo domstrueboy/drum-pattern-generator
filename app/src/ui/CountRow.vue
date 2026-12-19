@@ -59,9 +59,14 @@ const t = useLabels();
   font-weight: 400;
 }
 
+/* "Сгенерировать" is the longest, and fits a 360 px phone at 14 px. */
 .generate {
   flex: 1;
   min-width: 0;
-  padding: 0 6px;
+  padding: 0 3px;
+  font-size: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 </style>

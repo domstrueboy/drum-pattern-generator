@@ -12,14 +12,15 @@ const props = defineProps<{ selected: Instrument | null; lit: Lit | null }>();
 const emit = defineEmits<{ pick: [drum: Instrument] }>();
 const t = useLabels();
 
-// Where a tap picks each drum: generous and not overlapping, each 56
-// units or more across - about 34 px on a 360 px phone, where the drum
-// buttons beside the drawing are the 40 px way in.
+// Where a tap picks each drum: generous, not overlapping, and around
+// what's drawn - the cymbals above y 42, the snare's whole head and shell
+// below it, the kick wherever it shows. Each is 42 units or more across,
+// about 50 px as the drawing is shown; the part buttons are the 40 px way in.
 const zones: { drum: Instrument; points: string }[] = [
-  { drum: "hiHat", points: "0,0 60,0 60,60 0,60" },
-  { drum: "crash", points: "60,0 160,0 160,60 60,60" },
-  { drum: "snare", points: "0,60 84,60 84,116 0,116" },
-  { drum: "kick", points: "84,60 160,60 160,176 0,176 0,116 84,116" },
+  { drum: "hiHat", points: "0,0 66,0 66,42 0,42" },
+  { drum: "crash", points: "66,0 160,0 160,42 66,42" },
+  { drum: "snare", points: "0,42 104,42 104,96 0,96" },
+  { drum: "kick", points: "104,42 160,42 160,176 0,176 0,96 104,96" },
 ];
 
 /** A drum's glow while playing: its light, 0 to 1, and its colour. */

@@ -9,8 +9,8 @@ import type { EditGrid } from "../domain/notation/columns";
 /** The screens the tab bar switches between. */
 export type Tab = "pattern" | "sound" | "grooves" | "settings";
 
-/** A sheet over Pattern: a part's menu, or Bar skip's. */
-export type SheetName = Part | "barSkip";
+/** A sheet over Pattern: a part's menu, or the bars' (length, Bar skip, view). */
+export type SheetName = Part | "bars";
 
 const nav = reactive({
   tab: "pattern" as Tab,

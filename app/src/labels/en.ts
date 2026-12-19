@@ -4,8 +4,14 @@ import type { Labels } from "./index";
 
 export const en: Labels = {
   bars: "Bars",
+  barsCount: (count) => (count === 1 ? "1 bar" : `${count} bars`),
+  skipShort: "Skip",
+  length: "Length",
+  view: "View",
+  barSkipHint: "Plays the first bars, then is silent for the rest: ■ plays, □ silent. The metronome and the time go on.",
+  barOf: (bar, of) => `Bar ${bar} of ${of}`,
   stacked: "Stacked",
-  scrolled: "Scrolled",
+  scrolled: "In one line",
   barSkip: "Bar skip",
   metronome: "Metronome",
   bpm: "BPM",
@@ -108,7 +114,6 @@ export const en: Labels = {
   crashPlays: "Plays",
   crashEveryCaption: "Every",
   crashPeriod: (bars) => `${bars} bars`,
-  invert: "Invert",
   off: "Off",
   pulse: "Pulse",
   pulses: { "4": "4", "8": "8", "16": "16", "4t": "4t", "8t": "8t", "16t": "16t", "4.": "4.", "8.": "8." },

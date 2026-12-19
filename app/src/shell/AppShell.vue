@@ -2,13 +2,14 @@
 // Where everything goes. Upright: the screen the tab bar shows, a sheet
 // risen over it while one is open (the tab bar stepping aside), and the
 // dashboard always at the bottom. On its side: Pattern on the left, and
-// on the right the sheet or the other screen, then the dashboard and the
-// tabs. The only place that knows which way up the screen is.
+// on the right the sheet, the other screen or the kit drawing, then the
+// dashboard and the tabs. The only place that knows which way up the screen is.
 import { computed } from "vue";
 import { useBackButton } from "../composables/useBackButton";
 import { useLandscape } from "../composables/useLandscape";
 import { usePlayhead } from "../composables/usePlayhead";
 import GroovesScreen from "../screens/GroovesScreen.vue";
+import KitPicture from "../pattern/KitPicture.vue";
 import PatternScreen from "../screens/PatternScreen.vue";
 import SettingsScreen from "../screens/SettingsScreen.vue";
 import SoundScreen from "../screens/SoundScreen.vue";
@@ -35,7 +36,7 @@ const other = computed(() => (nav.tab === "pattern" ? null : SCREENS[nav.tab]));
 <template>
   <div class="shell" :class="{ landscape }">
     <div class="stage">
-      <PatternScreen v-if="landscape || !other" :playhead="playhead" />
+      <PatternScreen v-if="landscape || !other" :playhead="playhead" :fit="landscape" />
       <div v-else class="screen">
         <component :is="other" />
       </div>
@@ -54,7 +55,7 @@ const other = computed(() => (nav.tab === "pattern" ? null : SCREENS[nav.tab]));
         <div v-else-if="other" class="screen">
           <component :is="other" />
         </div>
-        <div v-else class="room"></div>
+        <KitPicture v-else :playhead="playhead" />
       </template>
       <Dashboard :blink="playhead?.blink ?? 0" />
       <TabBar v-if="!nav.sheet" />
@@ -121,10 +122,6 @@ const other = computed(() => (nav.tab === "pattern" ? null : SCREENS[nav.tab]));
 }
 
 .beside {
-  flex: 1;
-}
-
-.room {
   flex: 1;
 }
 

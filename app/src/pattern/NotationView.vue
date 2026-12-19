@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // The notation: a bar a row (stacked) or all bars in one row (scrolled),
 // with the count above, the note values over the notes, the konnakol
-// under them, the playhead, and over it all the swing, when there is one.
+// under them, the playhead, and over it all the swing, when there is one,
+// and - in one line - which bar is on screen and which is playing.
 // Every note sits in the middle of a column, the drums' lines a column's
 // width apart: with Edit on, its squares lie over them, and
 // nothing moves.
@@ -15,7 +16,9 @@ import { useNav } from "../stores/useNav";
 import { useSessionState } from "../stores/useSession";
 import EditGrid from "./EditGrid.vue";
 
-const props = defineProps<{ playhead: Playhead | null }>();
+/** `fit`: the panel's height is fixed (the shell on its side), and one bar
+ * is drawn to fit it; otherwise the panel grows with what it holds. */
+const props = defineProps<{ playhead: Playhead | null; fit?: boolean }>();
 const s = useSessionState();
 const t = useLabels();
 const { nav } = useNav();
@@ -25,16 +28,9 @@ const staffs = ref<HTMLElement[]>([]);
 const width = ref(0);
 const height = ref(0);
 
-// In landscape the panel's height is fixed by the screen, and one bar is
-// drawn to fit it; in portrait the panel grows with what it holds.
-const sideways = window.matchMedia("(orientation: landscape) and (min-width: 600px)");
-const landscape = ref(sideways.matches);
-const onTurn = () => (landscape.value = sideways.matches);
-sideways.addEventListener("change", onTurn);
-
 /** Room the count, values and konnakol take around each bar's notes. */
 const TEXT_LINES = 59;
-/** Room the swing mark takes, when there is one. */
+/** Room the line over the bars takes: the swing, which bar is on screen. */
 const MARK_LINE = 16;
 const layouts = shallowRef<BarLayout[]>([]);
 
@@ -67,6 +63,16 @@ const swingMark = computed(() => {
   return levels.length ? `${t.swingMark} ${levels.join(" · ")}` : null;
 });
 
+// In one line: the bar on screen, as the finger or the playhead left it.
+const shown = ref(0);
+function onScroll() {
+  if (root.value && width.value > 0) shown.value = Math.round(root.value.scrollLeft / width.value);
+}
+const barCount = computed(() => notation.value.bars.length);
+const showBarOf = computed(() => s.value.view === "scrolled" && barCount.value > 1);
+const shownBar = computed(() => Math.min(shown.value, barCount.value - 1));
+const headLine = computed(() => !!swingMark.value || showBarOf.value);
+
 // Bravura is bundled; VexFlow measures with it, so it must load first.
 const fonts = document.fonts.load("30px Bravura");
 
@@ -78,14 +84,11 @@ onMounted(() => {
   });
   if (root.value) observer.observe(root.value);
 });
-onUnmounted(() => {
-  observer?.disconnect();
-  sideways.removeEventListener("change", onTurn);
-});
+onUnmounted(() => observer?.disconnect());
 
 const staffHeight = computed(() =>
-  landscape.value && height.value > 0
-    ? height.value - TEXT_LINES - (swingMark.value ? MARK_LINE : 0)
+  props.fit && height.value > 0
+    ? height.value - TEXT_LINES - (headLine.value ? MARK_LINE : 0)
     : Infinity,
 );
 
@@ -166,8 +169,26 @@ function value(label: string) {
 </script>
 
 <template>
-  <section ref="root" class="notation" :class="s.view" :aria-label="t.notation">
-    <div v-if="swingMark" class="swing-mark">{{ swingMark }}</div>
+  <section
+    ref="root"
+    class="notation"
+    :class="s.view"
+    :aria-label="t.notation"
+    @scroll.passive="onScroll"
+  >
+    <div v-if="headLine" class="head" :style="{ width: `${width}px` }">
+      <span class="mark">{{ swingMark }}</span>
+      <span v-if="showBarOf" class="bar-of">
+        {{ t.barOf(shownBar + 1, barCount) }}
+        <span
+          v-for="i in barCount"
+          :key="i"
+          class="dot"
+          :class="{ shown: i - 1 === shownBar, playing: i - 1 === playheadAt?.bar }"
+          aria-hidden="true"
+        ></span>
+      </span>
+    </div>
     <div class="bars">
       <div
         v-for="(_, i) in notation.bars"
@@ -233,16 +254,44 @@ function value(label: string) {
   scroll-snap-type: x mandatory;
 }
 
-.swing-mark {
+.head {
   position: sticky;
   left: 0;
-  width: max-content;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   height: 16px;
   padding: 0 6px;
   font-size: 13px;
   font-weight: 700;
   line-height: 16px;
   color: var(--muted);
+}
+
+.bar-of {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 400;
+}
+
+/* Filled: the bar on screen. Ringed: the bar playing. */
+.dot {
+  width: 8px;
+  height: 8px;
+  box-sizing: border-box;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+
+.dot.shown {
+  background: var(--text);
+  border-color: var(--text);
+}
+
+.dot.playing {
+  border: 2px solid var(--on);
 }
 
 .bars {
