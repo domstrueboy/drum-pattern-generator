@@ -89,9 +89,10 @@ done: what they built is in README, how it works in
 2. **Step 17 is done** (2026-12-18): a second code and plan review,
    every finding fixed - among them a tap on a note a raised count had
    placed, which now takes one from the count.
-3. Then step 15 (the UI/UX session - every function is in now), from
-   the user's ideas there. Steps 12, 13 and 16 come at the end, once
-   the app is ready for normal use (the user, 2026-12-17).
+3. **Steps 15a and 15b are done** (2026-12-19): the walk-through and the
+   mockups, every area picked. Next: **15c.1**, the groundwork. Steps
+   12, 13 and 16 come at the end, once the app is ready for normal use
+   (the user, 2026-12-17).
 
 Still the user's to say: step 14's tap rules were the agent's choices,
 "for the user to check" - they are in docs/design.md (*Notes by hand*).
@@ -106,40 +107,75 @@ Developer Mode workaround in README (copy the `.so`, then
 
 ### 15. A UI/UX session
 
-Asked by the user (2026-12-07), once every function is in (after
-step 14): the agent studies how the app is used and suggests a
-smoother, more convenient UI. No code until the user picks.
+Asked by the user (2026-12-07), once every function is in: the agent
+studies how the app is used and suggests a smoother, more convenient
+UI. No code until the user picks.
 
 | Sub-step | What |
 |---|---|
-| 15a | **The walk-through:** the main tasks done on the test phone, recorded with screenshots - start a groove, change each part, a kit of one's own, save and open a groove, play along. Each friction a finding: taps, scrolling, what's hidden, what's far from what it changes |
-| 15b | **The variants:** for each area, two or three UI ideas, drawn as mockups the user can compare, with what each costs to build |
-| 15c | **The choice,** then the build, a step per area |
+| 15a | **The walk-through** - done 2026-12-19: the main tasks on the test phone, 18 findings ranked |
+| 15b | **The variants** - done 2026-12-19: six rounds of mockups, each picked by the user. The drawings: the design canvas https://claude.ai/artifact/GV1uo8Y6QFG2gTotAbXKiD (private) |
+| 15c | **The build**, in the steps below |
 
-Known already, to look at first: menus open under the kit, so a menu
-needs scrolling to reach (the user's call on 0.1.0's feedback - open
-again here); the Sound menu has grown long; the status bar covers the
-page when scrolled; the kit drawing's taps (about 34 px since the load
-buttons came).
+What 15b picked (the user, 2026-12-19):
 
-Asked by the user (2026-12-10):
+- **Tabs and a dashboard.** Tabs Pattern, Sound, Grooves, Settings over
+  a dashboard fixed at the bottom: −5 − BPM + +5, Tap tempo, Start,
+  then Drums and Metronome as on/off switches only. No faders: the
+  drums' loudness is the phone's volume.
+- **The part bar** on Pattern: Hi-hat, Snare, Kick, Crash, Metronome,
+  ✎ (Edit). A tap opens the part's sheet; a vertical slide sets its
+  level, the fill shows it (not Crash).
+- **A part's menu is a sheet** over the notation, as tall as its menu,
+  the tabs hidden while it's open; its top row has the drum's ⤓ with
+  the file's name (Snare: Normal and Ghost), S and M.
+- **Hi-hat:** the pulse in one row (4 · 8 · 16 · t · .), Swing 8 and 16
+  blocks, Accents, Random with Density in one frame.
+- **Snare, Kick:** one count row everywhere (name, Difficulty under it,
+  − n +, Generate) - Extra accents lose None/1-4 - and one Random frame.
+- **Metronome:** its sheet holds the pulse and the sound; its level is
+  on its button, relative to the phone's volume.
+- **The kit drawing** shows only with the notation in one line.
+- **Sound:** kits, my kits, this kit (Rename, + Copy first, Delete),
+  the fill in one row; each drum's files move to its sheet.
+- **Grooves:** "Open now" with the open groove, "changed since saved"
+  and Save over it; Save as new; the list newest first, the open one
+  marked.
+- **Back** closes the sheet, then Edit, then goes to Pattern, then
+  leaves the app.
 
-- **Tempo in a block of its own:** BPM and Tap tempo together - the
-  tempo is the drums' as much as the metronome's - and the metronome's
-  band one line, without the BPM. The spec's screen table changes with
-  it.
-- **The menus look raw** - Sound, Grooves and Settings above all: a
-  real design for them, not only a tidy-up.
-- **The Hi-hat menu got hard to work with** once the swing sliders came
-  in (the user, 2026-12-17, on the phone).
+Defaults taken for what wasn't drawn (the user, 2026-12-19):
+landscape puts the notation on the left, the screen or sheet and the
+dashboard on the right; with Edit on, ✎ turns into 16 and ✕; Bars and
+Bar skip (#15) get a mockup before step 15c.5; Restore factory presets
+stays, shown while a preset is edited; the pure TS gets vitest tests in
+sibling files (`pulse.test.ts`).
 
-The user's ideas (2026-12-17), a starting point for 15b:
+**The UI's architecture** (15c), to go into AGENTS.md at 15c.6:
 
-- **A dashboard fixed at the bottom,** grown from today's transport
-  panel - Start and the controls around it - always in reach.
-- **Screens it switches between,** instead of menus under the kit:
-  Sound, Grooves, Settings; a main screen with the notation and Edit's
-  squares; perhaps another with the drums' settings and the kit drawing.
+| Layer | Folder | Rule |
+|---|---|---|
+| Domain helpers | `src/domain/` | Pure TS, no Vue: `parts.ts` (the five parts, their colour, fader, S/M, layers), `pulse.ts`, `look.ts`, `notation/` |
+| Stores | `src/stores/` | `useSession` (the snapshot, `send`, `useSessionState()`), `useNav` (tab, sheet, Edit, what Back closes) - the only UI state outside a component |
+| Composables | `src/composables/` | One element's behaviour: `useHold`, `useLevelDrag`, `useConfirm`, `usePlayhead`, `useTheme`, `useBackButton` |
+| Controls | `src/ui/` | Props in, events out, never send: `ChoiceRow`, `Stepper`, `CountRow`, `RandomFrame`, `PartButton`, `ToggleButton`, `LoadButton`, `Slider`, `Field`, `Frame` |
+| Pieces, sheets, screens | `src/pattern/`, `src/sheets/`, `src/screens/` | Read the session through `useSessionState()`, send commands; no `s` prop through the tree |
+| Shell | `src/shell/` | `AppShell`, `Dashboard`, `TabBar`, `Sheet`: the only place that knows the layout and the orientation |
+
+No `:deep()` across components; colour tokens say what they mean
+(`--chosen`, `--on`, `--part`) in both kinds of theme.
+
+"Findings" are the numbers in 15a's ranked list (the agent's notes,
+`.claude/plans/ux-15a.md`, with the screenshots).
+
+| Step | What | Findings | Size |
+|---|---|---|---|
+| 15c.1 | **Groundwork:** the folders; `useSessionState`, `useNav` (in place of `useMenu`, `useEdit`); `parts.ts`; semantic colour tokens; `useHold` decides a press from a scroll; the first controls (`ChoiceRow`, `Stepper`, `Field`, `Frame`, `ToggleButton`), today's menus moved onto them; vitest. Looks as today but for the two fixes | 3, 18 | M |
+| 15c.2 | **The shell:** `AppShell`, `Dashboard`, `TabBar`, the four screens, `Sheet`, the part bar with `useLevelDrag`; today's menus inside the new sheet and screens; Android Back (`MainActivity.kt` to `main.ts`, as the insets). Rust: the Drums fader goes (an old settings file still loads). `KitPanel`, `MenuHost`, `MenuPanel`, `TransportRow`, `MetronomeRow`, `LevelFader`, `EditBar` go | 1, 2, 4, 5, 12, 13, 16, 17 | L |
+| 15c.3 | **The part sheets:** Hi-hat (pulse in one row, swing, Random frame), Snare, Kick, Crash, Metronome; `CountRow`, `RandomFrame`, `SoundRow`, `LoadButton`, `Slider`, `pulse.ts` | 6, 8, 11, 14 | M |
+| 15c.4 | **Sound and Grooves screens.** Rust: the open groove and whether it changed in the snapshot; `saveGrooveOver` | 7, 10 | M |
+| 15c.5 | **Bars and the rest:** Bar skip (after its mockup), the kit drawing in the one-line view, which bar is playing, landscape, every screen checked in a light theme | 9, 14, 15, 18 | M |
+| 15c.6 | **Spec and release:** spec.md (layout, transport, kit, metronome, saved grooves), README, AGENTS.md's UI rules, a version | - | S |
 
 ### At the end: once the app is ready for normal use
 
