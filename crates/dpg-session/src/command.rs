@@ -20,8 +20,6 @@ mod tests;
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum Fader {
-    /// Over every drum.
-    Drums,
     /// The metronome's clicks.
     Metronome,
     /// One instrument's own fader.

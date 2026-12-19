@@ -52,7 +52,18 @@ export interface Labels {
   syllables: Record<Syllable, string>;
   /** The triplet mark in the note-value row: 8t. */
   triplet: string;
-  back: string;
+  /** The tabs: the Pattern screen's, beside Sound, Grooves and Settings. */
+  pattern: string;
+  /** The tab bar, for a screen reader. */
+  screens: string;
+  /** The part buttons' row, for a screen reader. */
+  parts: string;
+  /** Closes a sheet. */
+  close: string;
+  /** Edit's way out, where ✎ was. */
+  editDone: string;
+  /** A part button, for a screen reader: its name and level. */
+  levelOf: (part: string, percent: number) => string;
   presets: Record<Preset, string>;
   kits: string;
   myKits: string;

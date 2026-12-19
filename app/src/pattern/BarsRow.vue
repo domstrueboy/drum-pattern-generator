@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Bars: the pattern's length and Bar skip, then - apart from the count,
-// at the right edge - stacked or scrolled. Bar skip is a toggle: off, it
-// opens its menu; on, it turns off. On a phone the padlock in the corner
+// at the right edge - the notation stacked (≡) or in one line (↔), each
+// press the other. Bar skip is a toggle: off, it
+// opens its sheet; on, it turns off. On a phone the padlock in the corner
 // holds the screen which way up it is, or lets it turn with the phone.
 import { computed } from "vue";
 import { ROTATIONS } from "../domain/session";
@@ -13,7 +14,7 @@ import ChoiceRow from "../ui/ChoiceRow.vue";
 const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
-const { menu, toggleMenu } = useNav();
+const { nav, toggleSheet } = useNav();
 const orientation = window.DpgOrientation;
 const counts = [1, 2, 3, 4];
 
@@ -30,12 +31,12 @@ const barSkip = computed(() =>
 
 function barSkipPressed() {
   if (s.value.barSkip) send({ type: "barSkipOff" });
-  else toggleMenu("barSkip");
+  else toggleSheet("barSkip");
 }
 </script>
 
 <template>
-  <div class="row">
+  <div class="row bars">
     <button
       v-if="orientation"
       class="square turn"
@@ -56,39 +57,41 @@ function barSkipPressed() {
       @choose="(count) => send({ type: 'bars', count })"
     />
     <button
-      class="wide"
-      :class="{ on: s.barSkip, chosen: menu === 'barSkip' }"
+      class="bar-skip"
+      :class="{ on: s.barSkip, chosen: nav.sheet === 'barSkip' }"
       @click="barSkipPressed"
     >
       {{ barSkip }}
     </button>
-    <div class="group view">
-      <button
-        class="square"
-        :class="{ chosen: s.view === 'stacked' }"
-        :aria-label="t.stacked"
-        :title="t.stacked"
-        @click="send({ type: 'view', view: 'stacked' })"
-      >
-        ≡
-      </button>
-      <button
-        class="square"
-        :class="{ chosen: s.view === 'scrolled' }"
-        :aria-label="t.scrolled"
-        :title="t.scrolled"
-        @click="send({ type: 'view', view: 'scrolled' })"
-      >
-        ↔
-      </button>
-    </div>
+    <button
+      class="square view"
+      :aria-label="s.view === 'stacked' ? t.stacked : t.scrolled"
+      :title="s.view === 'stacked' ? t.stacked : t.scrolled"
+      @click="send({ type: 'view', view: s.view === 'stacked' ? 'scrolled' : 'stacked' })"
+    >
+      {{ s.view === "stacked" ? "≡" : "↔" }}
+    </button>
   </div>
 </template>
 
 <style scoped>
+/* One line in every language: Bar skip gives way first. */
+.bars {
+  flex-wrap: nowrap;
+}
+
 /* Apart from the bar count, so it doesn't read as another length. */
 .view {
   margin-left: auto;
+  font-size: 18px;
+}
+
+.bar-skip {
+  min-width: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .turn {

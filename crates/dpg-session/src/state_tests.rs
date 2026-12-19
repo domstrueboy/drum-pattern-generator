@@ -24,10 +24,6 @@ fn worked() -> (Session, Engine) {
         },
         Command::MetronomeSound,
         Command::Fader {
-            fader: Fader::Drums,
-            position: 0.4,
-        },
-        Command::Fader {
             fader: Fader::Instrument(InstrumentName::Snare),
             position: 0.6,
         },
@@ -151,6 +147,15 @@ fn a_state_from_before_the_settings_gets_their_defaults() {
     assert_eq!(file.language, Language::Phone);
     assert_eq!(file.rotation_lock, Some(Rotation::Portrait));
     assert!(file.mixer.drums_on);
+}
+
+#[test]
+fn a_state_with_a_drums_fader_comes_back_at_the_default() {
+    let (before, _a) = worked();
+    let mut json: serde_json::Value = serde_json::from_str(&before.state().to_json()).unwrap();
+    json["mixer"]["drums"] = serde_json::json!(0.2);
+    let file = StateFile::from_json(&json.to_string()).unwrap();
+    assert_eq!(file.mixer.unpack().drums, MixSettings::DEFAULT.drums);
 }
 
 #[test]

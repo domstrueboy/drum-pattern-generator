@@ -9,7 +9,6 @@ import { useSession, useSessionState } from "../stores/useSession";
 import ErrorLine from "../ui/ErrorLine.vue";
 import Field from "../ui/Field.vue";
 import NameField from "../ui/NameField.vue";
-import MenuPanel from "./MenuPanel.vue";
 
 const s = useSessionState();
 const { send } = useSession();
@@ -33,24 +32,22 @@ const error = computed(() => {
 </script>
 
 <template>
-  <MenuPanel :title="t.grooves">
-    <NameField id="groove-name" v-model="name" @submit="save">
-      <button class="on" :disabled="!name.trim()" @click="save">{{ t.save }}</button>
-    </NameField>
+  <NameField id="groove-name" v-model="name" @submit="save">
+    <button class="on" :disabled="!name.trim()" @click="save">{{ t.save }}</button>
+  </NameField>
 
-    <ErrorLine :text="error" />
+  <ErrorLine :text="error" />
 
-    <Field v-if="s.grooves.length" :caption="t.myGrooves">
-      <div v-for="g in s.grooves" :key="g.id" class="groove">
-        <button class="groove-name" :title="t.open" @click="send({ type: 'openGroove', id: g.id })">
-          {{ g.name }}
-        </button>
-        <button :class="{ on: armed === g.id }" @click="press(g.id)">
-          {{ armed === g.id ? t.deleteSure : t.delete }}
-        </button>
-      </div>
-    </Field>
-  </MenuPanel>
+  <Field v-if="s.grooves.length" :caption="t.myGrooves">
+    <div v-for="g in s.grooves" :key="g.id" class="groove">
+      <button class="groove-name" :title="t.open" @click="send({ type: 'openGroove', id: g.id })">
+        {{ g.name }}
+      </button>
+      <button :class="{ on: armed === g.id }" @click="press(g.id)">
+        {{ armed === g.id ? t.deleteSure : t.delete }}
+      </button>
+    </div>
+  </Field>
 </template>
 
 <style scoped>

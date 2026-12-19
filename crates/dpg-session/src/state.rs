@@ -70,14 +70,14 @@ pub struct MetronomeFile {
     pub sound: ClickSoundName,
 }
 
-/// The mixer, fader positions 0 to 1.
+/// The mixer, fader positions 0 to 1. The screen has no Drums fader -
+/// the drums are as loud as the phone - so the engine's stays at its
+/// default; one in a state from before is ignored.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MixerFile {
     /// Each channel's fader: crash, hi-hat, snare, kick, metronome.
     pub levels: [f32; CHANNELS],
-    /// The Drums fader.
-    pub drums: f32,
     /// The Drums toggle; on in a state from before it existed.
     #[serde(default = "on")]
     pub drums_on: bool,
@@ -116,7 +116,6 @@ impl MixerFile {
         };
         Self {
             levels: mix.levels,
-            drums: mix.drums,
             drums_on: mix.drums_on,
             solo: drums_where(MixSettings::soloed),
             mute: drums_where(MixSettings::muted),
@@ -133,7 +132,7 @@ impl MixerFile {
         };
         MixSettings {
             levels: self.levels,
-            drums: self.drums,
+            drums: MixSettings::DEFAULT.drums,
             drums_on: self.drums_on,
             solo: bits(&self.solo),
             mute: bits(&self.mute),

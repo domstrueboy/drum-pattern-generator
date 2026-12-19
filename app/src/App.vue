@@ -1,18 +1,12 @@
 <script setup lang="ts">
-// The one screen. Portrait: top to bottom as the spec lists it.
-// Landscape: the notation and the kit on the left, the other controls on
-// the right. Edit's row comes right under the notation.
+// The app: why there's no sound, if there isn't; the screen, once an
+// output has opened; the developer's readout on a desktop. Settings'
+// theme, language and rotation lock reach the page from here.
 import { computed, watch, watchEffect } from "vue";
-import BarsRow from "./components/BarsRow.vue";
-import KitPanel from "./components/KitPanel.vue";
-import MetronomeRow from "./components/MetronomeRow.vue";
-import NotationView from "./components/NotationView.vue";
-import EditBar from "./components/EditBar.vue";
-import TransportRow from "./components/TransportRow.vue";
-import { usePlayhead } from "./composables/usePlayhead";
 import { useTheme } from "./composables/useTheme";
 import { ROTATIONS } from "./domain/session";
 import { setLanguage } from "./labels";
+import AppShell from "./shell/AppShell.vue";
 import { useRefresh, useSession } from "./stores/useSession";
 
 const { state } = useSession();
@@ -35,25 +29,12 @@ watch(
     window.DpgOrientation?.hold(lock === null ? -1 : ROTATIONS.indexOf(lock));
   },
 );
-
-// One playhead for the notation's line, the kit's lights and Tap
-// tempo's blink.
-const playhead = usePlayhead(() => s.value?.playing ?? false);
 </script>
 
 <template>
   <main>
     <p v-if="state?.error" class="error">{{ state.error }}</p>
-    <div v-if="s" class="screen">
-      <div class="area-controls">
-        <BarsRow />
-        <MetronomeRow />
-        <TransportRow :blink="playhead?.blink ?? 0" />
-      </div>
-      <NotationView class="area-notation" :playhead="playhead" />
-      <EditBar class="area-edit" />
-      <KitPanel class="area-kit" :lit="playhead?.lit ?? null" />
-    </div>
+    <AppShell v-if="s" class="shell" />
     <p v-if="state && !state.error" class="status">
       {{ state.device }} · {{ state.rate }} Hz ·
       {{ Math.round(state.latencyMs) }} ms · {{ state.xruns }} xruns
@@ -62,77 +43,18 @@ const playhead = usePlayhead(() => s.value?.playing ?? false);
 </template>
 
 <style scoped>
+/* The page itself never scrolls, or it would slide under the status bar. */
 main {
-  min-height: 100vh;
+  height: 100vh;
   display: flex;
   flex-direction: column;
   padding: var(--inset-top) var(--inset-right) var(--inset-bottom) var(--inset-left);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
-.screen {
+.shell {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-/*
- * On its side a phone is too short for the rows one under another: the
- * notation and the kit share the left half, the other rows the right.
- * The notation takes what height is left, but never less than one bar's
- * worth: a tall menu scrolls inside the kit instead. The page itself never
- * scrolls, or it would slide under the status bar.
- */
-@media (orientation: landscape) and (min-width: 600px) {
-  main {
-    height: 100vh;
-    overflow: hidden;
-  }
-
-  .screen {
-    min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: minmax(170px, 1fr) auto minmax(0, auto);
-    grid-template-areas:
-      "notation controls"
-      "edit controls"
-      "kit controls";
-  }
-
-  .area-controls {
-    grid-area: controls;
-    min-height: 0;
-    overflow-y: auto;
-    --row-padding: 4px 8px;
-  }
-
-  .area-notation {
-    grid-area: notation;
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  .area-edit {
-    grid-area: edit;
-  }
-
-  .area-notation,
-  .area-edit,
-  .area-kit {
-    border-right: 1px solid var(--line);
-  }
-
-  .area-kit {
-    grid-area: kit;
-    min-height: 0;
-    overflow-y: auto;
-  }
-
-  /* The developer's readout: no room for it on its side. */
-  .status {
-    display: none;
-  }
 }
 
 /* The developer's readout: on a phone it costs a row the screen lacks. */

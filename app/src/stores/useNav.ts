@@ -1,28 +1,38 @@
-// The screen's own state, apart from the session's: which menu is open
-// and Edit's grid. The one place it's kept, so what opens one thing and
-// closes another is decided here.
-import { computed, reactive, readonly } from "vue";
+// The screen's own state, apart from the session's: the tab, the sheet
+// open over it, and Edit's grid. The one place it's kept, so what opens
+// one thing and closes another - and what Back takes away - is decided
+// here.
+import { reactive, readonly } from "vue";
 import type { Part } from "../domain/parts";
 import type { EditGrid } from "../domain/notation/columns";
 
-/** A menu: a part's, Bar skip's, Sound's, Grooves' or Settings'. */
-export type Menu = Part | "barSkip" | "sound" | "grooves" | "settings";
+/** The screens the tab bar switches between. */
+export type Tab = "pattern" | "sound" | "grooves" | "settings";
+
+/** A sheet over Pattern: a part's menu, or Bar skip's. */
+export type SheetName = Part | "barSkip";
 
 const nav = reactive({
-  /** The menu open, if one is: one at a time, for the whole screen. */
-  menu: null as Menu | null,
+  tab: "pattern" as Tab,
+  /** The sheet open, if one is: one at a time. */
+  sheet: null as SheetName | null,
   /** Edit's grid: whether it's on, and whether 16ths were asked for. */
   edit: { on: false, fine: false } as EditGrid,
 });
 
-/** Opens a menu, or closes the one open (`null`). */
-function openMenu(which: Menu | null) {
-  nav.menu = which;
+/** Switches screens; a sheet belongs to the screen it opened on, so it closes. */
+function goTo(tab: Tab) {
+  nav.tab = tab;
+  nav.sheet = null;
 }
 
-/** Opens a menu, or closes it if it's the one open: a button's second press. */
-function toggleMenu(which: Menu) {
-  nav.menu = nav.menu === which ? null : which;
+/** Opens a sheet, or closes it if it's the one open: a button's second press. */
+function toggleSheet(which: SheetName) {
+  nav.sheet = nav.sheet === which ? null : which;
+}
+
+function closeSheet() {
+  nav.sheet = null;
 }
 
 function toggleEdit() {
@@ -33,16 +43,26 @@ function toggleFine() {
   nav.edit.fine = !nav.edit.fine;
 }
 
+/**
+ * Android's Back: the sheet first, then Edit, then back to Pattern.
+ * `false` once there's nothing left to close - the app then leaves.
+ */
+function back(): boolean {
+  if (nav.sheet) {
+    nav.sheet = null;
+  } else if (nav.edit.on) {
+    nav.edit.on = false;
+  } else if (nav.tab !== "pattern") {
+    nav.tab = "pattern";
+  } else {
+    return false;
+  }
+  return true;
+}
+
 const view = readonly(nav);
 
 /** The screen's own state, read-only, and the ways to change it. */
 export function useNav() {
-  return {
-    nav: view,
-    menu: computed(() => nav.menu),
-    openMenu,
-    toggleMenu,
-    toggleEdit,
-    toggleFine,
-  };
+  return { nav: view, goTo, toggleSheet, closeSheet, toggleEdit, toggleFine, back };
 }

@@ -275,8 +275,6 @@ pub struct KickView {
 #[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub struct MixerView {
-    /// The Drums fader, 0 to 1.
-    pub drums: f32,
     /// The Drums toggle by Start.
     pub drums_on: bool,
     /// The Metronome fader, 0 to 1.
@@ -493,7 +491,6 @@ impl Session {
                 edited: parts.edited(Instrument::Kick),
             },
             mixer: MixerView {
-                drums: mix.drums,
                 drums_on: mix.drums_on,
                 metronome: mix.levels[Channel::Metronome.index()],
                 hi_hat: channel(Channel::HiHat),

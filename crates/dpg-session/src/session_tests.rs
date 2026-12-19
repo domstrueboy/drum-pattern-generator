@@ -125,10 +125,6 @@ fn faders_move_their_own_channel() {
         &mut session,
         &[
             Command::Fader {
-                fader: Fader::Drums,
-                position: 0.3,
-            },
-            Command::Fader {
                 fader: Fader::Metronome,
                 position: 0.4,
             },
@@ -138,7 +134,6 @@ fn faders_move_their_own_channel() {
             },
         ],
     );
-    assert_eq!(s.mixer.drums, 0.3);
     assert_eq!(s.mixer.metronome, 0.4);
     assert_eq!(s.mixer.kick.level, 0.5);
     assert_eq!(s.mixer.snare.level, 1.0);
@@ -332,10 +327,6 @@ fn reconnecting_keeps_every_setting_but_stops() {
                 place: 0.7,
             },
             Command::Fader {
-                fader: Fader::Drums,
-                position: 0.2,
-            },
-            Command::Fader {
                 fader: Fader::Instrument(InstrumentName::HiHat),
                 position: 0.6,
             },
@@ -446,20 +437,10 @@ fn the_screen_starts_held_upright_and_the_padlock_frees_it() {
 }
 
 #[test]
-fn drums_off_leave_the_metronome_and_keep_the_fader() {
+fn drums_off_leave_the_metronome() {
     let (mut session, _engine) = session(1);
-    let s = apply(
-        &mut session,
-        &[
-            Command::Fader {
-                fader: Fader::Drums,
-                position: 0.3,
-            },
-            Command::Drums,
-        ],
-    );
+    let s = apply(&mut session, &[Command::Drums]);
     assert!(!s.mixer.drums_on);
-    assert_eq!(s.mixer.drums, 0.3, "the fader stays where it was");
     assert!(s.metronome);
     let s = apply(&mut session, &[Command::Drums]);
     assert!(s.mixer.drums_on);

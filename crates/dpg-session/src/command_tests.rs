@@ -94,9 +94,14 @@ fn faders_name_their_channel() {
         Command::Fader { fader, .. } => fader,
         other => panic!("{other:?}"),
     };
-    assert_eq!(fader("drums"), Fader::Drums);
     assert_eq!(fader("metronome"), Fader::Metronome);
     assert_eq!(fader("hiHat"), Fader::Instrument(InstrumentName::HiHat));
+}
+
+#[test]
+fn there_is_no_drums_fader() {
+    let json = r#"{"type":"fader","fader":"drums","position":0.5}"#;
+    assert!(serde_json::from_str::<Command>(json).is_err());
 }
 
 #[test]

@@ -183,7 +183,6 @@ impl Session {
                 });
             }
             Command::Fader { fader, position } => match fader {
-                Fader::Drums => mix.set_drums(position),
                 Fader::Metronome => mix.set_level(Channel::Metronome, position),
                 Fader::Instrument(i) => mix.set_level(channel(i.into()), position),
             },

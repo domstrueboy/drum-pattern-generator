@@ -32,10 +32,9 @@
   --row: rgba(255, 255, 255, 0.03);
   --line: rgba(255, 255, 255, 0.08);
   --line-soft: rgba(255, 255, 255, 0.06);
-  --sunk: rgba(0, 0, 0, 0.3);
   --sunk-deep: rgba(0, 0, 0, 0.35);
-  --raised: rgba(255, 255, 255, 0.04);
-  --open: rgba(255, 255, 255, 0.12);
+  /* A sheet over the screen: solid, a shade off the theme's colour. */
+  --sheet-bg: color-mix(in srgb, var(--bg) 88%, white);
   /* An error's background, white text on it, in either theme. */
   --error: rgb(127, 29, 29);
   font-family: system-ui, sans-serif;
@@ -58,8 +57,6 @@
   --row: rgba(255, 255, 255, 0.25);
   --line: rgba(0, 0, 0, 0.1);
   --line-soft: rgba(0, 0, 0, 0.07);
-  --sunk: rgba(255, 255, 255, 0.3);
   --sunk-deep: rgba(255, 255, 255, 0.4);
-  --raised: rgba(255, 255, 255, 0.4);
-  --open: rgba(0, 0, 0, 0.08);
+  --sheet-bg: color-mix(in srgb, var(--bg) 55%, white);
 }

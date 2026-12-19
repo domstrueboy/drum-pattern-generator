@@ -335,7 +335,7 @@ konnakol: SyllableName | null, };
 /**
  * A fader on the screen.
  */
-export type Fader = "drums" | "metronome" | InstrumentName;
+export type Fader = "metronome" | InstrumentName;
 
 /**
  * The snare's time feel.
@@ -583,10 +583,6 @@ crash: number, };
  * The faders, solos and mutes.
  */
 export type MixerView = { 
-/**
- * The Drums fader, 0 to 1.
- */
-drums: number, 
 /**
  * The Drums toggle by Start.
  */

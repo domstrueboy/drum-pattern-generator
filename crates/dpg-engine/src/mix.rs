@@ -72,7 +72,8 @@ pub(crate) fn taper(position: f32) -> f32 {
 pub struct MixSettings {
     /// Each channel's own fader. The metronome's is the Metronome fader.
     pub levels: [f32; CHANNELS],
-    /// The Drums fader, over every drum channel.
+    /// The Drums fader, over every drum channel: `dpg-play`'s; the app
+    /// keeps it at its default, room for several hits at once.
     pub drums: f32,
     /// The Drums toggle by Start: off silences every drum, the fader
     /// keeping its place, so the metronome can play alone.

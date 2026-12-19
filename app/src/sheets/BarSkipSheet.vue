@@ -1,16 +1,15 @@
 <script setup lang="ts">
 // Bar skip's variants: play N bars, then M silent. Invert turns the first
-// column round (1-1, 1-2, 1-3). A choice closes the menu.
+// column round (1-1, 1-2, 1-3). A choice closes the sheet.
 import { computed, ref } from "vue";
 import { useLabels } from "../labels";
 import { useNav } from "../stores/useNav";
 import { useSession, useSessionState } from "../stores/useSession";
 import ChoiceRow from "../ui/ChoiceRow.vue";
-import MenuPanel from "./MenuPanel.vue";
 
 const s = useSessionState();
 const { send } = useSession();
-const { openMenu } = useNav();
+const { closeSheet } = useNav();
 const t = useLabels();
 
 /** A variant: bars played, then bars silent. */
@@ -31,45 +30,43 @@ const name = ([play, skip]: Variant) => `${play}-${skip}`;
 
 function choose([play, skip]: Variant) {
   send({ type: "barSkip", play, skip });
-  openMenu(null);
+  closeSheet();
 }
 </script>
 
 <template>
-  <MenuPanel :title="t.barSkip">
-    <div class="columns">
-      <ChoiceRow
-        class="column"
-        :options="first"
-        :value="playing"
-        :label="name"
-        :key-of="name"
-        tone="on"
-        column
-        @choose="choose"
+  <div class="columns">
+    <ChoiceRow
+      class="column"
+      :options="first"
+      :value="playing"
+      :label="name"
+      :key-of="name"
+      tone="on"
+      column
+      @choose="choose"
+    >
+      <button
+        class="wide"
+        :class="{ chosen: inverted }"
+        :aria-label="t.invert"
+        :title="t.invert"
+        @click="inverted = !inverted"
       >
-        <button
-          class="wide"
-          :class="{ chosen: inverted }"
-          :aria-label="t.invert"
-          :title="t.invert"
-          @click="inverted = !inverted"
-        >
-          ⇄
-        </button>
-      </ChoiceRow>
-      <ChoiceRow
-        class="column"
-        :options="second"
-        :value="playing"
-        :label="name"
-        :key-of="name"
-        tone="on"
-        column
-        @choose="choose"
-      />
-    </div>
-  </MenuPanel>
+        ⇄
+      </button>
+    </ChoiceRow>
+    <ChoiceRow
+      class="column"
+      :options="second"
+      :value="playing"
+      :label="name"
+      :key-of="name"
+      tone="on"
+      column
+      @choose="choose"
+    />
+  </div>
 </template>
 
 <style scoped>

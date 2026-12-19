@@ -5,14 +5,12 @@
 // the beats or the и, and in one frame Random - a fresh variant each press,
 // back and forward through those heard - and Density, which only Random
 // uses.
-import { markedLabel } from "../domain/parts";
 import type { HiHatAccents, Pulse, SwingNotes } from "../domain/session";
 import { useLabels } from "../labels";
 import { useSession, useSessionState } from "../stores/useSession";
 import ChoiceRow from "../ui/ChoiceRow.vue";
 import Field from "../ui/Field.vue";
 import Frame from "../ui/Frame.vue";
-import MenuPanel from "./MenuPanel.vue";
 import RandomStepper from "./RandomStepper.vue";
 
 const s = useSessionState();
@@ -56,82 +54,80 @@ function density(event: Event) {
 </script>
 
 <template>
-  <MenuPanel :title="markedLabel(t, s, 'hiHat')" color="var(--hi-hat)">
-    <Field :caption="t.pulse">
-      <div class="pulses">
-        <template v-for="(c, i) in cells" :key="i">
-          <button
-            v-if="c && 'pulse' in c"
-            class="square"
-            :class="{ chosen: s.hiHat.pulse === c.pulse }"
-            @click="send({ type: 'pulse', value: c.pulse })"
-          >
-            {{ t.pulses[c.pulse] }}
-          </button>
-          <div v-else-if="c" class="swing">
-            <div class="slider">
-              <input
-                type="range"
-                :min="s.limits.swingStraight"
-                :max="s.limits.swingDotted"
-                step="any"
-                :value="s.swing[c.swing]"
-                :aria-label="t.swingSlider(c.swing === 'eighths' ? '8' : '16')"
-                @input="slid(c.swing, $event)"
-              />
-              <span class="caption percent">{{ percent(c.swing) }}</span>
-            </div>
-            <div class="presets">
-              <button
-                :disabled="at(c.swing, s.limits.swingStraight)"
-                @click="swing(c.swing, s.limits.swingStraight)"
-              >
-                {{ t.swingReset }}
-              </button>
-              <button
-                :class="{ chosen: at(c.swing, s.limits.swingTriplet) }"
-                @click="swing(c.swing, s.limits.swingTriplet)"
-              >
-                {{ t.swing }}
-              </button>
-              <button
-                :class="{ chosen: at(c.swing, s.limits.swingDotted) }"
-                @click="swing(c.swing, s.limits.swingDotted)"
-              >
-                {{ t.shuffle }}
-              </button>
-            </div>
-            <span v-if="!moves(c.swing)" class="caption">{{ t.swingIdle }}</span>
+  <Field :caption="t.pulse">
+    <div class="pulses">
+      <template v-for="(c, i) in cells" :key="i">
+        <button
+          v-if="c && 'pulse' in c"
+          class="square"
+          :class="{ chosen: s.hiHat.pulse === c.pulse }"
+          @click="send({ type: 'pulse', value: c.pulse })"
+        >
+          {{ t.pulses[c.pulse] }}
+        </button>
+        <div v-else-if="c" class="swing">
+          <div class="slider">
+            <input
+              type="range"
+              :min="s.limits.swingStraight"
+              :max="s.limits.swingDotted"
+              step="any"
+              :value="s.swing[c.swing]"
+              :aria-label="t.swingSlider(c.swing === 'eighths' ? '8' : '16')"
+              @input="slid(c.swing, $event)"
+            />
+            <span class="caption percent">{{ percent(c.swing) }}</span>
           </div>
-          <span v-else></span>
-        </template>
-      </div>
+          <div class="presets">
+            <button
+              :disabled="at(c.swing, s.limits.swingStraight)"
+              @click="swing(c.swing, s.limits.swingStraight)"
+            >
+              {{ t.swingReset }}
+            </button>
+            <button
+              :class="{ chosen: at(c.swing, s.limits.swingTriplet) }"
+              @click="swing(c.swing, s.limits.swingTriplet)"
+            >
+              {{ t.swing }}
+            </button>
+            <button
+              :class="{ chosen: at(c.swing, s.limits.swingDotted) }"
+              @click="swing(c.swing, s.limits.swingDotted)"
+            >
+              {{ t.shuffle }}
+            </button>
+          </div>
+          <span v-if="!moves(c.swing)" class="caption">{{ t.swingIdle }}</span>
+        </div>
+        <span v-else></span>
+      </template>
+    </div>
+  </Field>
+  <Field :caption="t.accents">
+    <ChoiceRow
+      :options="accents"
+      :value="s.hiHat.accents"
+      :label="(a) => t.hiHatAccents[a]"
+      @choose="(a) => send({ type: 'hiHatAccents', accents: a })"
+    />
+  </Field>
+  <Frame color="var(--hi-hat)">
+    <Field :caption="t.random">
+      <RandomStepper part="hiHat" :random="s.hiHat.random" />
     </Field>
-    <Field :caption="t.accents">
-      <ChoiceRow
-        :options="accents"
-        :value="s.hiHat.accents"
-        :label="(a) => t.hiHatAccents[a]"
-        @choose="(a) => send({ type: 'hiHatAccents', accents: a })"
+    <Field as="label" :caption="`${t.density} ${s.hiHat.density}%`">
+      <input
+        class="density"
+        type="range"
+        min="0"
+        max="100"
+        step="5"
+        :value="s.hiHat.density"
+        @change="density"
       />
     </Field>
-    <Frame color="var(--hi-hat)">
-      <Field :caption="t.random">
-        <RandomStepper part="hiHat" :random="s.hiHat.random" />
-      </Field>
-      <Field as="label" :caption="`${t.density} ${s.hiHat.density}%`">
-        <input
-          class="density"
-          type="range"
-          min="0"
-          max="100"
-          step="5"
-          :value="s.hiHat.density"
-          @change="density"
-        />
-      </Field>
-    </Frame>
-  </MenuPanel>
+  </Frame>
 </template>
 
 <style scoped>

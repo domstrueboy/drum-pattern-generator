@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -25,14 +26,35 @@ class MainActivity : TauriActivity() {
   // view's own safe-area insets cover only the camera.
   @Volatile private var bars = "0,0,0,0"
 
+  private var page: WebView? = null
+
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     // Upright until the page brings back the last launch's lock.
     requestedOrientation = held[0]
     super.onCreate(savedInstanceState)
+    onBackPressedDispatcher.addCallback(this, back)
+  }
+
+  // Back closes what the page has open - a sheet, Edit, a screen other
+  // than Pattern - and leaves the app only once there's nothing left.
+  private val back = object : OnBackPressedCallback(true) {
+    override fun handleOnBackPressed() {
+      val view = page ?: return leave()
+      view.evaluateJavascript("window.dpgBack?.() === true") { closed ->
+        if (closed != "true") leave()
+      }
+    }
+
+    private fun leave() {
+      isEnabled = false
+      onBackPressedDispatcher.onBackPressed()
+      isEnabled = true
+    }
   }
 
   override fun onWebViewCreate(webView: WebView) {
+    page = webView
     webView.addJavascriptInterface(Orientation(), "DpgOrientation")
     webView.addJavascriptInterface(Insets(), "DpgInsets")
     ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
