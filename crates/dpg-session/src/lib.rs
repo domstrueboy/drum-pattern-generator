@@ -49,7 +49,8 @@ pub use session::Session;
 pub use settings::{Language, Rotation, Theme, View};
 pub use snapshot::{
     AppSnapshot, BarSkipView, ChannelView, FilesView, GroovesError, HiHatView, KickView, KitError,
-    KitView, LIMITS, Limits, MixerView, RandomView, SamplesView, Snapshot, SnareView,
+    KitView, LIMITS, Limits, MixerView, OpenGrooveView, RandomView, SamplesView, Snapshot,
+    SnareView,
 };
 pub use state::{MetronomeFile, MixerFile, STATE_VERSION, StateFile};
 pub use user_kit::{Layer, NeedsNormal, Sample, Samples, UserKit};

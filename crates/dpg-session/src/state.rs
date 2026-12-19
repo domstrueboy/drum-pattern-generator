@@ -28,6 +28,9 @@ pub struct StateFile {
     pub version: u32,
     /// The groove on screen, tempo and all.
     pub groove: GrooveFile,
+    /// The saved groove open; none in a state from before it was kept.
+    #[serde(default)]
+    pub open_groove: Option<u32>,
     /// The metronome.
     pub metronome: MetronomeFile,
     /// The faders, solo and mute.
@@ -148,6 +151,7 @@ impl Session {
         StateFile {
             version: STATE_VERSION,
             groove: self.groove(),
+            open_groove: self.open_id(),
             metronome: MetronomeFile {
                 on: remote.metronome(),
                 subdivision: remote.subdivision().into(),
@@ -163,11 +167,14 @@ impl Session {
         }
     }
 
-    /// Comes back to where a launch left off. A groove that doesn't check
-    /// out, or a saved kit that's gone, is left as it starts; the rest
-    /// comes back anyway. Never starts playing.
+    /// Comes back to where a launch left off, the saved groove open
+    /// with it if it's still there. A groove that doesn't check out, or a
+    /// saved kit that's gone, is left as it starts; the rest comes back
+    /// anyway. Never starts playing.
     pub fn restore(&mut self, state: &StateFile) {
+        let open = state.open_groove.and_then(|id| self.reopen(id));
         let _ = self.open_groove(&state.groove);
+        self.open = open;
         let remote = &self.remote;
         remote.set_metronome(state.metronome.on);
         remote.set_subdivision(state.metronome.subdivision.into());

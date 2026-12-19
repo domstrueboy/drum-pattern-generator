@@ -78,13 +78,14 @@ export interface Labels {
   /** Delete's second press, to be sure. */
   deleteSure: string;
   name: string;
-  /** The heading over the kit playing's files. */
-  kitFiles: (kit: string) => string;
+  /** The frame round the kit playing's name, Copy, Delete and fill. */
+  thisKit: string;
+  /** Where a drum's file is loaded now that Sound has no list of them. */
+  filesHint: string;
   normalSample: string;
   ghostSample: string;
   /** A drum row's load button: its normal file, into the kit playing. */
   loadFile: string;
-  pickFile: string;
   removeFile: string;
   /** The preset playing where the kit has no file. */
   fill: string;
@@ -95,8 +96,15 @@ export interface Labels {
     noName: string;
     storage: (detail: string) => string;
   };
+  /** The saved groove open, and what's said when it changed since. */
+  openNow: string;
+  changedSinceSaved: string;
+  saveOver: string;
+  saveAsNew: string;
   myGrooves: string;
   open: string;
+  /** Marks the open groove in the list. */
+  openMark: string;
   groovesErrors: { noName: string; storage: (detail: string) => string };
   screenOff: string;
   /** What Play with the screen off does, on and off. */

@@ -2,6 +2,7 @@ use dpg_engine::Engine;
 
 use super::*;
 use crate::command::{Command, Fader};
+use crate::groove_folder::GrooveFolder;
 use crate::kit_folder::KitFolder;
 use crate::names::{ClickSoundName, PresetName, PulseName};
 use crate::session::Session;
@@ -82,6 +83,44 @@ fn a_launch_comes_back_where_the_last_left_off() {
     assert_eq!((b.screen_off, b.language), (false, Language::English));
     assert_eq!(b.rotation_lock, Some(Rotation::Landscape));
     assert!(!b.playing, "a launch never starts playing");
+}
+
+#[test]
+fn the_open_groove_comes_back_changed_and_a_deleted_one_doesnt() {
+    let dir = TempDir::new();
+    let (mut before, _a) = session(1);
+    before.set_groove_folder(GrooveFolder::new(dir.path()));
+    for command in [
+        Command::SaveGroove { name: "A".into() },
+        Command::Bpm { bpm: 140.0 },
+    ] {
+        before.apply(command, 0.0);
+    }
+    let open = before.snapshot().open_groove;
+    assert!(open.is_some_and(|o| o.changed));
+    let file = StateFile::from_json(&before.state().to_json()).unwrap();
+
+    let (mut after, _b) = session(42);
+    after.set_groove_folder(GrooveFolder::new(dir.path()));
+    after.restore(&file);
+    let s = after.snapshot();
+    assert_eq!((s.open_groove, s.bpm), (open, 140.0), "changed, as left");
+
+    after.apply(
+        Command::DeleteGroove {
+            id: open.unwrap().id,
+        },
+        0.0,
+    );
+    let (mut again, _c) = session(42);
+    again.set_groove_folder(GrooveFolder::new(dir.path()));
+    again.restore(&file);
+    let s = again.snapshot();
+    assert_eq!(
+        (s.open_groove, s.bpm),
+        (None, 140.0),
+        "the groove comes back"
+    );
 }
 
 #[test]

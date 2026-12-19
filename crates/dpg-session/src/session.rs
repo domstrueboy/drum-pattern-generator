@@ -17,6 +17,7 @@ use crate::kit_folder::{KitEntry, KitFolder};
 use crate::parts::Parts;
 use crate::playhead::Glide;
 use crate::preset_edits::PresetEdits;
+use crate::session_grooves::Opened;
 use crate::session_kit::{Choice, preset_kit};
 use crate::settings::{Language, Rotation, Theme, View};
 use crate::snapshot::{GroovesError, KitError};
@@ -48,6 +49,8 @@ pub struct Session {
     /// The saved grooves, read again after each change to them.
     pub(crate) groove_list: Vec<GrooveEntry>,
     pub(crate) grooves_error: Option<GroovesError>,
+    /// The saved groove last opened or saved, as it was then.
+    pub(crate) open: Option<Opened>,
     /// Play with the screen off: playing goes on in the background.
     pub(crate) screen_off: bool,
     pub(crate) language: Language,
@@ -84,6 +87,7 @@ impl Session {
             groove_folder: None,
             groove_list: Vec::new(),
             grooves_error: None,
+            open: None,
             screen_off: true,
             language: Language::default(),
             rotation_lock: Some(Rotation::Portrait),
@@ -170,6 +174,7 @@ impl Session {
             Command::Language { language } => self.language = language,
             Command::RotationLock { rotation } => self.rotation_lock = rotation,
             Command::SaveGroove { name } => self.save_groove(&name),
+            Command::SaveGrooveOver { id } => self.save_groove_over(id),
             Command::OpenGroove { id } => self.open_saved(id),
             Command::DeleteGroove { id } => self.delete_groove(id),
             Command::BarSkip { play, skip } => remote.set_bar_skip(BarSkip::new(play, skip)),

@@ -40,6 +40,27 @@ fn a_saved_groove_is_listed_and_loads_as_saved() {
 }
 
 #[test]
+fn a_groove_saved_over_keeps_its_name_and_id() {
+    let dir = TempDir::new();
+    let grooves = GrooveFolder::new(dir.path());
+    let id = grooves.save("Funk", &groove(95.0)).unwrap();
+    grooves.save_over(id, &groove(120.0)).unwrap();
+    assert_eq!(
+        grooves.list(),
+        [GrooveEntry {
+            id,
+            name: "Funk".into()
+        }]
+    );
+    assert_eq!(grooves.load(id).unwrap(), groove(120.0));
+    assert!(
+        grooves.save_over(id + 1, &groove(80.0)).is_err(),
+        "a groove that isn't there"
+    );
+    assert_eq!(grooves.list().len(), 1);
+}
+
+#[test]
 fn a_deleted_groove_is_gone_and_the_rest_keep_their_ids() {
     let dir = TempDir::new();
     let grooves = GrooveFolder::new(dir.path());

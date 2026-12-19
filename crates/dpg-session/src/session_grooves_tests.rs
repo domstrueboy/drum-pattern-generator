@@ -2,6 +2,7 @@ use dpg_engine::Engine;
 
 use super::*;
 use crate::command::Command;
+use crate::snapshot::OpenGrooveView;
 use crate::test_util::{TempDir, apply, session};
 
 /// A session keeping its grooves in `dir`.
@@ -73,4 +74,73 @@ fn without_a_folder_a_groove_isnt_saved() {
         s.grooves_error,
         Some(GroovesError::Storage { .. })
     ));
+}
+
+#[test]
+fn the_open_groove_says_whether_it_changed_since_saved() {
+    let dir = TempDir::new();
+    let (mut session, _engine) = session_with_grooves(&dir);
+    assert_eq!(session.snapshot().open_groove, None, "nothing saved yet");
+    let s = apply(
+        &mut session,
+        &[
+            Command::Bpm { bpm: 87.0 },
+            Command::SaveGroove { name: "A".into() },
+        ],
+    );
+    let id = s.grooves[0].id;
+    assert_eq!(s.open_groove, Some(OpenGrooveView { id, changed: false }));
+
+    let s = apply(&mut session, &[Command::Bpm { bpm: 90.0 }]);
+    assert_eq!(s.open_groove, Some(OpenGrooveView { id, changed: true }));
+    let s = apply(&mut session, &[Command::Bpm { bpm: 87.0 }]);
+    assert!(!s.open_groove.unwrap().changed, "back as saved");
+
+    let s = apply(
+        &mut session,
+        &[Command::Bars { count: 3 }, Command::SaveGrooveOver { id }],
+    );
+    assert_eq!(s.open_groove, Some(OpenGrooveView { id, changed: false }));
+    assert_eq!(s.grooves.len(), 1, "saved over, not as a new one");
+    assert_eq!(s.grooves[0].name, "A");
+
+    let s = apply(
+        &mut session,
+        &[Command::Bars { count: 1 }, Command::OpenGroove { id }],
+    );
+    assert_eq!(s.bars, 3, "opens as saved over");
+    assert_eq!(s.open_groove, Some(OpenGrooveView { id, changed: false }));
+}
+
+#[test]
+fn saving_as_new_opens_the_new_one_and_deleting_it_leaves_none_open() {
+    let dir = TempDir::new();
+    let (mut session, _engine) = session_with_grooves(&dir);
+    let s = apply(
+        &mut session,
+        &[
+            Command::SaveGroove { name: "A".into() },
+            Command::Bpm { bpm: 140.0 },
+            Command::SaveGroove { name: "B".into() },
+        ],
+    );
+    let (a, b) = (s.grooves[0].id, s.grooves[1].id);
+    assert_eq!(s.open_groove.map(|o| o.id), Some(b));
+
+    let s = apply(&mut session, &[Command::DeleteGroove { id: a }]);
+    assert_eq!(s.open_groove.map(|o| o.id), Some(b), "another one deleted");
+    let s = apply(&mut session, &[Command::DeleteGroove { id: b }]);
+    assert_eq!(s.open_groove, None);
+}
+
+#[test]
+fn saving_over_a_groove_thats_gone_says_so() {
+    let dir = TempDir::new();
+    let (mut session, _engine) = session_with_grooves(&dir);
+    let s = apply(&mut session, &[Command::SaveGrooveOver { id: 7 }]);
+    assert!(matches!(
+        s.grooves_error,
+        Some(GroovesError::Storage { .. })
+    ));
+    assert_eq!((s.grooves.len(), s.open_groove), (0, None));
 }

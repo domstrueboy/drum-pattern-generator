@@ -36,7 +36,7 @@ const isSquare = (option: T) =>
   <div
     class="choices"
     :class="{ column, dense, grid: columns }"
-    :style="columns ? { gridTemplateColumns: `repeat(${columns}, 1fr)` } : undefined"
+    :style="columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined"
     role="group"
   >
     <button
@@ -68,6 +68,20 @@ const isSquare = (option: T) =>
 
 .grid {
   display: grid;
+}
+
+/* A long name in a grid cell: cut short, the cell as wide as the rest. */
+.grid button {
+  min-width: 0;
+  padding: 0 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Five names in a row (Sound's fill): smaller type. */
+.grid.dense button {
+  font-size: 13px;
 }
 
 .column {

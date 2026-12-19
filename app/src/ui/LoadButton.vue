@@ -7,7 +7,7 @@ const emit = defineEmits<{ pick: [] }>();
 
 <template>
   <button class="load" :style="{ color }" @click="emit('pick')">
-    <span>⤓ {{ what }}</span>
+    <span class="what">⤓ {{ what }}</span>
     <span class="file">{{ file }}</span>
   </button>
 </template>
@@ -25,11 +25,19 @@ const emit = defineEmits<{ pick: [] }>();
   line-height: 1.15;
 }
 
+.what,
 .file {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.what {
+  font-size: 13px;
+}
+
+.file {
   font-size: 11px;
   color: var(--muted);
 }

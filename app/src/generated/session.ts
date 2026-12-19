@@ -231,7 +231,11 @@ kind: KindName | null, } | { "type": "saveGroove",
 /**
  * What the Grooves menu will list it as.
  */
-name: string, } | { "type": "openGroove", 
+name: string, } | { "type": "saveGrooveOver", 
+/**
+ * The groove.
+ */
+id: number, } | { "type": "openGroove", 
 /**
  * The groove.
  */
@@ -635,6 +639,19 @@ instrument: InstrumentName,
 kind: KindName, };
 
 /**
+ * The saved groove last opened or saved.
+ */
+export type OpenGrooveView = { 
+/**
+ * The groove, as the list has it.
+ */
+id: number, 
+/**
+ * Whether the groove playing differs from it as saved.
+ */
+changed: boolean, };
+
+/**
  * Where the sound is in the notation, and the kit's lights.
  */
 export type Playhead = { 
@@ -759,6 +776,10 @@ grooves: Array<GrooveEntry>,
  * Why the last Grooves menu command failed, until the next command.
  */
 groovesError: GroovesError | null, 
+/**
+ * The saved groove open, if one is.
+ */
+openGroove: OpenGrooveView | null, 
 /**
  * The pattern's length in bars.
  */

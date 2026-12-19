@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // A drum's sound, at the top of its sheet: a load button for each file it
-// takes (the snare's normal and ghost), naming the file playing, then
-// solo and mute where it has them.
+// takes (the snare's normal and ghost), naming the file playing, with ✕
+// to go back to the fill's sound; then solo and mute where it has them.
 import { color, layers, soloMute } from "../domain/parts";
 import type { Instrument, Layer } from "../domain/session";
 import { useLabels } from "../labels";
@@ -28,15 +28,24 @@ function file(layer: Layer): string {
 
 <template>
   <div class="sound-row">
-    <LoadButton
-      v-for="layer in layers(instrument)"
-      :key="layer"
-      :what="what(layer)"
-      :file="file(layer)"
-      :color="color(instrument)"
-      :disabled="layer === 'ghost' && !s.files[instrument].normal"
-      @pick="pickSample(instrument, layer)"
-    />
+    <template v-for="layer in layers(instrument)" :key="layer">
+      <LoadButton
+        :what="what(layer)"
+        :file="file(layer)"
+        :color="color(instrument)"
+        :disabled="layer === 'ghost' && !s.files[instrument].normal"
+        @pick="pickSample(instrument, layer)"
+      />
+      <button
+        v-if="s.files[instrument][layer]"
+        class="remove"
+        :aria-label="t.removeFile"
+        :title="t.removeFile"
+        @click="send({ type: 'clearSample', instrument, layer })"
+      >
+        ✕
+      </button>
+    </template>
     <template v-if="soloMute(instrument)">
       <ToggleButton
         class="square"
@@ -65,6 +74,13 @@ function file(layer: Layer): string {
 .sound-row {
   display: flex;
   gap: 6px;
+}
+
+.remove {
+  width: 40px;
+  min-height: 44px;
+  padding: 0;
+  color: var(--muted);
 }
 
 .square {

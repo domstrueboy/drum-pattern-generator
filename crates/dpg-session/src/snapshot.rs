@@ -73,6 +73,8 @@ pub struct Snapshot {
     pub grooves: Vec<GrooveEntry>,
     /// Why the last Grooves menu command failed, until the next command.
     pub grooves_error: Option<GroovesError>,
+    /// The saved groove open, if one is.
+    pub open_groove: Option<OpenGrooveView>,
     /// The pattern's length in bars.
     pub bars: u8,
     /// Stacked or scrolled bars.
@@ -110,6 +112,17 @@ pub struct Snapshot {
     pub notation: Notation,
     /// How far the menus' counts and levels go.
     pub limits: Limits,
+}
+
+/// The saved groove last opened or saved.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
+pub struct OpenGrooveView {
+    /// The groove, as the list has it.
+    pub id: u32,
+    /// Whether the groove playing differs from it as saved.
+    pub changed: bool,
 }
 
 /// The swing sliders: where the second note of each pair plays, as a
@@ -453,6 +466,7 @@ impl Session {
             kit_error: self.kit_error.clone(),
             grooves: self.groove_list.clone(),
             grooves_error: self.grooves_error.clone(),
+            open_groove: self.open_view(),
             bars: parts.bars,
             view: self.view,
             theme: self.theme,

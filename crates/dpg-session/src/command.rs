@@ -234,6 +234,11 @@ pub enum Command {
         /// What the Grooves menu will list it as.
         name: String,
     },
+    /// Saves the groove playing over a saved groove, under its name.
+    SaveGrooveOver {
+        /// The groove.
+        id: u32,
+    },
     /// Opens a saved groove; it plays at once if playing.
     OpenGroove {
         /// The groove.

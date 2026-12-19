@@ -86,6 +86,19 @@ impl GrooveFolder {
         Ok(id)
     }
 
+    /// Saves `groove` over the groove saved as `id`, under the name it
+    /// has. One that's gone stays gone.
+    pub fn save_over(&self, id: u32, groove: &GrooveFile) -> io::Result<()> {
+        let json = fs::read(self.file(id))?;
+        let old: Saved<IgnoredAny> = serde_json::from_slice(&json).map_err(invalid)?;
+        let saved = Saved {
+            name: old.name,
+            groove,
+        };
+        let json = serde_json::to_vec_pretty(&saved).map_err(io::Error::other)?;
+        write_whole(&self.file(id), json)
+    }
+
     /// Removes the groove saved as `id`.
     pub fn delete(&self, id: u32) -> io::Result<()> {
         fs::remove_file(self.file(id))
