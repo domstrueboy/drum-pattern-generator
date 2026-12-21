@@ -50,7 +50,7 @@ playing.
 **The part bar:** **✎** (*Notes by hand*), then **Hi-hat**, **Snare**,
 **Kick**, **Crash** and the **Metronome** (its icon), last at the right
 (the user, 2026-12-21), all as wide as each other. Each part's button
-has its name in the middle and its level small at the top, `70%` - a
+has its name in the middle and its level small under it, `70%` - a
 hint that it's set there. A tap opens the part's sheet, and the button
 fills in the part's colour while it's open. A slide up or down sets the
 part's level - about 150 px for all of it - and a fill rising in the

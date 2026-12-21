@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A part's button: its name (or icon) in its colour in the middle, its
-// level small above it ("70%") - a hint that it's set here - and again as
+// level small under it ("70%") - a hint that it's set here - and again as
 // a fill rising from the bottom. Its
 // sheet open, it's filled in its colour. A tap opens it; a slide up or
 // down sets the level, with a bubble showing it. A part without a level
@@ -106,10 +106,10 @@ const name = computed(() =>
   opacity: 0.18;
 }
 
-/* Over the name, out of its way: the name stays in the middle. */
+/* Under the name, out of its way: the name stays in the middle. */
 .level {
   position: absolute;
-  top: 3px;
+  bottom: 3px;
   left: 0;
   right: 0;
   text-align: center;

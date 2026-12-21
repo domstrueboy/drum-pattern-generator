@@ -100,7 +100,7 @@ are done: what they built is in README, how it works in
 4. **UI polish, round 2** (the user, 2026-12-21), a step each:
    - Q1 (done). Softer contrast: Start, the amber of a switch that's on and
      the notation's ink, in light themes most.
-   - Q2. The level at the bottom of a part button (to try).
+   - Q2 (done). The level at the bottom of a part button (to try).
    - Q3. The kit picture follows the theme: no dark box on a light one.
    - Q4. An app icon of our own: candidates for the user to pick, then
      every size, desktop and Android.
