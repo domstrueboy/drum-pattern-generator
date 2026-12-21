@@ -84,35 +84,22 @@ are done: what they built is in README, how it works in
 
 ### Next session - start here
 
-1. **0.7.0 is built** (2026-12-19): the UI rebuilt in step 15; the
-   user sends it. The author's feedback comes when he has some.
-2. **Step 15 is done** (2026-12-19): the walk-through, seven rounds of
-   mockups picked by the user (the design canvas,
-   https://claude.ai/artifact/GV1uo8Y6QFG2gTotAbXKiD, private), and the
-   build in six steps. What it built is in the spec (*Layout* and on),
-   the UI's rules in AGENTS.md; the agent's notes are in
-   `.claude/plans/ux-15a.md` to `ux-15c.md`.
-3. **UI polish is done** (2026-12-21): the user's notes after testing
-   0.7.0, in three steps - the Bars row and ✎ on the left, the sheets
-   (swipe down, S and M first, Hi-hat unscrolled), the flat look. The
-   agent's notes: `.claude/plans/ux-polish.md`. Since then: Edit as one
-   button, icon switches, a Crash level, Settings' Corners.
-4. **UI polish, round 2** (the user, 2026-12-21), a step each:
-   - Q1 (done). Softer contrast: Start, the amber of a switch that's on and
-     the notation's ink, in light themes most.
-   - Q2 (done). The level at the bottom of a part button (to try).
-   - Q3 (done). The kit picture follows the theme: no dark box on a light one.
-   - Q4 (done). An app icon of our own: candidates for the user to pick, then
-     every size, desktop and Android.
-   - Q5 (done). Round buttons: a third Corners choice in Settings. The part
-     buttons, ✎, Drums and Metronome become circles, like real drums,
-     Start a pill, and every other button a pill too. Which rows, if
-     any, stay as they are (the Tap tempo row, the Bars row) is the
-     user's call once it's on the phone.
-5. **Nothing ordered is left** before steps 12, 13 and 16, which
-   wait until the app is ready for normal use (the user, 2026-12-17).
-   Next is the user's call: the author's feedback, or something from
-   *Later*.
+1. **0.8.0 is built** (2026-12-21): the UI polished after 0.7.0, in two
+   rounds, and a review's fixes; the user sends it. The author's
+   feedback comes when he has some.
+2. **UI polish is done** (2026-12-21), two rounds of the user's notes:
+   the Bars row and ✎ on the left, sheets closed by a swipe, the flat
+   look, Edit as one button, a Crash level, Settings' Corners (Square,
+   Rounded, Round), softer colours, the kit in the theme's colours, an
+   app icon. A review after it (`.claude/plans/review-2026-12-21.md`)
+   had every finding fixed. The agent's notes: `.claude/plans/ux-polish.md`.
+   Step 15's notes stay in `.claude/plans/ux-15a.md` to `ux-15c.md`,
+   its mockups on the design canvas
+   (https://claude.ai/artifact/GV1uo8Y6QFG2gTotAbXKiD, private).
+3. **Nothing ordered is left** before steps 12, 13 and 16, which wait
+   until the app is ready for normal use (the user, 2026-12-17). Next is
+   the user's call: the author's feedback on 0.8.0, or something from
+   *Later* (the Ride first in mind).
 
 Still the user's to say: step 14's tap rules were the agent's choices,
 "for the user to check" - they are in docs/design.md (*Notes by hand*).

@@ -121,3 +121,4 @@ Each one an APK (arm64) and a Windows setup, sent to the author with
 | 0.5.0 | 2026-12-17 | Swing, the triplet grid, konnakol following the brackets |
 | 0.6.0 | 2026-12-17 | Notes by hand: Edit's grid over the notation, spaced in time |
 | 0.7.0 | 2026-12-19 | The UI rebuilt: tabs over a dashboard, a part bar with sheets, Sound and Grooves screens, the Bars sheet, Back |
+| 0.8.0 | 2026-12-21 | The UI polished: a flat look in softer colours, Edit as one button, sheets closed by a swipe, a Crash level, Settings' Corners, the kit in the theme's colours, an app icon |
