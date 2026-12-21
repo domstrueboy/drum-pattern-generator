@@ -84,10 +84,12 @@
   /* Amber deep enough for text and marks: the Metronome's name, the
    * playhead, what's changed. */
   --on: rgb(170, 76, 8);
-  /* On a light theme a tint with deep ink, as a part button is: of the
-   * bright amber, not the deep one above. */
-  --on-fill: color-mix(in srgb, rgb(245, 158, 11) 60%, white);
-  --on-ink: rgb(120, 53, 15);
+  /* On a light theme a tint with deep ink, as a part button is: a deeper
+   * amber than the dark themes' (amber-600), strong enough to stand out
+   * from a switch that's off (2.2:1, as a part's fill), still amber
+   * beside the Kick's fill. */
+  --on-fill: color-mix(in srgb, rgb(217, 119, 6) 80%, white);
+  --on-ink: rgb(69, 26, 3);
   --start: color-mix(in srgb, rgb(22, 163, 74) 50%, white);
   --start-ink: rgb(20, 83, 45);
   --stop: color-mix(in srgb, rgb(220, 38, 38) 40%, white);
