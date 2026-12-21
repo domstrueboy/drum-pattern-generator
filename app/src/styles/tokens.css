@@ -17,9 +17,10 @@
   /* See-through, so it keeps its contrast on any background. */
   --muted: rgba(203, 213, 225, 0.55);
   --button: rgba(30, 41, 59, 0.6);
-  /* A chosen option: filled in the ink colour, the background's on it. */
-  --chosen: rgb(203, 213, 225);
-  --on-chosen: rgb(4, 5, 11);
+  /* A chosen option, the tab showing, Edit on: the text's colour a step
+   * into the background, as a part's fill is, the background's ink on it. */
+  --chosen: color-mix(in srgb, var(--text) 88%, var(--bg));
+  --on-chosen: var(--bg);
   /* Amber: a switch that's on, the bar playing, what's changed. */
   --on: rgb(245, 158, 11);
   /* A switch that's on, Start and Stop: their colour a step into the
@@ -72,8 +73,11 @@
   --text: rgb(30, 41, 59);
   --muted: rgba(30, 41, 59, 0.65);
   --button: rgba(255, 255, 255, 0.6);
-  --chosen: rgb(30, 41, 59);
-  --on-chosen: rgb(248, 250, 252);
+  /* A tint of the text with deep ink, as a part's fill is - stronger than
+   * a part's, as the fill is all that marks an option chosen among
+   * others: 3:1 against a button beside it. */
+  --chosen: color-mix(in srgb, var(--text) 55%, white);
+  --on-chosen: color-mix(in srgb, var(--text) 60%, black);
   /* Amber deep enough for text and marks: the Metronome's name, the
    * playhead, what's changed. */
   --on: rgb(170, 76, 8);
