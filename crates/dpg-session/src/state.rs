@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use crate::groove_file::{GrooveFile, upgrade};
 use crate::names::{ClickSoundName, InstrumentName, SubdivisionName};
 use crate::session::Session;
-use crate::settings::{Language, Rotation, Theme, View};
+use crate::settings::{Corners, Language, Rotation, Theme, View};
 use crate::snapshot::KitView;
 
 #[cfg(test)]
@@ -39,6 +39,9 @@ pub struct StateFile {
     pub kit: KitView,
     /// The theme.
     pub theme: Theme,
+    /// Round or square corners; round in a state from before they were kept.
+    #[serde(default)]
+    pub corners: Corners,
     /// Stacked or scrolled bars.
     pub view: View,
     /// Play with the screen off; on in a state from before it existed.
@@ -145,7 +148,7 @@ impl MixerFile {
 
 impl Session {
     /// Everything a launch should come back to, as a file: the groove,
-    /// metronome, mixer, kit, theme and view.
+    /// metronome, mixer, kit and the settings.
     pub fn state(&self) -> StateFile {
         let remote = &self.remote;
         StateFile {
@@ -160,6 +163,7 @@ impl Session {
             mixer: MixerFile::pack(&remote.mix().snapshot()),
             kit: self.snapshot_kit(),
             theme: self.theme,
+            corners: self.corners,
             view: self.view,
             screen_off: self.screen_off,
             language: self.language,
@@ -186,6 +190,7 @@ impl Session {
         }
         self.kit_error = None;
         self.theme = state.theme;
+        self.corners = state.corners;
         self.view = state.view;
         self.screen_off = state.screen_off;
         self.language = state.language;

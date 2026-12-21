@@ -58,6 +58,12 @@ fn commands_read_from_the_ui_json() {
         Command::Theme { theme: Theme::Rose }
     );
     assert_eq!(
+        parse(r#"{"type":"corners","corners":"square"}"#),
+        Command::Corners {
+            corners: Corners::Square
+        }
+    );
+    assert_eq!(
         parse(r#"{"type":"random","part":"ghosts","step":"back"}"#),
         Command::Random {
             part: RandomPart::Ghosts,

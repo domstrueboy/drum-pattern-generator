@@ -1,5 +1,6 @@
 //! The screen's own settings, kept with the session and saved with it:
-//! the notation's view, the theme, the language and the rotation lock.
+//! the notation's view, the theme, the corners, the language and the
+//! rotation lock.
 
 use serde::{Deserialize, Serialize};
 
@@ -38,6 +39,19 @@ pub enum Theme {
     Rose,
     /// Pale blue.
     Sky,
+}
+
+/// The corners of buttons, fields and panels: the look stays flat
+/// either way.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
+pub enum Corners {
+    /// Slightly rounded: the screen's first look (the user, 2026-12-21).
+    #[default]
+    Round,
+    /// Square.
+    Square,
 }
 
 /// The screen's language.

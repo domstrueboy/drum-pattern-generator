@@ -19,7 +19,7 @@ use crate::playhead::Glide;
 use crate::preset_edits::PresetEdits;
 use crate::session_grooves::Opened;
 use crate::session_kit::{Choice, preset_kit};
-use crate::settings::{Language, Rotation, Theme, View};
+use crate::settings::{Corners, Language, Rotation, Theme, View};
 use crate::snapshot::{GroovesError, KitError};
 
 #[cfg(test)]
@@ -33,6 +33,7 @@ pub struct Session {
     pub(crate) pattern: Pattern,
     pub(crate) view: View,
     pub(crate) theme: Theme,
+    pub(crate) corners: Corners,
     pub(crate) rng: StdRng,
     pub(crate) glide: Glide,
     pub(crate) choice: Choice,
@@ -75,6 +76,7 @@ impl Session {
             pattern,
             view: View::default(),
             theme: Theme::default(),
+            corners: Corners::default(),
             rng,
             glide: Glide::default(),
             choice: Choice::factory(Preset::default()),
@@ -170,6 +172,7 @@ impl Session {
             Command::Subdivision { value } => remote.set_subdivision(value.into()),
             Command::View { view } => self.view = view,
             Command::Theme { theme } => self.theme = theme,
+            Command::Corners { corners } => self.corners = corners,
             Command::ScreenOff { on } => self.screen_off = on,
             Command::Language { language } => self.language = language,
             Command::RotationLock { rotation } => self.rotation_lock = rotation,

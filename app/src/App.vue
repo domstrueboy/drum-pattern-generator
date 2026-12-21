@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The app: why there's no sound, if there isn't; the screen, once an
 // output has opened; the developer's readout on a desktop. Settings'
-// theme, language and rotation lock reach the page from here.
+// theme, corners, language and rotation lock reach the page from here.
 import { computed, watch, watchEffect } from "vue";
 import { useTheme } from "./composables/useTheme";
 import { ROTATIONS } from "./domain/session";
@@ -17,6 +17,9 @@ useRefresh();
 const s = computed(() => state.value?.session ?? null);
 
 useTheme(() => s.value?.theme);
+
+// Settings' corners: base.css squares --radius on `square`.
+watchEffect(() => (document.documentElement.dataset.corners = s.value?.corners ?? "round"));
 
 // Settings' language, every label at once.
 watchEffect(() => setLanguage(s.value?.language ?? "phone"));

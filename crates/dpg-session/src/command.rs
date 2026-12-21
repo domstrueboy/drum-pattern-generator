@@ -8,7 +8,7 @@ use crate::names::{
     PulseName, SubdivisionName,
 };
 use crate::parts::{RandomPart, RandomStep};
-use crate::settings::{Language, Rotation, Theme, View};
+use crate::settings::{Corners, Language, Rotation, Theme, View};
 use crate::user_kit::Layer;
 
 #[cfg(test)]
@@ -271,6 +271,11 @@ pub enum Command {
     Theme {
         /// The colours.
         theme: Theme,
+    },
+    /// Settings' corners.
+    Corners {
+        /// Round or square.
+        corners: Corners,
     },
     /// Moves a fader.
     Fader {

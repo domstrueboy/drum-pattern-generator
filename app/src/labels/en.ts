@@ -81,6 +81,8 @@ export const en: Labels = {
     noName: "Give the groove a name",
     storage: (detail) => `The groove couldn't be saved, opened or deleted - ${detail}`,
   },
+  corners: "Corners",
+  cornerNames: { round: "Round", square: "Square" },
   screenOff: "Play with the screen off",
   screenOffHint: {
     on: "Keeps playing when the phone locks or another app opens",

@@ -7,6 +7,7 @@ import type {
   ClickSound,
   DrumInstrument,
   Feel,
+  Corners,
   HiHatAccents,
   Kind,
   Language,
@@ -111,6 +112,8 @@ export interface Labels {
   /** Marks the open groove in the list. */
   openMark: string;
   groovesErrors: { noName: string; storage: (detail: string) => string };
+  corners: string;
+  cornerNames: Record<Corners, string>;
   screenOff: string;
   /** What Play with the screen off does, on and off. */
   screenOffHint: { on: string; off: string };

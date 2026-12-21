@@ -40,6 +40,9 @@ fn worked() -> (Session, Engine) {
             preset: PresetName::Jazz,
         },
         Command::Theme { theme: Theme::Rose },
+        Command::Corners {
+            corners: Corners::Square,
+        },
         Command::View {
             view: View::Scrolled,
         },
@@ -81,6 +84,7 @@ fn a_launch_comes_back_where_the_last_left_off() {
         (a.kit, Theme::Rose, View::Scrolled)
     );
     assert_eq!((b.screen_off, b.language), (false, Language::English));
+    assert_eq!(b.corners, Corners::Square);
     assert_eq!(b.rotation_lock, Some(Rotation::Landscape));
     assert!(!b.playing, "a launch never starts playing");
 }
@@ -187,11 +191,13 @@ fn a_state_from_before_the_settings_gets_their_defaults() {
     object.remove("screenOff");
     object.remove("language");
     object.remove("rotationLock");
+    object.remove("corners");
     object["mixer"].as_object_mut().unwrap().remove("drumsOn");
     let file = StateFile::from_json(&json.to_string()).unwrap();
     assert!(file.screen_off);
     assert_eq!(file.language, Language::Phone);
     assert_eq!(file.rotation_lock, Some(Rotation::Portrait));
+    assert_eq!(file.corners, Corners::Round);
     assert!(file.mixer.drums_on);
 }
 

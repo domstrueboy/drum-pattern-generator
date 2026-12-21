@@ -26,6 +26,7 @@ fn a_new_session_starts_as_the_spec_says() {
     assert_eq!(s.bar_skip, None);
     assert_eq!(s.crash, CrashName::Once);
     assert_eq!(s.theme, Theme::Black);
+    assert_eq!(s.corners, Corners::Round);
     assert_eq!(s.hi_hat.pulse, PulseName::Eighth);
     assert_eq!(s.hi_hat.accents, HiHatAccentsName::Beats);
     assert_eq!(s.snare.feel, FeelName::Basic);
@@ -397,6 +398,18 @@ fn a_theme_is_chosen_and_kept() {
     let (mut session, _engine) = session(1);
     let s = apply(&mut session, &[Command::Theme { theme: Theme::Sky }]);
     assert_eq!(s.theme, Theme::Sky);
+}
+
+#[test]
+fn square_corners_are_chosen_and_kept() {
+    let (mut session, _engine) = session(1);
+    let s = apply(
+        &mut session,
+        &[Command::Corners {
+            corners: Corners::Square,
+        }],
+    );
+    assert_eq!(s.corners, Corners::Square);
 }
 
 #[test]

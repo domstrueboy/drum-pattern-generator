@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // The Settings screen. Theme: four dark and four light, each a swatch of
-// its own colours; a choice shows at once, to try another. Then Play with
-// the screen off, and the language.
+// its own colours; a choice shows at once, to try another. Then the
+// corners, Play with the screen off, and the language.
 import { DARK, LIGHT, LOOKS } from "../domain/look";
-import type { Language, Theme } from "../domain/session";
+import type { Corners, Language, Theme } from "../domain/session";
 import { useLabels } from "../labels";
 import { useSession, useSessionState } from "../stores/useSession";
 import ChoiceRow from "../ui/ChoiceRow.vue";
@@ -13,6 +13,7 @@ const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
 
+const corners: Corners[] = ["round", "square"];
 const languages: Language[] = ["phone", "english", "russian"];
 
 const rows: { label: "dark" | "light"; themes: Theme[] }[] = [
@@ -46,6 +47,14 @@ function swatch(theme: Theme): Record<string, string> {
       </button>
     </div>
   </Field>
+
+  <h3 class="section">{{ t.corners }}</h3>
+  <ChoiceRow
+    :options="corners"
+    :value="s.corners"
+    :label="(c) => t.cornerNames[c]"
+    @choose="(c) => send({ type: 'corners', corners: c })"
+  />
 
   <h3 class="section">{{ t.screenOff }}</h3>
   <Field>

@@ -14,7 +14,7 @@ use crate::names::{
 use crate::notation::{Notation, notation};
 use crate::parts::Random;
 use crate::session::Session;
-use crate::settings::{Language, Rotation, Theme, View};
+use crate::settings::{Corners, Language, Rotation, Theme, View};
 use crate::user_kit::Samples;
 
 #[cfg(test)]
@@ -81,6 +81,8 @@ pub struct Snapshot {
     pub view: View,
     /// Settings' theme.
     pub theme: Theme,
+    /// Settings' corners.
+    pub corners: Corners,
     /// Settings' Play with the screen off.
     pub screen_off: bool,
     /// Settings' language.
@@ -472,6 +474,7 @@ impl Session {
             bars: parts.bars,
             view: self.view,
             theme: self.theme,
+            corners: self.corners,
             screen_off: self.screen_off,
             language: self.language,
             rotation_lock: self.rotation_lock,

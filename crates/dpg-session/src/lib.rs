@@ -46,7 +46,7 @@ pub use parts::{
 pub use playhead::{Glide, LIGHT_SECONDS, Lit, MAX_GLIDE, Playhead, blink, lights};
 pub use preset_edits::PresetEdits;
 pub use session::Session;
-pub use settings::{Language, Rotation, Theme, View};
+pub use settings::{Corners, Language, Rotation, Theme, View};
 pub use snapshot::{
     AppSnapshot, BarSkipView, ChannelView, FilesView, GroovesError, HiHatView, KickView, KitError,
     KitView, LIMITS, Limits, MixerView, OpenGrooveView, RandomView, SamplesView, Snapshot,

@@ -8,6 +8,7 @@ export type {
   AppSnapshot,
   ClickSoundName as ClickSound,
   Command,
+  Corners,
   CrashName as Crash,
   Event as NoteEvent,
   Fader,

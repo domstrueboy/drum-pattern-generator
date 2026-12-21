@@ -1,7 +1,8 @@
 /*
  * Everything the components share: the page, buttons and text fields,
- * and the row and group layouts every row uses. Flat: square corners,
- * no borders - a fill says what's chosen or on.
+ * and the row and group layouts every row uses. Flat: small round
+ * corners or square ones (Settings), no borders - a fill says what's
+ * chosen or on.
  */
 /*
  * The room the system bars take, whichever reports more: the web view
@@ -15,9 +16,13 @@
   --inset-left: max(env(safe-area-inset-left), var(--bar-left, 0px));
   /* A caption beside its control: a slider's, an inline field's. */
   --caption-width: 72px;
-  /* Corners of buttons, fields and panels: square, the flat look. */
-  --radius: 0px;
+  /* Corners of buttons, fields and panels: small and round, or square. */
+  --radius: 6px;
   scroll-padding: var(--inset-top) 0 var(--inset-bottom);
+}
+
+:root[data-corners="square"] {
+  --radius: 0px;
 }
 
 body {

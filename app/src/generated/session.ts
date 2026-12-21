@@ -259,7 +259,11 @@ rotation: Rotation | null, } | { "type": "theme",
 /**
  * The colours.
  */
-theme: Theme, } | { "type": "fader", 
+theme: Theme, } | { "type": "corners", 
+/**
+ * Round or square.
+ */
+corners: Corners, } | { "type": "fader", 
 /**
  * Which fader.
  */
@@ -276,6 +280,12 @@ instrument: InstrumentName, } | { "type": "mute",
  * The instrument.
  */
 instrument: InstrumentName, };
+
+/**
+ * The corners of buttons, fields and panels: the look stays flat
+ * either way.
+ */
+export type Corners = "round" | "square";
 
 /**
  * One label of the 8th count: `{"beat": 1}` or `"and"`; the UI writes it
@@ -796,6 +806,10 @@ view: View,
  * Settings' theme.
  */
 theme: Theme, 
+/**
+ * Settings' corners.
+ */
+corners: Corners, 
 /**
  * Settings' Play with the screen off.
  */
