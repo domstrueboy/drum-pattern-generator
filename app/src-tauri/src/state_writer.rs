@@ -9,6 +9,10 @@ use tauri::{AppHandle, Manager};
 
 use crate::App;
 
+#[cfg(test)]
+#[path = "state_writer_tests.rs"]
+mod tests;
+
 /// Gives the session its folders in `data` and comes back to where the
 /// last launch left off, if it left a state this build reads; otherwise
 /// the session starts fresh.
@@ -32,7 +36,9 @@ fn state_file(data: &Path) -> PathBuf {
 /// changes, written once.
 const WRITE_EVERY: Duration = Duration::from_secs(1);
 
-/// Writes the state a moment after it changes, off the UI's calls.
+/// Writes the state a moment after it changes, off the UI's calls. A
+/// write that fails is tried again a moment later, with the state as it
+/// is by then.
 pub(crate) fn keep_state(handle: AppHandle) {
     let mut written = String::new();
     loop {
@@ -48,8 +54,23 @@ pub(crate) fn keep_state(handle: AppHandle) {
             };
             (audio.session.state().to_json(), state_file(data))
         };
-        if json != written && write_whole(&path, &json).is_ok() {
-            written = json;
+        if !write_new(&path, json, &mut written) {
+            let mut shell = app.shell.lock().expect("no command panics holding it");
+            shell.dirty = true;
         }
     }
+}
+
+/// Writes `json` to `path` unless it's what was `written` last. `false`
+/// if the write failed: `written` stays as it was, so the next try
+/// writes it.
+fn write_new(path: &Path, json: String, written: &mut String) -> bool {
+    if json == *written {
+        return true;
+    }
+    let ok = write_whole(path, &json).is_ok();
+    if ok {
+        *written = json;
+    }
+    ok
 }
