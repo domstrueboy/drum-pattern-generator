@@ -115,7 +115,13 @@ const name = computed(() =>
   text-align: center;
   font-size: 10px;
   font-weight: 400;
-  opacity: 0.75;
+  color: var(--muted);
+}
+
+/* Open, the level is in the button's ink, as the name is. */
+.selected .level {
+  color: inherit;
+  opacity: 0.85;
 }
 
 /* A long name takes a second line (Хай-/хет), then an ellipsis. */

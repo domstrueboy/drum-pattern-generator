@@ -1,8 +1,8 @@
 /*
  * The colours, for both kinds of theme: dark ink on light, or light on
  * dark, as the theme asks. --bg and --bg-to are Settings' theme, set from
- * useTheme. The drums' colours on the kit drawing's dark frame are
- * the --kit-* ones, in either theme. Each token means one thing in both
+ * useTheme. The kit drawing's metal, brass, shells and heads are the
+ * --kit-* ones, so it follows the theme too. Each token means one thing in both
  * kinds of theme: --chosen an option picked, --on a toggle that's on,
  * --stop what's stopped or muted. The look is flat: what's active is
  * filled, with no borders, rings or shadows. A fill is soft: on a dark
@@ -10,10 +10,6 @@
  * with deep ink.
  */
 :root {
-  --kit-hi-hat: rgb(34, 211, 238);
-  --kit-snare: rgb(226, 232, 240);
-  --kit-kick: rgb(251, 146, 60);
-  --kit-crash: rgb(250, 204, 21);
   --bg: rgb(4, 5, 11);
   --text: rgb(203, 213, 225);
   /* See-through, so it keeps its contrast on any background. */
@@ -34,10 +30,16 @@
   --stop-ink: rgb(254, 242, 242);
   /* The notation's stems, beams, rests and snare: a step under the text. */
   --ink: rgb(185, 196, 211);
-  --hi-hat: var(--kit-hi-hat);
-  --snare: var(--kit-snare);
-  --kick: var(--kit-kick);
-  --crash: var(--kit-crash);
+  --hi-hat: rgb(34, 211, 238);
+  --snare: rgb(226, 232, 240);
+  --kick: rgb(251, 146, 60);
+  --crash: rgb(250, 204, 21);
+  /* The kit drawing: stands and lugs, the cymbals' brass, the shells
+   * and the heads. */
+  --kit-metal: rgb(210, 214, 224);
+  --kit-brass: rgb(214, 178, 94);
+  --kit-shell: rgb(46, 52, 70);
+  --kit-head: rgb(70, 76, 94);
   --row: rgba(255, 255, 255, 0.03);
   --line: rgba(255, 255, 255, 0.08);
   --line-soft: rgba(255, 255, 255, 0.06);
@@ -69,6 +71,10 @@
   --snare: rgb(51, 65, 85);
   --kick: rgb(234, 88, 12);
   --crash: rgb(202, 138, 4);
+  --kit-metal: rgb(51, 65, 85);
+  --kit-brass: rgb(161, 98, 7);
+  --kit-shell: rgb(203, 213, 225);
+  --kit-head: rgb(241, 245, 249);
   --row: rgba(255, 255, 255, 0.25);
   --line: rgba(0, 0, 0, 0.1);
   --line-soft: rgba(0, 0, 0, 0.07);

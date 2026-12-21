@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// The kit drawing in its dark frame, like a photo's: the bright drum
-// colours in any theme. Lit as each drum is heard; a tap on a drum opens
+// The kit drawing straight on the page, no frame of its own, drawn in
+// the theme's part colours. Lit as each drum is heard; a tap on a drum opens
 // its sheet, the drum marked while it's open.
 import { computed } from "vue";
 import { INSTRUMENTS } from "../domain/parts";
@@ -39,12 +39,5 @@ const open = computed(() => INSTRUMENTS.find((i) => i === nav.sheet) ?? null);
   max-width: 100%;
   aspect-ratio: 160 / 176;
   overflow: hidden;
-  --hi-hat: var(--kit-hi-hat);
-  --snare: var(--kit-snare);
-  --kick: var(--kit-kick);
-  --crash: var(--kit-crash);
-  background:
-    radial-gradient(transparent 40%, rgba(0, 0, 0, 0.5) 100%),
-    linear-gradient(160deg, rgb(30, 34, 48), rgb(12, 14, 22));
 }
 </style>

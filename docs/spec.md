@@ -516,8 +516,10 @@ no Color button.)
 - **Theme:** eight to pick from, shown as swatches - four dark,
   **Black**, **Navy**, **Plum**, **Green**, and four light, **White**,
   **Cream**, **Rose**, **Sky** - each a soft pairing of two close
-  colours. On a light theme the screen turns to dark ink; the kit keeps
-  its dark frame. First launch: Black. (The user, after trying them:
+  colours. On a light theme the screen turns to dark ink, and the kit
+  drawing follows the theme too: light shells and heads, dark stands,
+  the part colours, straight on the background with no frame (the user,
+  2026-12-21). First launch: Black. (The user, after trying them:
   the author's two faders - a background colour from white through
   pastels to black, and a texture of natural surfaces - gave way to
   these themes; textures are out.)

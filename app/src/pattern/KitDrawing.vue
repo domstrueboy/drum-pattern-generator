@@ -111,48 +111,48 @@ function glow(drum: Instrument): Record<string, string> {
 }
 
 .stand path {
-  stroke: rgba(205, 210, 220, 0.35);
+  stroke: color-mix(in srgb, var(--kit-metal) 35%, transparent);
   stroke-width: 2;
 }
 
 .cymbal {
-  fill: rgba(214, 178, 94, 0.3);
-  stroke: rgba(214, 178, 94, 0.65);
+  fill: color-mix(in srgb, var(--kit-brass) 30%, transparent);
+  stroke: color-mix(in srgb, var(--kit-brass) 65%, transparent);
   stroke-width: 1.5;
 }
 
 .bell {
-  fill: rgba(214, 178, 94, 0.55);
+  fill: color-mix(in srgb, var(--kit-brass) 55%, transparent);
 }
 
 .shell {
-  fill: rgb(46, 52, 70);
-  stroke: rgba(205, 210, 220, 0.4);
+  fill: var(--kit-shell);
+  stroke: color-mix(in srgb, var(--kit-metal) 40%, transparent);
   stroke-width: 1.5;
 }
 
 .head {
-  fill: rgb(70, 76, 94);
-  stroke: rgba(225, 228, 236, 0.45);
+  fill: var(--kit-head);
+  stroke: color-mix(in srgb, var(--kit-metal) 45%, transparent);
   stroke-width: 1.5;
 }
 
 .port {
-  fill: rgb(46, 52, 70);
-  stroke: rgba(225, 228, 236, 0.25);
+  fill: var(--kit-shell);
+  stroke: color-mix(in srgb, var(--kit-metal) 25%, transparent);
 }
 
 .lugs {
-  stroke: rgba(205, 210, 220, 0.5);
+  stroke: color-mix(in srgb, var(--kit-metal) 50%, transparent);
   stroke-width: 2.5;
 }
 
 .beater {
-  fill: rgba(225, 228, 236, 0.6);
+  fill: color-mix(in srgb, var(--kit-metal) 60%, transparent);
 }
 
 .pedal {
-  fill: rgba(205, 210, 220, 0.3);
+  fill: color-mix(in srgb, var(--kit-metal) 30%, transparent);
 }
 
 /* Each instrument with a button wears its colour, as the button does. */
@@ -193,7 +193,7 @@ g[data-drum] {
 }
 
 .selected {
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.55));
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--text) 55%, transparent));
 }
 
 .zone {
@@ -203,8 +203,7 @@ g[data-drum] {
 }
 
 .zone:focus-visible {
-  /* The frame is dark in every theme: a light ring. */
-  stroke: var(--kit-snare);
+  stroke: var(--text);
   stroke-dasharray: 3 3;
 }
 </style>

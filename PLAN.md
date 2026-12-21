@@ -101,7 +101,7 @@ are done: what they built is in README, how it works in
    - Q1 (done). Softer contrast: Start, the amber of a switch that's on and
      the notation's ink, in light themes most.
    - Q2 (done). The level at the bottom of a part button (to try).
-   - Q3. The kit picture follows the theme: no dark box on a light one.
+   - Q3 (done). The kit picture follows the theme: no dark box on a light one.
    - Q4. An app icon of our own: candidates for the user to pick, then
      every size, desktop and Android.
 5. **Nothing ordered is left** before steps 12, 13 and 16, which

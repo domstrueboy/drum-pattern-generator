@@ -114,8 +114,3 @@ input[type="text"] {
   gap: 6px;
 }
 
-/* A quiet note beside a control: a count's range, a difficulty. */
-.level {
-  font-size: 13px;
-  color: var(--muted);
-}
