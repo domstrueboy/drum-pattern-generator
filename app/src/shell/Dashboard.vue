@@ -2,11 +2,12 @@
 // The dashboard, on every screen: the tempo - by 5 or by 1, held to keep
 // stepping - and Tap tempo, which blinks as brightly as Rust says while
 // playing (beats bright, subdivisions dim); then Start, and the Drums and
-// Metronome switches, filled while on - either can play alone. How loud
-// the drums are is the phone's volume.
+// Metronome switches - square, an icon each, filled in amber while on -
+// either can play alone. How loud the drums are is the phone's volume.
 import { useHold } from "../composables/useHold";
 import { useLabels } from "../labels";
 import { useSession, useSessionState } from "../stores/useSession";
+import Icon from "../ui/Icon.vue";
 import ToggleButton from "../ui/ToggleButton.vue";
 
 defineProps<{ blink: number }>();
@@ -41,19 +42,21 @@ function nudge(by: number) {
       </button>
       <ToggleButton
         class="switch"
-        :style="{ '--switch': 'var(--chosen)', '--switch-ink': 'var(--on-chosen)' }"
         :on="s.mixer.drumsOn"
+        :aria-label="t.drums"
+        :title="t.drums"
         @toggle="send({ type: 'drums' })"
       >
-        {{ t.drums }}
+        <Icon name="drums" :size="26" />
       </ToggleButton>
       <ToggleButton
         class="switch"
-        :style="{ '--switch': 'var(--on)', '--switch-ink': 'var(--on-ink)' }"
         :on="s.metronome"
+        :aria-label="t.metronome"
+        :title="t.metronome"
         @toggle="send({ type: 'metronome' })"
       >
-        {{ t.metronome }}
+        <Icon name="metronome" :size="26" />
       </ToggleButton>
     </div>
   </div>
@@ -117,6 +120,7 @@ function nudge(by: number) {
   content: "";
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   background: var(--on);
   opacity: calc(var(--blink, 0) * 0.55);
   pointer-events: none;
@@ -136,17 +140,17 @@ function nudge(by: number) {
   background: var(--stop);
 }
 
-/* On: filled - Drums as a chosen option, Metronome in its amber; off,
- * plain with a quiet name. As wide as its name, so Start takes the rest. */
+/* Square, an icon each; on, filled in amber as any switch on is. */
 .switch {
   flex: none;
+  width: 52px;
   min-height: 52px;
-  padding: 0 12px;
+  padding: 0;
   color: var(--muted);
 }
 
 .switch.on {
-  background: var(--switch);
-  color: var(--switch-ink);
+  background: var(--on);
+  color: var(--on-ink);
 }
 </style>

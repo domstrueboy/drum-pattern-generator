@@ -6,8 +6,8 @@ describe("parts", () => {
     expect(PARTS).toEqual(["hiHat", "snare", "kick", "crash", "metronome"]);
   });
 
-  it("gives every part but the crash a level", () => {
-    expect(PARTS.map(fader)).toEqual(["hiHat", "snare", "kick", null, "metronome"]);
+  it("gives every part a level", () => {
+    expect(PARTS.map(fader)).toEqual(["hiHat", "snare", "kick", "crash", "metronome"]);
   });
 
   it("gives solo and mute to the three drums only", () => {

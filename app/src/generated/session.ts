@@ -600,6 +600,10 @@ drumsOn: boolean,
  */
 metronome: number, 
 /**
+ * The crash's fader, 0 to 1: a level, no S or M.
+ */
+crash: number, 
+/**
  * The hi-hat's fader and buttons.
  */
 hiHat: ChannelView, 

@@ -16,7 +16,7 @@ pub const CHANNELS: usize = 5;
 /// Where a voice is heard: one channel per drum, and the metronome.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Channel {
-    /// The crash: on the Drums fader, no fader of its own on screen.
+    /// The crash: a level of its own, no solo or mute.
     Crash,
     /// The hi-hat.
     HiHat,

@@ -67,7 +67,6 @@ export interface Labels {
   /** Closes a sheet. */
   close: string;
   /** Edit's way out, where ✎ was. */
-  editDone: string;
   /** A part button, for a screen reader: its name and level. */
   levelOf: (part: string, percent: number) => string;
   presets: Record<Preset, string>;

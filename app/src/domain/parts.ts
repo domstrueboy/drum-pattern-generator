@@ -1,6 +1,6 @@
 // The parts the screen shows a button for: the kit's four instruments and
-// the metronome. Their order, names and colours, which have a level,
-// solo and mute, and which files a drum takes; and the kit presets.
+// the metronome. Their order, names and colours, their levels, which
+// have solo and mute, and which files a drum takes; and the kit presets.
 import type { Labels } from "../labels";
 import type {
   DrumInstrument,
@@ -26,9 +26,9 @@ export const DRUMS: DrumInstrument[] = ["hiHat", "snare", "kick"];
 /** The kit presets, as the Sound menu lists them. */
 export const PRESETS: Preset[] = ["rock", "hipHop", "electro", "jazz", "metal"];
 
-/** The fader that sets a part's level; the crash has none. */
-export function fader(part: Part): Fader | null {
-  return part === "crash" ? null : part;
+/** The fader that sets a part's level: every part has one. */
+export function fader(part: Part): Fader {
+  return part;
 }
 
 /** Whether a part has solo and mute: the drums with a level do. */

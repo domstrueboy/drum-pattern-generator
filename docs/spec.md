@@ -45,11 +45,12 @@ playing.
 
 **The part bar:** **✎** (*Notes by hand*), then **Hi-hat**, **Snare**,
 **Kick**, **Crash** and the **Metronome** (its icon), last at the right
-(the user, 2026-12-21). Each part's button shows its level on top,
-`70%`, under it its name. A tap opens the part's sheet, and the button
+(the user, 2026-12-21), all as wide as each other. Each part's button
+has its name in the middle and its level small at the top, `70%` - a
+hint that it's set there. A tap opens the part's sheet, and the button
 fills in the part's colour while it's open. A slide up or down sets the
 part's level - about 150 px for all of it - and a fill rising in the
-button shows it too; the Crash has no level.
+button shows it too; the Crash has one as well (the user, 2026-12-21).
 A part with notes set by hand is marked, `Hi-hat *`; a part not heard -
 muted, the drums or the metronome off - dims.
 
@@ -175,8 +176,8 @@ One button, larger than the others, on the dashboard: Start becomes
 Stop while playing.
 
 Beside it two switches, both on at first (the user, 2026-12-02):
-**Drums** and **Metronome**, each just its name, filled while it's on
-(the user, 2026-12-21). Drums off silences every drum - the kit
+**Drums** and **Metronome**, square, each an icon - a drum, the
+metronome - and both filled in amber while on (the user, 2026-12-21). Drums off silences every drum - the kit
 stays dark - while the metronome and the time go on, so the metronome
 can play alone. The app has no volume of its own: the drums are as loud
 as the phone's volume, each drum's level against it (the user,
@@ -371,9 +372,10 @@ Random off; **◀** brings it back.
 
 ## Notes by hand
 
-**✎** (Edit), first in the part bar, lays a grid over the notes; while
-it's on, ✎ gives way to **✕**, which takes the grid away, and the
-grid's **8** / **16**.
+**✎** (Edit), first in the part bar, is one button with three states,
+no menu (the user, 2026-12-21): **✎** (off), then **8** (a grid of 8ths
+over the notes), then **16** (16ths), then off again. While it's on it's
+filled and shows the grid it lays; off, it starts at 8 next time.
 Nothing else turns it on. Every bar stays in view and nothing moves or
 changes size (the user, 2026-12-17). It stays apart from the sheets: a
 part's sheet opens over it, and the grid is there when it closes.
@@ -383,12 +385,12 @@ part's sheet opens over it, and the grid is there when it closes.
   tint of the drum's colour where a note is. On a phone a square is
   about 46 px in a bar of 8ths and 23 px in a bar of 16ths - under the
   40 px of every button, as the notes are spaced (the user's call).
-- **8** / **16**, beside ✕, says the grid and a press gives the other:
-  16 gives an 8ths groove 16ths to tap one in, the notation taking the
-  finer columns while it's on. A groove with notes between the 8ths
-  has 16ths anyway; 16 pressed then offers to clear those notes -
-  `Notes between the 8ths: 4. Clear them?` - and **Clear** takes them
-  away, back to 8 (the user, 2026-12-21).
+- **16** gives an 8ths groove 16ths to tap one in, the notation taking
+  the finer columns while it's on. A groove with notes between the 8ths
+  has 16ths anyway: ✎ gives 16 at once, and the next press offers, in a
+  line over the part bar, `Notes between the 8ths: 4. Clear them?`
+  **Clear** takes them away and gives 8; **✕**, or ✎ pressed again,
+  leaves Edit with the notes kept (the user, 2026-12-21).
 - Every bar has its squares: stacked, a bar a row; scrolled, side by
   side. Swing and Shuffle move nothing: the columns are the straight
   grid's, as the notation's are, and a note tapped there plays swung. A

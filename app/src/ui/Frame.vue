@@ -16,6 +16,7 @@ withDefaults(defineProps<{ color?: string }>(), { color: "var(--muted)" });
   flex-direction: column;
   gap: 6px;
   padding: 6px 8px;
+  border-radius: var(--radius);
   background: color-mix(in srgb, var(--frame) 12%, transparent);
 }
 </style>

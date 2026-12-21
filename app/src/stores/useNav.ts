@@ -35,8 +35,14 @@ function closeSheet() {
   nav.sheet = null;
 }
 
+/** Turns Edit on or off; off, its grid goes back to 8ths for next time. */
 function toggleEdit() {
-  nav.edit.on = !nav.edit.on;
+  setEdit(!nav.edit.on);
+}
+
+function setEdit(on: boolean) {
+  nav.edit.on = on;
+  if (!on) nav.edit.fine = false;
 }
 
 function toggleFine() {
@@ -51,7 +57,7 @@ function back(): boolean {
   if (nav.sheet) {
     nav.sheet = null;
   } else if (nav.edit.on) {
-    nav.edit.on = false;
+    setEdit(false);
   } else if (nav.tab !== "pattern") {
     nav.tab = "pattern";
   } else {

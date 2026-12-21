@@ -1,6 +1,7 @@
 <script setup lang="ts">
-// A part's button: its level on top ("70%"), then its name (or icon) in
-// its colour, and the level again as a fill rising from the bottom. Its
+// A part's button: its name (or icon) in its colour in the middle, its
+// level small above it ("70%") - a hint that it's set here - and again as
+// a fill rising from the bottom. Its
 // sheet open, it's filled in its colour. A tap opens it; a slide up or
 // down sets the level, with a bubble showing it. A part without a level
 // takes taps only. It says what was done; the parent sends.
@@ -60,14 +61,13 @@ const name = computed(() =>
   flex: 1;
   min-width: 0;
   min-height: 56px;
-  padding: 2px 1px 6px;
+  padding: 0 1px;
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
   background: var(--button);
   color: var(--part);
-  /* Smaller where the bar is crowded (PartBar, while editing). */
-  font-size: var(--part-font, 13px);
+  font-size: 13px;
   font-weight: 700;
   touch-action: none;
 }
@@ -87,6 +87,7 @@ const name = computed(() =>
 .well {
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
 }
@@ -105,21 +106,22 @@ const name = computed(() =>
   opacity: 0.18;
 }
 
-/* Room kept for it on every part, so the names line up. */
+/* Over the name, out of its way: the name stays in the middle. */
 .level {
-  position: relative;
-  min-height: 1.2em;
-  font-size: 11px;
-  font-weight: 600;
-  opacity: 0.8;
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 400;
+  opacity: 0.75;
 }
 
 /* A long name takes a second line (Хай-/хет), then an ellipsis. */
 .name {
   position: relative;
   max-width: 100%;
-  /* In the middle of the room the level leaves. */
-  margin: auto 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -135,6 +137,7 @@ const name = computed(() =>
   z-index: 2;
   transform: translateX(-50%);
   padding: 2px 8px;
+  border-radius: var(--radius);
   background: var(--part);
   color: var(--bg);
   font-size: 15px;

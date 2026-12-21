@@ -45,7 +45,6 @@ export const en: Labels = {
   screens: "Screens",
   parts: "Parts",
   close: "Close",
-  editDone: "Done editing",
   levelOf: (part, percent) => `${part}, level ${percent}%`,
   presets: { rock: "Rock", hipHop: "Hip-hop", electro: "Electro", jazz: "Jazz", metal: "Metal" },
   kits: "Kit",

@@ -15,6 +15,8 @@
   --inset-left: max(env(safe-area-inset-left), var(--bar-left, 0px));
   /* A caption beside its control: a slider's, an inline field's. */
   --caption-width: 72px;
+  /* Corners of buttons, fields and panels: square, the flat look. */
+  --radius: 0px;
   scroll-padding: var(--inset-top) 0 var(--inset-bottom);
 }
 
@@ -30,7 +32,7 @@ button {
   min-height: 40px;
   padding: 0 12px;
   border: none;
-  border-radius: 0;
+  border-radius: var(--radius);
   background: var(--button);
   color: var(--text);
   font: inherit;
@@ -60,7 +62,7 @@ input[type="text"] {
   min-height: 40px;
   padding: 0 10px;
   border: none;
-  border-radius: 0;
+  border-radius: var(--radius);
   background: var(--button);
   color: var(--text);
   font: inherit;

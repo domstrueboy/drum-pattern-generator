@@ -45,7 +45,6 @@ export const ru: Labels = {
   screens: "Экраны",
   parts: "Партии",
   close: "Закрыть",
-  editDone: "Закончить правку",
   levelOf: (part, percent) => `${part}, громкость ${percent}%`,
   presets: { rock: "Рок", hipHop: "Хип-хоп", electro: "Электро", jazz: "Джаз", metal: "Метал" },
   kits: "Установка",

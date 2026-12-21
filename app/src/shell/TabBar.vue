@@ -32,7 +32,7 @@ const TABS: { tab: Tab; icon: string[] }[] = [
       @click="goTo(tab)"
     >
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path v-for="d in icon" :key="d" :d="d" />
+        <path :d="icon.join(' ')" />
       </svg>
       <span>{{ t[tab] }}</span>
     </button>
@@ -49,11 +49,15 @@ const TABS: { tab: Tab; icon: string[] }[] = [
 button {
   flex: 1;
   min-height: 52px;
-  padding: 4px 0;
+  padding: 6px 0;
   display: flex;
   flex-direction: column;
   align-items: center;
+  /* As much room over the icon as under the name. */
+  justify-content: center;
   gap: 2px;
+  /* A tab is a strip of the bar, square at any --radius. */
+  border-radius: 0;
   background: transparent;
   color: var(--muted);
   font-size: 12px;

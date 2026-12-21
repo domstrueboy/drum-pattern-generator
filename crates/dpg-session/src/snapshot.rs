@@ -292,6 +292,8 @@ pub struct MixerView {
     pub drums_on: bool,
     /// The Metronome fader, 0 to 1.
     pub metronome: f32,
+    /// The crash's fader, 0 to 1: a level, no S or M.
+    pub crash: f32,
     /// The hi-hat's fader and buttons.
     pub hi_hat: ChannelView,
     /// The snare's.
@@ -507,6 +509,7 @@ impl Session {
             mixer: MixerView {
                 drums_on: mix.drums_on,
                 metronome: mix.levels[Channel::Metronome.index()],
+                crash: mix.levels[Channel::Crash.index()],
                 hi_hat: channel(Channel::HiHat),
                 snare: channel(Channel::Snare),
                 kick: channel(Channel::Kick),

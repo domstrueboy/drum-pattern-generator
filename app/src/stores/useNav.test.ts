@@ -38,6 +38,17 @@ describe("useNav", () => {
     expect(nav.edit).toEqual({ on: true, fine: true });
   });
 
+  it("leaves Edit on 8ths for next time", () => {
+    toggleEdit();
+    toggleFine();
+    toggleEdit();
+    expect(nav.edit).toEqual({ on: false, fine: false });
+    toggleEdit();
+    toggleFine();
+    back();
+    expect(nav.edit).toEqual({ on: false, fine: false });
+  });
+
   it("goes back from the sheet, then Edit, then to Pattern, then out", () => {
     goTo("grooves");
     toggleEdit();
