@@ -1,82 +1,19 @@
 <script setup lang="ts">
 // A sheet: risen from the bottom over the screen, as tall as what it holds
 // and no taller than its place - past that, it scrolls. Pulled down
-// anywhere it follows the finger, and far enough it closes, as ✕ and Back
-// do; short of that it settles back. Not from a control with a drag of
-// its own (a slider, a part button's level), nor while scrolled down.
+// anywhere it closes, as ✕ and Back do (useSheetPull).
 import { ref } from "vue";
+import { useSheetPull } from "../composables/useSheetPull";
 
 /** `pull`: a pull down closes it - off where it isn't risen from below. */
 defineProps<{ color: string; label: string; pull?: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 
-/** How far, in CSS px, it's pulled down to close. */
-const CLOSE_PX = 80;
-/** How far a finger moves before it's a pull or not. */
-const DECIDE_PX = 8;
-
 const body = ref<HTMLElement | null>(null);
-/** How far it's pulled down now. */
-const pulled = ref(0);
-const pulling = ref(false);
-let from: { x: number; y: number } | null = null;
-
-function start(x: number, y: number, target: EventTarget | null) {
-  const el = target instanceof Element ? target : null;
-  const owned = el?.closest("input, textarea, [data-drag]");
-  const scrolled = el && body.value?.contains(el) && body.value.scrollTop > 0;
-  from = owned || scrolled ? null : { x, y };
-  pulling.value = false;
-}
-
-/** Whether the move is the sheet's: once a pull, it stops the scroll. */
-function move(x: number, y: number): boolean {
-  if (!from) return false;
-  const [dx, dy] = [x - from.x, y - from.y];
-  if (!pulling.value) {
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < DECIDE_PX) return false;
-    if (dy <= Math.abs(dx)) {
-      from = null;
-      return false;
-    }
-    pulling.value = true;
-  }
-  pulled.value = Math.max(0, dy);
-  return true;
-}
-
-function end() {
-  if (pulling.value && pulled.value > CLOSE_PX) emit("close");
-  else pulled.value = 0;
-  pulling.value = false;
-  from = null;
-}
-
-function touchStart(event: TouchEvent) {
-  const touch = event.touches[0];
-  if (event.touches.length === 1) start(touch.clientX, touch.clientY, event.target);
-  else from = null;
-}
-
-function touchMove(event: TouchEvent) {
-  const touch = event.touches[0];
-  if (move(touch.clientX, touch.clientY) && event.cancelable) event.preventDefault();
-}
-
-// A mouse pulls by the handle only: elsewhere it clicks and selects.
-function mouseDown(event: PointerEvent) {
-  if (event.pointerType !== "mouse") return;
-  start(event.clientX, event.clientY, event.target);
-  (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
-}
-
-function mouseMove(event: PointerEvent) {
-  if (event.pointerType === "mouse") move(event.clientX, event.clientY);
-}
-
-function mouseUp(event: PointerEvent) {
-  if (event.pointerType === "mouse") end();
-}
+const { pulled, pulling, sheetListeners, handleListeners } = useSheetPull({
+  body,
+  close: () => emit("close"),
+});
 </script>
 
 <template>
@@ -85,15 +22,9 @@ function mouseUp(event: PointerEvent) {
     :class="{ pulling }"
     :style="{ '--sheet': color, translate: pulled ? `0 ${pulled}px` : undefined }"
     :aria-label="label"
-    v-on="
-      pull ? { touchstart: touchStart, touchmove: touchMove, touchend: end, touchcancel: end } : {}
-    "
+    v-bind="pull ? sheetListeners : {}"
   >
-    <div
-      class="handle"
-      aria-hidden="true"
-      v-on="pull ? { pointerdown: mouseDown, pointermove: mouseMove, pointerup: mouseUp } : {}"
-    >
+    <div class="handle" aria-hidden="true" v-bind="pull ? handleListeners : {}">
       <span></span>
     </div>
     <slot name="header" />
