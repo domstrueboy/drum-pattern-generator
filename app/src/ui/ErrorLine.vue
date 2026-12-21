@@ -11,7 +11,7 @@ defineProps<{ text: string | null }>();
 .error-line {
   margin: 0;
   padding: 8px;
-  border-radius: var(--radius);
+  border-radius: var(--panel-radius);
   background: var(--error);
   color: white;
   font-size: 14px;

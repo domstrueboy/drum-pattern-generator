@@ -82,7 +82,7 @@ export const ru: Labels = {
     storage: (detail) => `Грув не удалось сохранить, открыть или удалить - ${detail}`,
   },
   corners: "Углы",
-  cornerNames: { round: "Скруглённые", square: "Прямые" },
+  cornerNames: { square: "Прямые", round: "Скруглённые", circle: "Круглые" },
   screenOff: "Играть с выключенным экраном",
   screenOffHint: {
     on: "Играет, когда телефон заблокирован или открыто другое приложение",

@@ -140,6 +140,15 @@ function cancelClear() {
   min-height: 56px;
   padding: 0;
   font-size: 17px;
+  border-radius: var(--round);
+}
+
+/* Round corners: a circle, as the part buttons are. */
+:root[data-corners="circle"] .tool {
+  justify-self: center;
+  width: min(100%, 60px);
+  min-height: 0;
+  aspect-ratio: 1;
 }
 
 .ask {

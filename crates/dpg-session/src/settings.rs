@@ -52,6 +52,9 @@ pub enum Corners {
     Round,
     /// Square.
     Square,
+    /// Round through: the part buttons and switches circles, like
+    /// drums, every other button a pill (the user, 2026-12-21).
+    Circle,
 }
 
 /// The screen's language.

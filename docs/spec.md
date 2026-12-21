@@ -19,8 +19,8 @@ Four screens - **Pattern**, **Sound**, **Grooves**, **Settings** - over
 a **dashboard** they all share, and a tab bar at the bottom to switch
 them (the user, 2026-12-19, picked from the mockups of step 15).
 
-The look is flat (the user, 2026-12-21): small round corners or square
-ones (Settings), no borders or shadows. Whatever is active is filled - a
+The look is flat (the user, 2026-12-21): small round corners, square
+ones or round through (Settings), no borders or shadows. Whatever is active is filled - a
 chosen option, a switch that's on, the tab showing, the part whose sheet
 is open - and settings that belong together share a panel tinted in the
 part's colour. Colour is soft, never glaring (the user, 2026-12-21):
@@ -523,9 +523,11 @@ no Color button.)
   the author's two faders - a background colour from white through
   pastels to black, and a texture of natural surfaces - gave way to
   these themes; textures are out.)
-- **Corners:** **Round** (slightly, 6 px) or **Square**, on buttons,
-  fields and panels; flat either way. First launch: Round (the user,
-  2026-12-21).
+- **Corners:** **Square**, **Rounded** (slightly, 6 px) or **Round**,
+  on buttons, fields and panels; flat any way. Round makes the part
+  buttons, ✎, Drums and Metronome circles, like drums, and every other
+  button a pill; a panel only gets rounder. First launch: Rounded (the
+  user, 2026-12-21).
 - **Play with the screen off:** on by default - the groove keeps
   playing when the phone locks or another app opens. Off: playing
   stops there, and Start starts it again.

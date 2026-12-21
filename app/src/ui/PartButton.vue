@@ -70,6 +70,20 @@ const name = computed(() =>
   font-size: 13px;
   font-weight: 700;
   touch-action: none;
+  border-radius: var(--round);
+}
+
+/* Round corners: a circle, like a drum seen from above, no wider than
+ * its row is tall; its level a little up from the narrow bottom. */
+:root[data-corners="circle"] .part {
+  justify-self: center;
+  width: min(100%, 60px);
+  min-height: 0;
+  aspect-ratio: 1;
+}
+
+:root[data-corners="circle"] .level {
+  bottom: 7px;
 }
 
 /* Its sheet open: filled in its colour, the level a darker band, the

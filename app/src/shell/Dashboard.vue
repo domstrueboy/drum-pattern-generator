@@ -148,6 +148,7 @@ function nudge(by: number) {
   min-height: 52px;
   padding: 0;
   color: var(--muted);
+  border-radius: var(--round);
 }
 
 .switch.on {

@@ -1,8 +1,8 @@
 /*
  * Everything the components share: the page, buttons and text fields,
  * and the row and group layouts every row uses. Flat: small round
- * corners or square ones (Settings), no borders - a fill says what's
- * chosen or on.
+ * corners, square ones or round through (Settings), no borders - a fill
+ * says what's chosen or on.
  */
 /*
  * The room the system bars take, whichever reports more: the web view
@@ -16,13 +16,26 @@
   --inset-left: max(env(safe-area-inset-left), var(--bar-left, 0px));
   /* A caption beside its control: a slider's, an inline field's. */
   --caption-width: 72px;
-  /* Corners of buttons, fields and panels: small and round, or square. */
+  /* Corners, as Settings chose them: --radius a button's or a field's,
+   * --panel-radius a panel's, --round a part button's or a switch's. */
   --radius: 6px;
+  --panel-radius: 6px;
+  --round: 6px;
   scroll-padding: var(--inset-top) 0 var(--inset-bottom);
 }
 
 :root[data-corners="square"] {
   --radius: 0px;
+  --panel-radius: 0px;
+  --round: 0px;
+}
+
+/* Round: a button is a pill, a part button or switch a circle; a panel
+ * only rounder, as a pill-shaped panel reads wrong. */
+:root[data-corners="circle"] {
+  --radius: 999px;
+  --panel-radius: 16px;
+  --round: 50%;
 }
 
 body {

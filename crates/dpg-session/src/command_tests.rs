@@ -64,6 +64,12 @@ fn commands_read_from_the_ui_json() {
         }
     );
     assert_eq!(
+        parse(r#"{"type":"corners","corners":"circle"}"#),
+        Command::Corners {
+            corners: Corners::Circle
+        }
+    );
+    assert_eq!(
         parse(r#"{"type":"random","part":"ghosts","step":"back"}"#),
         Command::Random {
             part: RandomPart::Ghosts,

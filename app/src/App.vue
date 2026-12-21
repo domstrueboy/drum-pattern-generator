@@ -18,7 +18,7 @@ const s = computed(() => state.value?.session ?? null);
 
 useTheme(() => s.value?.theme);
 
-// Settings' corners: base.css squares --radius on `square`.
+// Settings' corners: base.css sets the radii from it.
 watchEffect(() => (document.documentElement.dataset.corners = s.value?.corners ?? "round"));
 
 // Settings' language, every label at once.

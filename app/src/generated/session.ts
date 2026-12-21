@@ -285,7 +285,7 @@ instrument: InstrumentName, };
  * The corners of buttons, fields and panels: the look stays flat
  * either way.
  */
-export type Corners = "round" | "square";
+export type Corners = "round" | "square" | "circle";
 
 /**
  * One label of the 8th count: `{"beat": 1}` or `"and"`; the UI writes it

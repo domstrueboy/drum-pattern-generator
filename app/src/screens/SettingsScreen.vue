@@ -13,7 +13,7 @@ const s = useSessionState();
 const { send } = useSession();
 const t = useLabels();
 
-const corners: Corners[] = ["round", "square"];
+const corners: Corners[] = ["square", "round", "circle"];
 const languages: Language[] = ["phone", "english", "russian"];
 
 const rows: { label: "dark" | "light"; themes: Theme[] }[] = [
