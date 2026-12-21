@@ -10,7 +10,7 @@ use crate::names::{
     PulseName, SubdivisionName,
 };
 use crate::parts::{RandomPart, RandomStep};
-use crate::snapshot::{BarSkipView, Snapshot};
+use crate::snapshot::{BarSkipView, MixerView, Snapshot};
 use crate::test_util::{apply, session};
 
 #[test]
@@ -138,6 +138,22 @@ fn faders_move_their_own_channel() {
     assert_eq!(s.mixer.metronome, 0.4);
     assert_eq!(s.mixer.kick.level, 0.5);
     assert_eq!(s.mixer.snare.level, 1.0);
+}
+
+#[test]
+fn the_crash_has_a_level_of_its_own() {
+    let (mut session, _engine) = session(1);
+    let before = session.snapshot().mixer;
+    let s = apply(
+        &mut session,
+        &[Command::Fader {
+            fader: Fader::Instrument(InstrumentName::Crash),
+            position: 0.3,
+        }],
+    );
+    assert_eq!(s.mixer.crash, 0.3);
+    let others = |m: &MixerView| (m.drums_on, m.metronome, m.hi_hat, m.snare, m.kick);
+    assert_eq!(others(&s.mixer), others(&before), "no other level moves");
 }
 
 #[test]

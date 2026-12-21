@@ -30,6 +30,10 @@ fn worked() -> (Session, Engine) {
             fader: Fader::Instrument(InstrumentName::Snare),
             position: 0.6,
         },
+        Command::Fader {
+            fader: Fader::Instrument(InstrumentName::Crash),
+            position: 0.3,
+        },
         Command::Solo {
             instrument: InstrumentName::Kick,
         },
@@ -79,6 +83,7 @@ fn a_launch_comes_back_where_the_last_left_off() {
         )
     );
     assert!(!b.mixer.drums_on);
+    assert_eq!(b.mixer.crash, 0.3, "the Crash's level comes back too");
     assert_eq!(
         (b.kit, b.theme, b.view),
         (a.kit, Theme::Rose, View::Scrolled)
