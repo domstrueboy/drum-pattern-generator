@@ -69,7 +69,8 @@ const state = (on: boolean) => (on ? `● ${t.on}` : `○ ${t.off}`);
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 10px;
+  /* As much under Start as beside it. */
+  padding: 8px 10px 10px;
   background: var(--sunk-deep);
   border-top: 1px solid var(--line);
 }

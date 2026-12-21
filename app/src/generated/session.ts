@@ -227,7 +227,7 @@ tick: number,
 /**
  * How hard; `null` takes the note away.
  */
-kind: KindName | null, } | { "type": "saveGroove", 
+kind: KindName | null, } | { "type": "clearSixteenths" } | { "type": "saveGroove", 
 /**
  * What the Grooves menu will list it as.
  */

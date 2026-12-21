@@ -4,10 +4,7 @@ import type { Labels } from "./index";
 
 export const en: Labels = {
   bars: "Bars",
-  barsCount: (count) => (count === 1 ? "1 bar" : `${count} bars`),
-  skipShort: "Skip",
-  length: "Length",
-  view: "View",
+  barSkipButton: "Bar skip",
   barSkipHint: "Plays the first bars, then is silent for the rest: ■ plays, □ silent. The metronome and the time go on.",
   barOf: (bar, of) => `Bar ${bar} of ${of}`,
   stacked: "Stacked",
@@ -143,6 +140,9 @@ export const en: Labels = {
   baseKicks: "Base kicks (8ths)",
   extraKicks: "Extra kicks (16ths)",
   edit: "Edit",
-  fineGrid: "16ths in the grid",
+  gridNotes: "The grid: 8ths or 16ths",
+  clearBetween: (notes) => `Notes between the 8ths: ${notes}. Clear them?`,
+  clear: "Clear",
+  cancel: "Cancel",
   kinds: { normal: "Normal", accent: "Accent", ghost: "Ghost note" },
 };

@@ -25,18 +25,22 @@ them (the user, 2026-12-19, picked from the mockups of step 15).
 | Tabs | Pattern, Sound, Grooves, Settings: an icon and a name each. |
 | Pattern | The Bars row, the notation, the kit drawing (in one line only, see *Kit photo*), the part bar. |
 
-**The Bars row:** the padlock (on a phone), the **Bars** button, and
-the view. The Bars button says the length - `4 bars`, and Bar skip's
-variant in amber while it's on, `Skip 2-1` - and opens the Bars sheet:
-the length 1 / 2 / 3 / 4, *Bar skip*, and the view. The view, at the
-row's right edge too, each press the other: **stacked**, a bar a row,
-or **in one line**, a bar on screen and the rest a swipe away. In one
+**The Bars row:** the padlock (on a phone), the length **1** / **2** /
+**3** / **4**, **Bar skip**, and the view - one row, no sheet for the
+length or the view (the user, 2026-12-21). Bar skip off opens its
+variants; on, it says the variant in amber, `2-1`, and a press turns it
+off (*Bar skip*). The view, at the row's right edge, each press the
+other: **stacked**, a bar a row,
+or **in one line**, a bar on screen and the rest a swipe away. While
+playing, the bar playing is kept in view: in one line it slides in;
+stacked, a bar out of sight comes to the top (the user, 2026-12-21). In one
 line the notation's top line says which bar is on screen, `Bar 2 of
 4`, with a dot a bar: filled the bar on screen, ringed in amber the bar
 playing.
 
-**The part bar:** **Hi-hat**, **Snare**, **Kick**, **Crash**, the
-**Metronome** (its icon), then **✎** (*Notes by hand*). A tap opens the
+**The part bar:** **✎** (*Notes by hand*), then **Hi-hat**, **Snare**,
+**Kick**, **Crash** and the **Metronome** (its icon), last at the right
+(the user, 2026-12-21). A tap opens the
 part's sheet. A slide up or down sets the part's level - about 150 px
 for all of it - and the button's fill shows it; the Crash has no level.
 A part with notes set by hand is marked, `Hi-hat *`; a part not heard -
@@ -44,7 +48,7 @@ muted, the drums or the metronome off - dims.
 
 **Sheets:** a part's menu rises from the bottom over Pattern, as tall as
 it needs and no taller than the screen, the tab bar stepping aside. On
-top the part bar again - another part a tap away, ✕ last - then, for a
+top the part bar again - another part a tap away, ✕ in ✎'s place - then, for a
 drum, its sound: **⤓** naming the file playing (the snare two,
 **Normal** and **Ghost**), **✕** beside a file to go back to the kit's
 fill, then **S** (solo) and **M** (mute); the Crash has no S or M.
@@ -172,11 +176,11 @@ neither.
 
 On: the pattern plays N bars, then is silent for M bars, while the
 metronome and the time keep going; it loops every N + M bars. The silent
-bars silence every drum, the crash included. It's chosen in the Bars
-sheet - the Bars button opens it - with the length and the view: **Off**,
-or one of eight variants, each drawn as its bars, ■ played and □ silent
-(the user, 2026-12-19). The Bars button then says the variant, in amber:
-"4 bars · Skip 2-1".
+bars silence every drum, the crash included. **Bar skip** in the Bars
+row, while it's off, opens its sheet: **Off**, or one of eight variants,
+each drawn as its bars, ■ played and □ silent (the user, 2026-12-19).
+The button then says the variant, in amber, `2-1`; a press turns Bar
+skip off (the user, 2026-12-21).
 
 | Play, then silent | Silent longer | Even |
 |---|---|---|
@@ -356,8 +360,9 @@ Random off; **◀** brings it back.
 
 ## Notes by hand
 
-**✎** (Edit), last in the part bar, lays a grid over the notes; while
-it's on, ✎ gives way to **16** and **✕**, which takes the grid away.
+**✎** (Edit), first in the part bar, lays a grid over the notes; while
+it's on, ✎ gives way to **✕**, which takes the grid away, and the
+grid's **8** / **16**.
 Nothing else turns it on. Every bar stays in view and nothing moves or
 changes size (the user, 2026-12-17). It stays apart from the sheets: a
 part's sheet opens over it, and the grid is there when it closes.
@@ -367,9 +372,12 @@ part's sheet opens over it, and the grid is there when it closes.
   tint of the drum's colour where a note is. On a phone a square is
   about 46 px in a bar of 8ths and 23 px in a bar of 16ths - under the
   40 px of every button, as the notes are spaced (the user's call).
-- **16**, in ✎'s place, gives an 8ths groove 16ths to tap one in; the
-  notation takes the finer columns while it's on. A groove with 16ths
-  has them anyway, and 16 stays on.
+- **8** / **16**, beside ✕, says the grid and a press gives the other:
+  16 gives an 8ths groove 16ths to tap one in, the notation taking the
+  finer columns while it's on. A groove with notes between the 8ths
+  has 16ths anyway; 16 pressed then offers to clear those notes -
+  `Notes between the 8ths: 4. Clear them?` - and **Clear** takes them
+  away, back to 8 (the user, 2026-12-21).
 - Every bar has its squares: stacked, a bar a row; scrolled, side by
   side. Swing and Shuffle move nothing: the columns are the straight
   grid's, as the notation's are, and a note tapped there plays swung. A

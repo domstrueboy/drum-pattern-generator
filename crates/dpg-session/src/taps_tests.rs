@@ -358,3 +358,19 @@ fn the_menus_show_each_parts_own_count_and_the_edits() {
     parts.set_note(6, HI_HAT, None);
     assert!(parts.edited(HI_HAT) && !parts.edited(SNARE));
 }
+
+#[test]
+fn clearing_the_sixteenths_leaves_the_eighths_alone() {
+    let (mut parts, _) = worked();
+    parts.set_pulse(NoteValue::Sixteenth);
+    let tick = free_sixteenth(&parts, 1);
+    parts.set_note(tick, KICK, Some(HitKind::Normal));
+    let eighths: Vec<Hit> = hits(&parts)
+        .into_iter()
+        .filter(|h| h.tick % 6 == 0)
+        .collect();
+    assert!(hits(&parts).iter().any(|h| h.tick % 6 != 0));
+
+    parts.clear_sixteenths();
+    assert_eq!(hits(&parts), eighths);
+}

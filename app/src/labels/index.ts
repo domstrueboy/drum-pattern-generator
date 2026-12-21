@@ -22,12 +22,9 @@ import { ru } from "./ru";
 
 export interface Labels {
   bars: string;
-  /** The Bars button: "4 bars", then Bar skip's variant as "Skip 2-1". */
-  barsCount: (count: number) => string;
-  skipShort: string;
-  /** The Bars sheet's captions, and what Bar skip's drawings mean. */
-  length: string;
-  view: string;
+  /** Bar skip on its button, short to fit the Bars row. */
+  barSkipButton: string;
+  /** What Bar skip's drawings mean. */
   barSkipHint: string;
   /** In one line: which bar is on screen. */
   barOf: (bar: number, of: number) => string;
@@ -170,8 +167,12 @@ export interface Labels {
   extraKicks: string;
   /** Edit: the squares over the notation, to tap notes in and away. */
   edit: string;
-  /** The grid's 16ths toggle. */
-  fineGrid: string;
+  /** Edit's grid button: it says 8 or 16, a press the other. */
+  gridNotes: string;
+  /** Asked when 16ths can't go: notes sit between the 8ths. */
+  clearBetween: (notes: number) => string;
+  clear: string;
+  cancel: string;
   /** A grid cell's kind, for a screen reader. */
   kinds: Record<Kind, string>;
 }

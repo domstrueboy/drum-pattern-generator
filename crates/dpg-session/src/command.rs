@@ -229,6 +229,8 @@ pub enum Command {
         #[serde(default)]
         kind: Option<KindName>,
     },
+    /// Takes away the notes between the 8ths, so Edit's grid can be 8ths.
+    ClearSixteenths,
     /// Saves the groove playing as a new saved groove.
     SaveGroove {
         /// What the Grooves menu will list it as.

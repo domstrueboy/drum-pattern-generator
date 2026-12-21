@@ -273,6 +273,23 @@ impl Parts {
         *self.tapped_slot(part) = None;
     }
 
+    /// Takes away every note between the 8ths - the 8th triplets, on the
+    /// triplet grid - each as a tap would, so Edit's grid can be 8ths
+    /// again. The crash plays on a bar's 1 and stays.
+    pub fn clear_sixteenths(&mut self) {
+        let eighth = self.grid().eighth();
+        let between: Vec<(u32, Instrument)> = self
+            .build()
+            .hits()
+            .iter()
+            .filter(|h| h.instrument != Instrument::Crash && h.tick % eighth != 0)
+            .map(|h| (h.tick, h.instrument))
+            .collect();
+        for (tick, instrument) in between {
+            self.set_note(tick, instrument, None);
+        }
+    }
+
     /// The counts the menus show: each part playing, its count plus its
     /// pins; a part not playing, its own count.
     pub(crate) fn menu_counts(&self) -> MenuCounts {

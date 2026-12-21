@@ -41,7 +41,7 @@ describe("useNav", () => {
   it("goes back from the sheet, then Edit, then to Pattern, then out", () => {
     goTo("grooves");
     toggleEdit();
-    toggleSheet("bars");
+    toggleSheet("barSkip");
     expect(back()).toBe(true);
     expect(nav.sheet).toBeNull();
     expect(back()).toBe(true);

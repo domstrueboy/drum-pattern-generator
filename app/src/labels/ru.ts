@@ -4,10 +4,7 @@ import type { Labels } from "./index";
 
 export const ru: Labels = {
   bars: "Такты",
-  barsCount: (count) => (count === 1 ? "1 такт" : `${count} такта`),
-  skipShort: "Пропуск",
-  length: "Длина",
-  view: "Вид",
+  barSkipButton: "Пропуск",
   barSkipHint: "Играет первые такты, в остальных тишина: ■ играет, □ тишина. Метроном и время идут дальше.",
   barOf: (bar, of) => `Такт ${bar} из ${of}`,
   stacked: "Друг под другом",
@@ -143,6 +140,9 @@ export const ru: Labels = {
   baseKicks: "Основные бочки (8-ые)",
   extraKicks: "Доп. бочки (16-ые)",
   edit: "Правка",
-  fineGrid: "Шестнадцатые в сетке",
+  gridNotes: "Сетка: восьмые или шестнадцатые",
+  clearBetween: (notes) => `Нот между восьмыми: ${notes}. Убрать их?`,
+  clear: "Убрать",
+  cancel: "Отмена",
   kinds: { normal: "Обычная", accent: "Акцент", ghost: "Призрачная нота" },
 };

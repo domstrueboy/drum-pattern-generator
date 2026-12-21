@@ -226,6 +226,7 @@ impl Session {
                 tick,
                 kind,
             } => self.change(|p, _| p.set_note(tick, instrument.into(), kind.map(Into::into))),
+            Command::ClearSixteenths => self.change(|p, _| p.clear_sixteenths()),
         }
     }
 

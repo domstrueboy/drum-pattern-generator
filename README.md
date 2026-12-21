@@ -21,7 +21,7 @@ What the app does now:
   the metronome's pulse and six sounds.
 - **Edit** (✎): a grid over the notes to tap them in and away, the
   counts following.
-- The Bars sheet: the length, Bar skip, the view.
+- The Bars row: the length, Bar skip (its variants in a sheet), the view.
 - Five synthesized kits, each editable and restorable, and kits of your
   own: Copy the kit playing, load a drum's sound in its sheet, solo and
   mute.

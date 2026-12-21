@@ -2,7 +2,8 @@
 // The notation: a bar a row (stacked) or all bars in one row (scrolled),
 // with the count above, the note values over the notes, the konnakol
 // under them, the playhead, and over it all the swing, when there is one,
-// and - in one line - which bar is on screen and which is playing.
+// and - in one line - which bar is on screen and which is playing. The bar
+// playing is kept in view, in one line or stacked.
 // Every note sits in the middle of a column, the drums' lines a column's
 // width apart: with Edit on, its squares lie over them, and
 // nothing moves.
@@ -25,6 +26,7 @@ const { nav } = useNav();
 
 const root = ref<HTMLElement | null>(null);
 const staffs = ref<HTMLElement[]>([]);
+const barRows = ref<HTMLElement[]>([]);
 const width = ref(0);
 const height = ref(0);
 
@@ -153,12 +155,22 @@ const playheadAt = computed(() => {
   return layout ? { bar, x: layout.xAt(p.tick) } : null;
 });
 
-// Scrolled: keep the bar being played in view.
+// Keep the bar being played in view: in one line, it slides in; stacked,
+// once it's out of sight - wholly or in part - it comes to the top.
 watch(
   () => playheadAt.value?.bar,
   (bar) => {
-    if (bar !== undefined && s.value.view === "scrolled") {
-      root.value?.scrollTo({ left: bar * width.value, behavior: "smooth" });
+    const panel = root.value;
+    if (bar === undefined || !panel) return;
+    if (s.value.view === "scrolled") {
+      panel.scrollTo({ left: bar * width.value, behavior: "smooth" });
+      return;
+    }
+    const row = barRows.value[bar];
+    if (!row) return;
+    const top = row.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+    if (top < 0 || top + row.offsetHeight > panel.clientHeight) {
+      panel.scrollTo({ top: panel.scrollTop + top, behavior: "smooth" });
     }
   },
 );
@@ -193,6 +205,7 @@ function value(label: string) {
       <div
         v-for="(_, i) in notation.bars"
         :key="i"
+        :ref="(el) => (barRows[i] = el as HTMLElement)"
         class="bar"
         :style="{ width: `${width}px` }"
       >

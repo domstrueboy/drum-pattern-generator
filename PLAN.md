@@ -92,9 +92,18 @@ are done: what they built is in README, how it works in
    build in six steps. What it built is in the spec (*Layout* and on),
    the UI's rules in AGENTS.md; the agent's notes are in
    `.claude/plans/ux-15a.md` to `ux-15c.md`.
-3. **Nothing ordered is left** before steps 12, 13 and 16, which wait
-   until the app is ready for normal use (the user, 2026-12-17). Next is
-   the user's call: the author's feedback on 0.7.0, or something from
+3. **UI polish**, the user's notes after testing 0.7.0 (2026-12-21),
+   in this order (the agent's notes: `.claude/plans/ux-polish.md`).
+   P1, the Bars row and ✎ on the left, is done:
+   - **P2. Sheets:** a swipe down anywhere closes a sheet; S and M
+     first, the file after them; Hi-hat's sheet fits without a scroll.
+   - **P3. Flat look:** no rounded corners, borders or shadows; anything
+     active is a full fill (options, switches, the open part); Drums and
+     Metronome narrower, without On/Off; part buttons taller, their
+     level shown on top.
+4. **Then nothing ordered is left** before steps 12, 13 and 16, which
+   wait until the app is ready for normal use (the user, 2026-12-17).
+   Next is the user's call: the author's feedback, or something from
    *Later*.
 
 Still the user's to say: step 14's tap rules were the agent's choices,
