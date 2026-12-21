@@ -1,11 +1,10 @@
 <script setup lang="ts">
 // First, Edit - or, at the top of a sheet, ✕ to close it. Then the part
 // buttons, Hi-hat to Metronome: a tap opens a part's sheet, a slide sets
-// its level. Edit is one button, each press the next state: ✎ (off), 8,
-// 16, off again. Where notes sit between the 8ths the grid is 16 anyway,
-// and the press that would give 8 offers to clear them instead, in a line
-// over the bar.
-import { computed, ref, watch } from "vue";
+// its level. Edit is one button, each press the next state (useNav's
+// pressEdit): ✎ (off), 8, 16, off again; where notes sit between the 8ths,
+// the offer to clear them shows in a line over the bar.
+import { computed } from "vue";
 import { noteColumns } from "../domain/notation/columns";
 import { PARTS, type Part, color, fader, fill, markedLabel, soloMute } from "../domain/parts";
 import { useLabels } from "../labels";
@@ -18,7 +17,7 @@ import PartButton from "../ui/PartButton.vue";
 defineProps<{ inSheet?: boolean }>();
 const s = useSessionState();
 const { send } = useSession();
-const { nav, toggleSheet, closeSheet, toggleEdit, toggleFine } = useNav();
+const { nav, toggleSheet, closeSheet, pressEdit, answerClear } = useNav();
 const t = useLabels();
 
 function level(part: Part): number {
@@ -47,39 +46,18 @@ const gridName = computed(
   () => `${fine.value ? 16 : 8}${s.value.noteStep === 2 ? t.triplet : ""}`,
 );
 
-/** Whether clearing the notes between the 8ths is offered. */
-const asking = ref(false);
-watch(
-  () => nav.edit.on,
-  () => (asking.value = false),
-);
-
-// ✎ -> 8 -> 16 -> ✎. A 16 the groove forces stands where 8 would: its
-// press asks to clear; asked already, a press leaves.
-function editPressed() {
-  if (!nav.edit.on || asking.value) toggleEdit();
-  else if (!fine.value) toggleFine();
-  else if (!nav.edit.fine && columns.value.between > 0) asking.value = true;
-  else toggleEdit();
-}
-
 function clearBetween() {
   send({ type: "clearSixteenths" });
-  asking.value = false;
-}
-
-function cancelClear() {
-  asking.value = false;
-  toggleEdit();
+  answerClear(true);
 }
 </script>
 
 <template>
   <div class="part-bar">
-    <div v-if="asking && !inSheet && columns.between > 0" class="ask" role="alert">
+    <div v-if="nav.edit.asking && !inSheet && columns.between > 0" class="ask" role="alert">
       <span class="question">{{ t.clearBetween(columns.between) }}</span>
       <button class="on" @click="clearBetween">{{ t.clear }}</button>
-      <button class="square" :aria-label="t.cancel" :title="t.cancel" @click="cancelClear">
+      <button class="square" :aria-label="t.cancel" :title="t.cancel" @click="answerClear(false)">
         ✕
       </button>
     </div>
@@ -100,7 +78,7 @@ function cancelClear() {
         :aria-pressed="nav.edit.on"
         :aria-label="nav.edit.on ? `${t.gridNotes}: ${gridName}` : t.edit"
         :title="nav.edit.on ? t.gridNotes : t.edit"
-        @click="editPressed"
+        @click="pressEdit(columns.between)"
       >
         <template v-if="nav.edit.on">{{ gridName }}</template>
         <Icon v-else name="edit" />
