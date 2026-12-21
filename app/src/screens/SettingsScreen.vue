@@ -2,7 +2,7 @@
 // The Settings screen. Theme: four dark and four light, each a swatch of
 // its own colours; a choice shows at once, to try another. Then the
 // corners, Play with the screen off, and the language.
-import { DARK, LIGHT, LOOKS } from "../domain/look";
+import { DARK, LIGHT, LOOKS, ink } from "../domain/look";
 import type { Corners, Language, Theme } from "../domain/session";
 import { useLabels } from "../labels";
 import { useSession, useSessionState } from "../stores/useSession";
@@ -25,7 +25,7 @@ function swatch(theme: Theme): Record<string, string> {
   const look = LOOKS[theme];
   return {
     background: `linear-gradient(160deg, ${look.from}, ${look.to})`,
-    color: look.light ? "rgb(30, 41, 59)" : "rgb(203, 213, 225)",
+    color: ink(look),
   };
 }
 </script>

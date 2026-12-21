@@ -25,6 +25,14 @@ export const LOOKS: Record<Theme, Look> = {
   sky: { from: "rgb(224, 236, 248)", to: "rgb(208, 224, 242)", light: true },
 };
 
+/**
+ * The text on a theme: dark ink on a light one. The same as tokens.css's
+ * --text, for a swatch of a theme that isn't the one showing.
+ */
+export function ink(look: Look): string {
+  return look.light ? "rgb(30, 41, 59)" : "rgb(203, 213, 225)";
+}
+
 /** Settings' two rows of themes. */
 export const DARK: Theme[] = ["black", "navy", "plum", "green"];
 export const LIGHT: Theme[] = ["white", "cream", "rose", "sky"];
