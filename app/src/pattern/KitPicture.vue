@@ -19,7 +19,7 @@ const open = computed(() => INSTRUMENTS.find((i) => i === nav.sheet) ?? null);
 
 <template>
   <div class="kit">
-    <div class="frame" role="group" :aria-label="t.kit">
+    <div class="fit" role="group" :aria-label="t.kit">
       <KitDrawing :selected="open" :lit="playhead?.lit ?? null" @pick="toggleSheet" />
     </div>
   </div>
@@ -34,7 +34,8 @@ const open = computed(() => INSTRUMENTS.find((i) => i === nav.sheet) ?? null);
   padding: 8px;
 }
 
-.frame {
+/* The drawing's own shape, as tall as the room it's given. */
+.fit {
   height: 100%;
   max-width: 100%;
   aspect-ratio: 160 / 176;

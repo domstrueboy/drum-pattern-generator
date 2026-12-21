@@ -39,7 +39,7 @@ pub struct StateFile {
     pub kit: KitView,
     /// The theme.
     pub theme: Theme,
-    /// Round or square corners; round in a state from before they were kept.
+    /// Settings' corners; Rounded in a state from before they were kept.
     #[serde(default)]
     pub corners: Corners,
     /// Stacked or scrolled bars.

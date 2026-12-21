@@ -12,7 +12,6 @@ import type {
   Kind,
   Language,
   Preset,
-  Pulse,
   Subdivision,
   Syllable,
   Theme,
@@ -67,7 +66,6 @@ export interface Labels {
   parts: string;
   /** Closes a sheet. */
   close: string;
-  /** Edit's way out, where ✎ was. */
   /** A part button, for a screen reader: its name and level. */
   levelOf: (part: string, percent: number) => string;
   presets: Record<Preset, string>;
@@ -137,14 +135,12 @@ export interface Labels {
   crashPeriod: (bars: number) => string;
   off: string;
   pulse: string;
-  pulses: Record<Pulse, string>;
   /** The pulse row's marks, for a screen reader: triplet, dotted. */
   pulseMarks: Record<Mark, string>;
   swingReset: string;
   swingIdle: string;
   swing: string;
   shuffle: string;
-  swingSlider: (notes: string) => string;
   swingMark: string;
   random: string;
   previousVariant: string;

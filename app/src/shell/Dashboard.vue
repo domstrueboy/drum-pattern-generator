@@ -2,7 +2,7 @@
 // The dashboard, on every screen: the tempo - by 5 or by 1, held to keep
 // stepping - and Tap tempo, which blinks as brightly as Rust says while
 // playing (beats bright, subdivisions dim); then Start, and the Drums and
-// Metronome switches - square, an icon each, filled in amber while on -
+// Metronome switches - an icon each, filled in amber while on -
 // either can play alone. How loud the drums are is the phone's volume.
 import { useHold } from "../composables/useHold";
 import { useLabels } from "../labels";
@@ -141,7 +141,8 @@ function nudge(by: number) {
   color: var(--stop-ink);
 }
 
-/* Square, an icon each; on, filled in amber as any switch on is. */
+/* An icon each, square or round as Settings' corners say; on, filled
+ * in amber as any switch on is. */
 .switch {
   flex: none;
   width: 52px;

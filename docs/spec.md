@@ -184,8 +184,9 @@ One button, larger than the others, on the dashboard: Start becomes
 Stop while playing.
 
 Beside it two switches, both on at first (the user, 2026-12-02):
-**Drums** and **Metronome**, square, each an icon - a drum, the
-metronome - and both filled in amber while on (the user, 2026-12-21). Drums off silences every drum - the kit
+**Drums** and **Metronome**, each an icon - a drum, the metronome -
+square or round as *Corners* says (*Settings screen*), and both filled
+in amber while on (the user, 2026-12-21). Drums off silences every drum - the kit
 stays dark - while the metronome and the time go on, so the metronome
 can play alone. The app has no volume of its own: the drums are as loud
 as the phone's volume, each drum's level against it (the user,

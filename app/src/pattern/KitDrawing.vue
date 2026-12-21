@@ -36,7 +36,6 @@ function glow(drum: Instrument): Record<string, string> {
       <path d="M98 16 V100" />
     </g>
 
-
     <g data-drum="crash" :class="{ selected: selected === 'crash' }" :style="glow('crash')">
       <g transform="rotate(-6 98 12)">
         <ellipse class="cymbal crash" cx="98" cy="12" rx="30" ry="5.5" />
@@ -60,8 +59,6 @@ function glow(drum: Instrument): Record<string, string> {
       <circle class="beater" cx="110" cy="127" r="4.5" />
       <rect class="pedal" x="100" y="158" width="20" height="12" rx="2" />
     </g>
-
-
 
     <g data-drum="snare" :class="{ selected: selected === 'snare' }" :style="glow('snare')">
       <g class="stand">

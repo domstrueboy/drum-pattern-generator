@@ -173,5 +173,4 @@ function moves(notes: SwingNotes) {
   min-height: 40px;
   padding: 0 4px;
 }
-
 </style>
