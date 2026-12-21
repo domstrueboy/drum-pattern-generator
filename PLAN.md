@@ -96,10 +96,18 @@ are done: what they built is in README, how it works in
    Step 15's notes stay in `.claude/plans/ux-15a.md` to `ux-15c.md`,
    its mockups on the design canvas
    (https://claude.ai/artifact/GV1uo8Y6QFG2gTotAbXKiD, private).
-3. **Nothing ordered is left** before steps 12, 13 and 16, which wait
-   until the app is ready for normal use (the user, 2026-12-17). Next is
-   the user's call: the author's feedback on 0.8.0, or something from
-   *Later* (the Ride first in mind).
+3. **Next** (the user, 2026-12-21), in this order:
+   - **UI polish, round 3:** the user's minor fixes and ideas, brought
+     to the session. Each one is a step, planned first, as in rounds 1
+     and 2. Among them is the one question left from round 2: whether
+     Round corners keep the Tap tempo and Bars rows as pills (as now) or
+     give them the old corners.
+   - **The author's feedback on 0.8.0**, when it comes: triaged into
+     the ordered steps here and the spec's *Open questions*, as with
+     0.1.0.
+   - **Then the plan:** something from *Later* (the Ride first in
+     mind). Steps 12, 13 and 16 wait until the app is ready for normal
+     use (the user, 2026-12-17).
 
 Still the user's to say: step 14's tap rules were the agent's choices,
 "for the user to check" - they are in docs/design.md (*Notes by hand*).
