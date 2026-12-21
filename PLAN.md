@@ -102,7 +102,7 @@ are done: what they built is in README, how it works in
      the notation's ink, in light themes most.
    - Q2 (done). The level at the bottom of a part button (to try).
    - Q3 (done). The kit picture follows the theme: no dark box on a light one.
-   - Q4. An app icon of our own: candidates for the user to pick, then
+   - Q4 (done). An app icon of our own: candidates for the user to pick, then
      every size, desktop and Android.
    - Q5 (done). Round buttons: a third Corners choice in Settings. The part
      buttons, ✎, Drums and Metronome become circles, like real drums,

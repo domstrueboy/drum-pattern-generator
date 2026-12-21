@@ -11,7 +11,9 @@ An app for drummers and anyone learning the kit, to invent and practise
 rhythm patterns. Very simple to use, close to a metronome app: the
 groove on one screen, each part a tap away, Start always in reach. Two
 layouts, portrait and landscape. Every label starts with a capital
-letter.
+letter. The app's icon: two beamed 8ths in the notation's colours - a
+hi-hat ✕ on each, a kick and a snare head - on Navy (the user,
+2026-12-21; sources in `app/src-tauri/icons/source/`).
 
 ## Layout
 
