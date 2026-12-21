@@ -47,7 +47,6 @@ export const ru: Labels = {
   close: "Закрыть",
   levelOf: (part, percent) => `${part}, громкость ${percent}%`,
   presets: { rock: "Рок", hipHop: "Хип-хоп", electro: "Электро", jazz: "Джаз", metal: "Метал" },
-  kits: "Установка",
   myKits: "Мои установки",
   copy: "Копировать",
   rename: "Переименовать",

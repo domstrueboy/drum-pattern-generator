@@ -51,6 +51,7 @@ export interface Labels {
   solo: string;
   mute: string;
   notation: string;
+  /** The kit: Sound's presets, and the kit drawing for a screen reader. */
   kit: string;
   /** The count's 8th between beats: 1 & 2 &. */
   and: string;
@@ -69,7 +70,6 @@ export interface Labels {
   /** A part button, for a screen reader: its name and level. */
   levelOf: (part: string, percent: number) => string;
   presets: Record<Preset, string>;
-  kits: string;
   myKits: string;
   /** Saves the kit playing as a new kit of the user's own. */
   copy: string;
@@ -106,6 +106,7 @@ export interface Labels {
   saveOver: string;
   saveAsNew: string;
   myGrooves: string;
+  /** Opens a groove: a verb, apart from `openMark` (Открыть, Открыт). */
   open: string;
   /** Marks the open groove in the list. */
   openMark: string;
@@ -139,8 +140,10 @@ export interface Labels {
   pulseMarks: Record<Mark, string>;
   swingReset: string;
   swingIdle: string;
+  /** The swing slider's button at the triplet (67%). */
   swing: string;
   shuffle: string;
+  /** The notation's mark over a swung groove, before its values: Swing 8: 67%. */
   swingMark: string;
   random: string;
   previousVariant: string;

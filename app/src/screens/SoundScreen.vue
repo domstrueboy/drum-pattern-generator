@@ -65,7 +65,7 @@ function copyName(): string {
 </script>
 
 <template>
-  <Field :caption="t.kits">
+  <Field :caption="t.kit">
     <ChoiceRow
       :options="PRESETS"
       :value="preset"
