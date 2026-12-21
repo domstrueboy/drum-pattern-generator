@@ -5,7 +5,9 @@
  * the --kit-* ones, in either theme. Each token means one thing in both
  * kinds of theme: --chosen an option picked, --on a toggle that's on,
  * --stop what's stopped or muted. The look is flat: what's active is
- * filled, with no borders, rings, shadows or rounded corners.
+ * filled, with no borders, rings or shadows. A fill is soft: on a dark
+ * theme its colour a step into the background, on a light one a tint
+ * with deep ink.
  */
 :root {
   --kit-hi-hat: rgb(34, 211, 238);
@@ -20,10 +22,18 @@
   /* A chosen option: filled in the ink colour, the background's on it. */
   --chosen: rgb(203, 213, 225);
   --on-chosen: rgb(4, 5, 11);
+  /* Amber: a switch that's on, the bar playing, what's changed. */
   --on: rgb(245, 158, 11);
+  /* A switch that's on, Start and Stop: their colour a step into the
+   * background, so it isn't glaring. */
+  --on-fill: color-mix(in srgb, var(--on) 88%, var(--bg));
   --on-ink: rgb(4, 5, 11);
-  --start: rgb(22, 163, 74);
-  --stop: rgb(185, 28, 28);
+  --start: color-mix(in srgb, rgb(22, 163, 74) 85%, var(--bg));
+  --start-ink: rgb(240, 253, 244);
+  --stop: color-mix(in srgb, rgb(220, 38, 38) 75%, var(--bg));
+  --stop-ink: rgb(254, 242, 242);
+  /* The notation's stems, beams, rests and snare: a step under the text. */
+  --ink: rgb(185, 196, 211);
   --hi-hat: var(--kit-hi-hat);
   --snare: var(--kit-snare);
   --kick: var(--kit-kick);
@@ -47,6 +57,14 @@
   --button: rgba(255, 255, 255, 0.6);
   --chosen: rgb(30, 41, 59);
   --on-chosen: rgb(248, 250, 252);
+  /* On a light theme a tint with deep ink, as a part button is. */
+  --on-fill: color-mix(in srgb, var(--on) 60%, white);
+  --on-ink: rgb(120, 53, 15);
+  --start: color-mix(in srgb, rgb(22, 163, 74) 50%, white);
+  --start-ink: rgb(20, 83, 45);
+  --stop: color-mix(in srgb, rgb(220, 38, 38) 40%, white);
+  --stop-ink: rgb(127, 29, 29);
+  --ink: rgb(51, 65, 85);
   --hi-hat: rgb(8, 145, 178);
   --snare: rgb(51, 65, 85);
   --kick: rgb(234, 88, 12);

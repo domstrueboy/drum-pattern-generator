@@ -95,8 +95,16 @@ are done: what they built is in README, how it works in
 3. **UI polish is done** (2026-12-21): the user's notes after testing
    0.7.0, in three steps - the Bars row and ✎ on the left, the sheets
    (swipe down, S and M first, Hi-hat unscrolled), the flat look. The
-   agent's notes: `.claude/plans/ux-polish.md`.
-4. **Nothing ordered is left** before steps 12, 13 and 16, which
+   agent's notes: `.claude/plans/ux-polish.md`. Since then: Edit as one
+   button, icon switches, a Crash level, Settings' Corners.
+4. **UI polish, round 2** (the user, 2026-12-21), a step each:
+   - Q1 (done). Softer contrast: Start, the amber of a switch that's on and
+     the notation's ink, in light themes most.
+   - Q2. The level at the bottom of a part button (to try).
+   - Q3. The kit picture follows the theme: no dark box on a light one.
+   - Q4. An app icon of our own: candidates for the user to pick, then
+     every size, desktop and Android.
+5. **Nothing ordered is left** before steps 12, 13 and 16, which
    wait until the app is ready for normal use (the user, 2026-12-17).
    Next is the user's call: the author's feedback, or something from
    *Later*.

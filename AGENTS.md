@@ -74,8 +74,8 @@ except where the spec records the user's call (Edit's squares).
 3. **One owner of the UI's own state:** `useNav`. No other module-level ref.
 4. **No `:deep()`.** A shared look is a component (`Field`, `Frame`), not a class reached into.
 5. **The shell owns the layout.** Only `shell/` knows portrait from landscape; it tells a piece what it needs (`fit`).
-6. **Colour tokens say what they mean:** `--chosen` (an option picked), `--on` (a switch on), `--part` - each defined for dark and light themes.
-7. **Flat:** corners are `var(--radius)` (one token, `base.css`), no decorative border or shadow. Active is a fill (`--chosen`, `--on`, the part's colour); a group is a tinted panel (`Frame`). Lines stay only where they carry meaning: Edit's grid, Bar skip's □.
+6. **Colour tokens say what they mean:** `--chosen` (an option picked), `--on` (amber: a switch on, what plays), `--on-fill` (a switch on, filled), `--part` - each defined for dark and light themes.
+7. **Flat:** corners are `var(--radius)` (one token, `base.css`), no decorative border or shadow. Active is a fill (`--chosen`, `--on-fill`, the part's colour), soft: a step into the background on dark, a tint with deep ink on light (`--start`/`--start-ink`, ...), never a raw bright colour; a group is a tinted panel (`Frame`). Lines stay only where they carry meaning: Edit's grid, Bar skip's □.
 
 ### Doc comments
 

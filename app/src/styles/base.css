@@ -50,13 +50,13 @@ button.chosen {
 }
 
 button.on {
-  background: var(--on);
+  background: var(--on-fill);
   color: var(--on-ink);
 }
 
 button.stop {
   background: var(--stop);
-  color: white;
+  color: var(--stop-ink);
 }
 
 button:disabled {

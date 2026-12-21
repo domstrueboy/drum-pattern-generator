@@ -20,9 +20,13 @@ a **dashboard** they all share, and a tab bar at the bottom to switch
 them (the user, 2026-12-19, picked from the mockups of step 15).
 
 The look is flat (the user, 2026-12-21): small round corners or square
-ones (Settings), no borders or shadows. Whatever is active is filled - a chosen option, a switch that's
-on, the tab showing, the part whose sheet is open - and settings that
-belong together share a panel tinted in the part's colour.
+ones (Settings), no borders or shadows. Whatever is active is filled - a
+chosen option, a switch that's on, the tab showing, the part whose sheet
+is open - and settings that belong together share a panel tinted in the
+part's colour. Colour is soft, never glaring (the user, 2026-12-21):
+Start and Stop and a switch that's on are their colour a step into the
+background on a dark theme, and a tint with deep ink on a light one, as
+the part buttons are; the notation's ink is a step softer than the text.
 
 | Area | What's there |
 |---|---|

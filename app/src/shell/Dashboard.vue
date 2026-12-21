@@ -133,11 +133,12 @@ function nudge(by: number) {
   font-size: 20px;
   font-weight: 700;
   background: var(--start);
-  color: white;
+  color: var(--start-ink);
 }
 
 .start.playing {
   background: var(--stop);
+  color: var(--stop-ink);
 }
 
 /* Square, an icon each; on, filled in amber as any switch on is. */
@@ -150,7 +151,7 @@ function nudge(by: number) {
 }
 
 .switch.on {
-  background: var(--on);
+  background: var(--on-fill);
   color: var(--on-ink);
 }
 </style>

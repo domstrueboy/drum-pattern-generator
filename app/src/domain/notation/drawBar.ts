@@ -195,13 +195,14 @@ export function drawBar(
   headroom: Headroom,
 ): BarLayout {
   host.replaceChildren();
+  // The snare, the plain part, is drawn in the ink, as stems and beams are.
   const colors: Record<Instrument, string> = {
     crash: color("--crash"),
     hiHat: color("--hi-hat"),
-    snare: color("--snare"),
+    snare: color("--ink"),
     kick: color("--kick"),
   };
-  const ink = color("--text");
+  const ink = color("--ink");
 
   const notes: StaveNote[] = [];
   const events: NoteEvent[] = [];
