@@ -40,6 +40,7 @@ const name = computed(() =>
     :style="{ '--part': color }"
     :aria-label="name"
     :aria-expanded="selected"
+    data-drag
     v-bind="listeners"
   >
     <span class="well">

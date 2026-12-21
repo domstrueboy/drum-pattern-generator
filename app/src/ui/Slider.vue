@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// A range between its caption and its value. It says where it was moved,
-// as it moves (`slide`) and where it was let go (`change`); the parent
-// sends whichever it needs.
+// A range between its caption and its value, with a note under the caption
+// while there's one to give. It says where it was moved, as it moves
+// (`slide`) and where it was let go (`change`); the parent sends
+// whichever it needs.
 withDefaults(
   defineProps<{
     value: number;
@@ -12,6 +13,8 @@ withDefaults(
     /** The value as it reads: "75%". */
     readout: string;
     color?: string;
+    /** A word under the caption: why moving it does nothing now. */
+    note?: string | null;
   }>(),
   { step: "any", color: "var(--muted)" },
 );
@@ -22,7 +25,10 @@ const at = (event: Event) => Number((event.target as HTMLInputElement).value);
 
 <template>
   <label class="slider">
-    <span class="caption">{{ caption }}</span>
+    <span class="caption">
+      {{ caption }}
+      <span v-if="note" class="note">{{ note }}</span>
+    </span>
     <input
       type="range"
       :min="min"
@@ -45,8 +51,17 @@ const at = (event: Event) => Number((event.target as HTMLInputElement).value);
 }
 
 .caption {
-  min-width: 64px;
+  flex: none;
+  width: var(--caption-width);
+  display: flex;
+  flex-direction: column;
   font-size: 13px;
+  line-height: 1.2;
+}
+
+.note {
+  font-size: 11px;
+  color: var(--muted);
 }
 
 input {
@@ -57,7 +72,7 @@ input {
 }
 
 .readout {
-  min-width: 36px;
+  width: 36px;
   text-align: right;
 }
 </style>

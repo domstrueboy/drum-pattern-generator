@@ -12,6 +12,8 @@
   --inset-right: max(env(safe-area-inset-right), var(--bar-right, 0px));
   --inset-bottom: max(env(safe-area-inset-bottom), var(--bar-bottom, 0px));
   --inset-left: max(env(safe-area-inset-left), var(--bar-left, 0px));
+  /* A caption beside its control: a slider's, an inline field's. */
+  --caption-width: 72px;
   scroll-padding: var(--inset-top) 0 var(--inset-bottom);
 }
 

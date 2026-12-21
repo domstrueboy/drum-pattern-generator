@@ -49,11 +49,14 @@ muted, the drums or the metronome off - dims.
 **Sheets:** a part's menu rises from the bottom over Pattern, as tall as
 it needs and no taller than the screen, the tab bar stepping aside. On
 top the part bar again - another part a tap away, ✕ in ✎'s place - then, for a
-drum, its sound: **⤓** naming the file playing (the snare two,
-**Normal** and **Ghost**), **✕** beside a file to go back to the kit's
-fill, then **S** (solo) and **M** (mute); the Crash has no S or M.
-A choice plays at once and leaves the sheet open. ✕, a tap above the
-sheet, its handle pulled down or Back closes it.
+drum, its sound: **S** (solo) and **M** (mute) first, then **⤓** naming
+the file playing (the snare two, **Normal** and **Ghost**), **✕** beside
+a file to go back to the kit's fill; the Crash has no S or M. Each fits
+a phone unscrolled (the user, 2026-12-21): where a row has room, its
+caption sits beside it. A choice plays at once and leaves the sheet
+open. ✕, a tap above the sheet, Back, or a swipe down anywhere on it
+closes it - a slider and a part button's level keep their own drags,
+and a sheet scrolled down scrolls first; a short swipe settles back.
 
 **Back** (Android) closes the sheet, then Edit, then goes to Pattern;
 on Pattern it leaves the app.

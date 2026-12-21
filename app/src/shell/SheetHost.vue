@@ -45,6 +45,7 @@ const landscape = useLandscape();
     :key="nav.sheet"
     :color="part ? color(part) : 'var(--muted)'"
     :label="part ? label(t, part) : t.barSkip"
+    :pull="!landscape"
     @close="closeSheet"
   >
     <template #header>
