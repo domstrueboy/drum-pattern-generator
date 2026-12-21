@@ -202,8 +202,21 @@ fn a_state_from_before_the_settings_gets_their_defaults() {
     assert!(file.screen_off);
     assert_eq!(file.language, Language::Phone);
     assert_eq!(file.rotation_lock, Some(Rotation::Portrait));
-    assert_eq!(file.corners, Corners::Round);
+    assert_eq!(file.corners, Corners::Rounded);
     assert!(file.mixer.drums_on);
+}
+
+#[test]
+fn corners_keep_the_names_they_were_saved_under() {
+    for (corners, saved) in [
+        (Corners::Rounded, "round"),
+        (Corners::Square, "square"),
+        (Corners::Round, "circle"),
+    ] {
+        assert_eq!(serde_json::to_value(corners).unwrap(), saved);
+        let read: Corners = serde_json::from_value(serde_json::json!(saved)).unwrap();
+        assert_eq!(read, corners);
+    }
 }
 
 #[test]

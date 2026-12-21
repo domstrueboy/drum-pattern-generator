@@ -274,7 +274,7 @@ pub enum Command {
     },
     /// Settings' corners.
     Corners {
-        /// Round or square.
+        /// Square, Rounded or Round.
         corners: Corners,
     },
     /// Moves a fader.

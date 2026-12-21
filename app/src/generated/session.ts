@@ -261,7 +261,7 @@ rotation: Rotation | null, } | { "type": "theme",
  */
 theme: Theme, } | { "type": "corners", 
 /**
- * Round or square.
+ * Square, Rounded or Round.
  */
 corners: Corners, } | { "type": "fader", 
 /**
@@ -283,7 +283,9 @@ instrument: InstrumentName, };
 
 /**
  * The corners of buttons, fields and panels: the look stays flat
- * either way.
+ * either way. Saved under the names they had before Round came:
+ * `"round"` is Rounded and `"circle"` is Round, so an old state still
+ * reads as it was.
  */
 export type Corners = "round" | "square" | "circle";
 

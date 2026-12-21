@@ -66,7 +66,7 @@ fn commands_read_from_the_ui_json() {
     assert_eq!(
         parse(r#"{"type":"corners","corners":"circle"}"#),
         Command::Corners {
-            corners: Corners::Circle
+            corners: Corners::Round
         }
     );
     assert_eq!(

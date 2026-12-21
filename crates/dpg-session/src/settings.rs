@@ -42,19 +42,25 @@ pub enum Theme {
 }
 
 /// The corners of buttons, fields and panels: the look stays flat
-/// either way.
+/// either way. Saved under the names they had before Round came:
+/// `"round"` is Rounded and `"circle"` is Round, so an old state still
+/// reads as it was.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
 #[cfg_attr(test, derive(ts_rs::TS), ts(export, export_to = "session.ts"))]
 pub enum Corners {
-    /// Slightly rounded: the screen's first look (the user, 2026-12-21).
+    /// Rounded, slightly: the screen's first look (the user, 2026-12-21).
+    /// Saved as `"round"`.
     #[default]
-    Round,
+    #[serde(rename = "round")]
+    Rounded,
     /// Square.
+    #[serde(rename = "square")]
     Square,
     /// Round through: the part buttons and switches circles, like
-    /// drums, every other button a pill (the user, 2026-12-21).
-    Circle,
+    /// drums, every other button a pill (the user, 2026-12-21). Saved as
+    /// `"circle"`.
+    #[serde(rename = "circle")]
+    Round,
 }
 
 /// The screen's language.

@@ -26,7 +26,7 @@ fn a_new_session_starts_as_the_spec_says() {
     assert_eq!(s.bar_skip, None);
     assert_eq!(s.crash, CrashName::Once);
     assert_eq!(s.theme, Theme::Black);
-    assert_eq!(s.corners, Corners::Round);
+    assert_eq!(s.corners, Corners::Rounded);
     assert_eq!(s.hi_hat.pulse, PulseName::Eighth);
     assert_eq!(s.hi_hat.accents, HiHatAccentsName::Beats);
     assert_eq!(s.snare.feel, FeelName::Basic);
