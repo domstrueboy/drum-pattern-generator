@@ -73,7 +73,12 @@ function clearBetween() {
         ✕
       </button>
     </div>
-    <div class="buttons" role="group" :aria-label="t.parts">
+    <div
+      class="buttons"
+      :class="{ crowded: nav.edit.on && !inSheet }"
+      role="group"
+      :aria-label="t.parts"
+    >
       <button
         v-if="inSheet"
         class="tool"
@@ -135,14 +140,19 @@ function clearBetween() {
   padding: 8px 10px;
 }
 
-/* ✎, ✕ or the grid: framed and sized as a part button, in no part's
- * colour, at the bar's left end. */
+/* Seven buttons while editing: closer, the names smaller, so Малый fits. */
+.crowded {
+  gap: 4px;
+  padding: 8px;
+  --part-font: 12px;
+}
+
+/* ✎, ✕ or the grid: sized as a part button, at the bar's left end. */
 .tool {
   flex: 1;
   min-width: 0;
-  min-height: 44px;
+  min-height: 56px;
   padding: 0;
-  border: 2px solid var(--muted);
   font-size: 17px;
 }
 

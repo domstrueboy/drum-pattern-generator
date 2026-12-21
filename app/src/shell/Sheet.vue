@@ -109,9 +109,6 @@ function mouseUp(event: PointerEvent) {
   flex-direction: column;
   min-height: 0;
   background: var(--sheet-bg);
-  border-top: 1px solid color-mix(in srgb, var(--sheet) 55%, transparent);
-  border-radius: 14px 14px 0 0;
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
   /* Settling back; transform is the shell's rise, which must stay. */
   transition:
     translate 0.15s ease-out,
@@ -134,7 +131,6 @@ function mouseUp(event: PointerEvent) {
 .handle span {
   width: 40px;
   height: 4px;
-  border-radius: 2px;
   background: var(--muted);
   opacity: 0.6;
 }
@@ -147,6 +143,5 @@ function mouseUp(event: PointerEvent) {
   flex-direction: column;
   gap: 8px;
   padding: 8px 10px 10px;
-  border-top: 1px solid var(--line);
 }
 </style>

@@ -44,7 +44,6 @@ const TABS: { tab: Tab; icon: string[] }[] = [
   flex: none;
   display: flex;
   background: var(--sunk-deep);
-  border-top: 1px solid var(--line);
 }
 
 button {
@@ -55,16 +54,15 @@ button {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  border-radius: 0;
   background: transparent;
   color: var(--muted);
   font-size: 12px;
-  box-shadow: inset 0 2px 0 transparent;
 }
 
+/* The tab showing: filled, as a chosen option is. */
 .current {
-  color: var(--text);
-  box-shadow: inset 0 2px 0 var(--on);
+  background: var(--chosen);
+  color: var(--on-chosen);
 }
 
 svg {

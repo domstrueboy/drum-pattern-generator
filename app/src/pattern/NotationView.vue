@@ -289,22 +289,22 @@ function value(label: string) {
   font-weight: 400;
 }
 
-/* Filled: the bar on screen. Ringed: the bar playing. */
+/* A square a bar: light, the bar on screen; amber, the bar playing. */
 .dot {
-  width: 8px;
-  height: 8px;
-  box-sizing: border-box;
-  border: 1px solid var(--muted);
-  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  background: var(--muted);
+  opacity: 0.5;
 }
 
 .dot.shown {
   background: var(--text);
-  border-color: var(--text);
+  opacity: 1;
 }
 
 .dot.playing {
-  border: 2px solid var(--on);
+  background: var(--on);
+  opacity: 1;
 }
 
 .bars {

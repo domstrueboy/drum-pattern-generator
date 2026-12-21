@@ -96,7 +96,6 @@ const squares = (v: Variant) => [
   height: var(--square);
   box-sizing: border-box;
   border: 1px solid currentColor;
-  border-radius: 1px;
 }
 
 .squares span.on {

@@ -43,7 +43,6 @@ const open = computed(() => INSTRUMENTS.find((i) => i === nav.sheet) ?? null);
   --snare: var(--kit-snare);
   --kick: var(--kit-kick);
   --crash: var(--kit-crash);
-  border-radius: 8px;
   background:
     radial-gradient(transparent 40%, rgba(0, 0, 0, 0.5) 100%),
     linear-gradient(160deg, rgb(30, 34, 48), rgb(12, 14, 22));

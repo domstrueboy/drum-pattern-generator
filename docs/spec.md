@@ -19,6 +19,11 @@ Four screens - **Pattern**, **Sound**, **Grooves**, **Settings** - over
 a **dashboard** they all share, and a tab bar at the bottom to switch
 them (the user, 2026-12-19, picked from the mockups of step 15).
 
+The look is flat (the user, 2026-12-21): square corners, no borders or
+shadows. Whatever is active is filled - a chosen option, a switch that's
+on, the tab showing, the part whose sheet is open - and settings that
+belong together share a panel tinted in the part's colour.
+
 | Area | What's there |
 |---|---|
 | Dashboard | **-5** / **-** / the BPM / **+** / **+5**, then **Tap tempo**; under them **Start**, and the **Drums** and **Metronome** switches (*Start/Stop*). |
@@ -35,14 +40,16 @@ or **in one line**, a bar on screen and the rest a swipe away. While
 playing, the bar playing is kept in view: in one line it slides in;
 stacked, a bar out of sight comes to the top (the user, 2026-12-21). In one
 line the notation's top line says which bar is on screen, `Bar 2 of
-4`, with a dot a bar: filled the bar on screen, ringed in amber the bar
+4`, with a square a bar: light the bar on screen, amber the bar
 playing.
 
 **The part bar:** **✎** (*Notes by hand*), then **Hi-hat**, **Snare**,
 **Kick**, **Crash** and the **Metronome** (its icon), last at the right
-(the user, 2026-12-21). A tap opens the
-part's sheet. A slide up or down sets the part's level - about 150 px
-for all of it - and the button's fill shows it; the Crash has no level.
+(the user, 2026-12-21). Each part's button shows its level on top,
+`70%`, under it its name. A tap opens the part's sheet, and the button
+fills in the part's colour while it's open. A slide up or down sets the
+part's level - about 150 px for all of it - and a fill rising in the
+button shows it too; the Crash has no level.
 A part with notes set by hand is marked, `Hi-hat *`; a part not heard -
 muted, the drums or the metronome off - dims.
 
@@ -168,7 +175,8 @@ One button, larger than the others, on the dashboard: Start becomes
 Stop while playing.
 
 Beside it two switches, both on at first (the user, 2026-12-02):
-**Drums** and **Metronome**. Drums off silences every drum - the kit
+**Drums** and **Metronome**, each just its name, filled while it's on
+(the user, 2026-12-21). Drums off silences every drum - the kit
 stays dark - while the metronome and the time go on, so the metronome
 can play alone. The app has no volume of its own: the drums are as loud
 as the phone's volume, each drum's level against it (the user,
@@ -284,7 +292,7 @@ Random off; **◀** brings it back.
   With Random, the same rule applies to the hits that stay.
 - **Random** (see above).
 - **Density:** how many of Random's off-beat hits stay, sparser to
-  denser; 50% by default. Random and Density share a frame: Density
+  denser; 50% by default. Random and Density share a panel: Density
   acts only on Random (the author, 2026-11-30).
 
 ## Snare sheet
@@ -311,7 +319,7 @@ Random off; **◀** brings it back.
   4 и`), added on top of the feel's main hits - never on basic's 2 and 4
   or a kick, and never on the 1, which is the kick's. **Generate**
   places them afresh, one bar's way repeated in every bar (on 8ths free
-  in all of them); **Random** (see above), in a frame under the count,
+  in all of them); **Random** (see above), in a panel under the count,
   **Random, each bar its own**, gives each bar its own. Changing the
   count keeps the rule and the placement. Notes tapped in can take the
   count past 4.
@@ -337,7 +345,7 @@ Random off; **◀** brings it back.
   | 4 | on any free 16th, on a kick too |
 
   After the top level, Generate keeps giving new variants at the top.
-- **Random** (see above), in a frame of its own, **Random, over the
+- **Random** (see above), in a panel of its own, **Random, over the
   whole pattern**: its count, then the buttons. It plays at the level
   shown.
 
@@ -357,7 +365,7 @@ Random off; **◀** brings it back.
   | 2 | on any weak 16th (`e` too), not next to an accent |
   | 3 | next to accents too |
 
-- **Random** (see above), in a frame of its own, **Random, over the
+- **Random** (see above), in a panel of its own, **Random, over the
   whole pattern**: its count, then the buttons. A base or extra kicks
   count, or either Generate, turns it off.
 
@@ -436,7 +444,7 @@ for now.
 
 The screen, top to bottom (the user, 2026-12-19): **Kit**, the presets
 three a row; **My kits**, the saved kits the same way; then **This
-kit**, a frame round the kit playing.
+kit**, a panel round the kit playing.
 
 - **Copy:** **+ Copy**, wide, copies the kit playing - a preset too -
   files and all, and the copy plays, to be edited. It's named at once -
@@ -479,7 +487,7 @@ More layers (hard, soft) may come later.
 
 The **Grooves** screen (the user, 2026-12-19):
 
-- **Open now:** the saved groove last opened or saved, in a frame -
+- **Open now:** the saved groove last opened or saved, in a panel -
   `Changed since saved` once the groove playing differs from it, and
   then **Save over it**, which keeps its name. A launch keeps which one
   is open, and whether it changed.

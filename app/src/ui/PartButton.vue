@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// A part's button: its name (or icon) in its colour, its level a fill
-// rising from the bottom. A tap opens it; a slide up or down sets the
-// level, with a bubble showing it. A part without a level takes taps
-// only. It says what was done; the parent sends.
+// A part's button: its level on top ("70%"), then its name (or icon) in
+// its colour, and the level again as a fill rising from the bottom. Its
+// sheet open, it's filled in its colour. A tap opens it; a slide up or
+// down sets the level, with a bubble showing it. A part without a level
+// takes taps only. It says what was done; the parent sends.
 import { computed } from "vue";
 import { useLevelDrag } from "../composables/useLevelDrag";
 import { useLabels } from "../labels";
@@ -46,6 +47,7 @@ const name = computed(() =>
     <span class="well">
       <span v-if="shown !== null" class="fill" :style="{ height: `${percent(shown)}%` }"></span>
     </span>
+    <span class="level" aria-hidden="true">{{ shown === null ? "" : `${percent(shown)}%` }}</span>
     <span class="name"><slot>{{ label }}</slot></span>
     <span v-if="sliding !== null" class="bubble" aria-hidden="true">{{ percent(sliding) }}%</span>
   </button>
@@ -57,19 +59,25 @@ const name = computed(() =>
   position: relative;
   flex: 1;
   min-width: 0;
-  min-height: 44px;
-  padding: 0 2px;
-  border: 2px solid var(--part);
+  min-height: 56px;
+  padding: 2px 1px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   background: var(--button);
   color: var(--part);
-  font-size: 13px;
+  /* Smaller where the bar is crowded (PartBar, while editing). */
+  font-size: var(--part-font, 13px);
   font-weight: 700;
   touch-action: none;
 }
 
+/* Its sheet open: filled in its colour, the level a darker band, the
+ * name in the theme's background colour - dark on a dark theme's light
+ * parts, light on a light theme's deep ones. */
 .selected {
-  border-width: 3px;
-  background: color-mix(in srgb, var(--part) 14%, var(--button));
+  background: var(--part);
+  color: var(--bg);
 }
 
 .quiet {
@@ -79,7 +87,6 @@ const name = computed(() =>
 .well {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
   overflow: hidden;
   pointer-events: none;
 }
@@ -93,9 +100,26 @@ const name = computed(() =>
   opacity: 0.3;
 }
 
+.selected .fill {
+  background: black;
+  opacity: 0.18;
+}
+
+/* Room kept for it on every part, so the names line up. */
+.level {
+  position: relative;
+  min-height: 1.2em;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
 /* A long name takes a second line (Хай-/хет), then an ellipsis. */
 .name {
   position: relative;
+  max-width: 100%;
+  /* In the middle of the room the level leaves. */
+  margin: auto 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -111,7 +135,6 @@ const name = computed(() =>
   z-index: 2;
   transform: translateX(-50%);
   padding: 2px 8px;
-  border-radius: 6px;
   background: var(--part);
   color: var(--bg);
   font-size: 15px;

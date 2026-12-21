@@ -4,7 +4,8 @@
  * useTheme. The drums' colours on the kit drawing's dark frame are
  * the --kit-* ones, in either theme. Each token means one thing in both
  * kinds of theme: --chosen an option picked, --on a toggle that's on,
- * --stop what's stopped or muted.
+ * --stop what's stopped or muted. The look is flat: what's active is
+ * filled, with no borders, rings, shadows or rounded corners.
  */
 :root {
   --kit-hi-hat: rgb(34, 211, 238);
@@ -16,15 +17,13 @@
   /* See-through, so it keeps its contrast on any background. */
   --muted: rgba(203, 213, 225, 0.55);
   --button: rgba(30, 41, 59, 0.6);
-  /* A chosen option: a light key with dark ink, in either kind of theme. */
+  /* A chosen option: filled in the ink colour, the background's on it. */
   --chosen: rgb(203, 213, 225);
   --on-chosen: rgb(4, 5, 11);
-  --chosen-ring: transparent;
   --on: rgb(245, 158, 11);
   --on-ink: rgb(4, 5, 11);
   --start: rgb(22, 163, 74);
   --stop: rgb(185, 28, 28);
-  --drums: rgb(148, 163, 184);
   --hi-hat: var(--kit-hi-hat);
   --snare: var(--kit-snare);
   --kick: var(--kit-kick);
@@ -46,10 +45,8 @@
   --text: rgb(30, 41, 59);
   --muted: rgba(30, 41, 59, 0.65);
   --button: rgba(255, 255, 255, 0.6);
-  /* Light on light, so it's ringed in the ink colour to stand out. */
-  --on-chosen: rgb(15, 23, 42);
-  --chosen-ring: rgb(30, 41, 59);
-  --drums: rgb(100, 116, 139);
+  --chosen: rgb(30, 41, 59);
+  --on-chosen: rgb(248, 250, 252);
   --hi-hat: rgb(8, 145, 178);
   --snare: rgb(51, 65, 85);
   --kick: rgb(234, 88, 12);

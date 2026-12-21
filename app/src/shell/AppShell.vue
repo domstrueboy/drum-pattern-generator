@@ -118,7 +118,6 @@ const other = computed(() => (nav.tab === "pattern" ? null : SCREENS[nav.tab]));
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-left: 1px solid var(--line);
 }
 
 .beside {

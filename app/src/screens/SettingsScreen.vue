@@ -82,14 +82,14 @@ function swatch(theme: Theme): Record<string, string> {
   min-width: 76px;
   height: 44px;
   font-size: 13px;
-  box-shadow: inset 0 0 0 1px var(--line);
 }
 
-/* The chosen one ringed in the ink colour, readable on either theme. */
+/* A swatch is its theme's colours, so the chosen one is ticked, not filled. */
 .swatch.chosen {
-  box-shadow:
-    inset 0 0 0 1px var(--line),
-    0 0 0 2px var(--text);
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.swatch.chosen::before {
+  content: "✓ ";
 }
 </style>

@@ -92,14 +92,11 @@ are done: what they built is in README, how it works in
    build in six steps. What it built is in the spec (*Layout* and on),
    the UI's rules in AGENTS.md; the agent's notes are in
    `.claude/plans/ux-15a.md` to `ux-15c.md`.
-3. **UI polish**, the user's notes after testing 0.7.0 (2026-12-21),
-   in this order (the agent's notes: `.claude/plans/ux-polish.md`).
-   P1 (the Bars row, ✎ on the left) and P2 (the sheets) are done; left:
-   - **P3. Flat look:** no rounded corners, borders or shadows; anything
-     active is a full fill (options, switches, the open part); Drums and
-     Metronome narrower, without On/Off; part buttons taller, their
-     level shown on top.
-4. **Then nothing ordered is left** before steps 12, 13 and 16, which
+3. **UI polish is done** (2026-12-21): the user's notes after testing
+   0.7.0, in three steps - the Bars row and ✎ on the left, the sheets
+   (swipe down, S and M first, Hi-hat unscrolled), the flat look. The
+   agent's notes: `.claude/plans/ux-polish.md`.
+4. **Nothing ordered is left** before steps 12, 13 and 16, which
    wait until the app is ready for normal use (the user, 2026-12-17).
    Next is the user's call: the author's feedback, or something from
    *Later*.
