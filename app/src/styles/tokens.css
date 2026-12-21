@@ -4,10 +4,12 @@
  * useTheme. The kit drawing's metal, brass, shells and heads are the
  * --kit-* ones, so it follows the theme too. Each token means one thing in both
  * kinds of theme: --chosen an option picked, --on a toggle that's on,
- * --stop what's stopped or muted. The look is flat: what's active is
- * filled, with no borders, rings or shadows. A fill is soft: on a dark
- * theme its colour a step into the background, on a light one a tint
- * with deep ink.
+ * --stop what's stopped or muted, --hi-hat-fill and the like a part
+ * whose sheet is open. The look is flat: what's active is filled, with
+ * no borders, rings or shadows. A fill is soft: on a dark theme its
+ * colour a step into the background, on a light one a tint with deep
+ * ink. On a light theme the part colours and amber are deep enough to
+ * read as text on a button (4.5:1 or more).
  */
 :root {
   --bg: rgb(4, 5, 11);
@@ -34,6 +36,17 @@
   --snare: rgb(226, 232, 240);
   --kick: rgb(251, 146, 60);
   --crash: rgb(250, 204, 21);
+  /* A part button whose sheet is open: its colour a step into the
+   * background, as --on-fill is, in the background's ink. The
+   * metronome's is --on-fill. */
+  --hi-hat-fill: color-mix(in srgb, var(--hi-hat) 88%, var(--bg));
+  --hi-hat-ink: var(--bg);
+  --snare-fill: color-mix(in srgb, var(--snare) 88%, var(--bg));
+  --snare-ink: var(--bg);
+  --kick-fill: color-mix(in srgb, var(--kick) 88%, var(--bg));
+  --kick-ink: var(--bg);
+  --crash-fill: color-mix(in srgb, var(--crash) 88%, var(--bg));
+  --crash-ink: var(--bg);
   /* The kit drawing: stands and lugs, the cymbals' brass, the shells
    * and the heads. */
   --kit-metal: rgb(210, 214, 224);
@@ -59,18 +72,31 @@
   --button: rgba(255, 255, 255, 0.6);
   --chosen: rgb(30, 41, 59);
   --on-chosen: rgb(248, 250, 252);
-  /* On a light theme a tint with deep ink, as a part button is. */
-  --on-fill: color-mix(in srgb, var(--on) 60%, white);
+  /* Amber deep enough for text and marks: the Metronome's name, the
+   * playhead, what's changed. */
+  --on: rgb(170, 76, 8);
+  /* On a light theme a tint with deep ink, as a part button is: of the
+   * bright amber, not the deep one above. */
+  --on-fill: color-mix(in srgb, rgb(245, 158, 11) 60%, white);
   --on-ink: rgb(120, 53, 15);
   --start: color-mix(in srgb, rgb(22, 163, 74) 50%, white);
   --start-ink: rgb(20, 83, 45);
   --stop: color-mix(in srgb, rgb(220, 38, 38) 40%, white);
   --stop-ink: rgb(127, 29, 29);
   --ink: rgb(51, 65, 85);
-  --hi-hat: rgb(8, 145, 178);
+  --hi-hat: rgb(14, 116, 144);
   --snare: rgb(51, 65, 85);
-  --kick: rgb(234, 88, 12);
-  --crash: rgb(202, 138, 4);
+  --kick: rgb(194, 65, 12);
+  --crash: rgb(146, 88, 6);
+  /* A tint of the part's colour, in its colour made deep. */
+  --hi-hat-fill: color-mix(in srgb, var(--hi-hat) 30%, white);
+  --hi-hat-ink: color-mix(in srgb, var(--hi-hat) 60%, black);
+  --snare-fill: color-mix(in srgb, var(--snare) 30%, white);
+  --snare-ink: color-mix(in srgb, var(--snare) 60%, black);
+  --kick-fill: color-mix(in srgb, var(--kick) 30%, white);
+  --kick-ink: color-mix(in srgb, var(--kick) 60%, black);
+  --crash-fill: color-mix(in srgb, var(--crash) 30%, white);
+  --crash-ink: color-mix(in srgb, var(--crash) 60%, black);
   --kit-metal: rgb(51, 65, 85);
   --kit-brass: rgb(161, 98, 7);
   --kit-shell: rgb(203, 213, 225);

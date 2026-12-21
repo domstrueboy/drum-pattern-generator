@@ -59,6 +59,20 @@ export function markedLabel(t: Labels, s: SessionState, instrument: Instrument):
 
 /** The part's colour, one of styles/tokens.css's: the metronome's is amber. */
 export function color(part: Part): string {
-  if (part === "metronome") return "var(--on)";
-  return part === "hiHat" ? "var(--hi-hat)" : `var(--${part})`;
+  return part === "metronome" ? "var(--on)" : `var(--${token(part)})`;
+}
+
+/**
+ * The part's fill and its ink while its sheet is open: soft, as a switch
+ * that's on is - the metronome's is a switch's.
+ */
+export function fill(part: Part): { fill: string; ink: string } {
+  if (part === "metronome") return { fill: "var(--on-fill)", ink: "var(--on-ink)" };
+  const name = token(part);
+  return { fill: `var(--${name}-fill)`, ink: `var(--${name}-ink)` };
+}
+
+/** An instrument's name in tokens.css. */
+function token(instrument: Instrument): string {
+  return instrument === "hiHat" ? "hi-hat" : instrument;
 }

@@ -7,7 +7,7 @@
 // over the bar.
 import { computed, ref, watch } from "vue";
 import { noteColumns } from "../domain/notation/columns";
-import { PARTS, type Part, color, fader, markedLabel, soloMute } from "../domain/parts";
+import { PARTS, type Part, color, fader, fill, markedLabel, soloMute } from "../domain/parts";
 import { useLabels } from "../labels";
 import { useNav } from "../stores/useNav";
 import { useSession, useSessionState } from "../stores/useSession";
@@ -110,6 +110,7 @@ function cancelClear() {
         :key="part"
         :label="name(part)"
         :color="color(part)"
+        v-bind="fill(part)"
         :level="level(part)"
         :selected="nav.sheet === part"
         :quiet="quiet(part)"

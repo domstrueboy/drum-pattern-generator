@@ -26,9 +26,11 @@ ones or round through (Settings), no borders or shadows. Whatever is active is f
 chosen option, a switch that's on, the tab showing, the part whose sheet
 is open - and settings that belong together share a panel tinted in the
 part's colour. Colour is soft, never glaring (the user, 2026-12-21):
-Start and Stop and a switch that's on are their colour a step into the
-background on a dark theme, and a tint with deep ink on a light one, as
-the part buttons are; the notation's ink is a step softer than the text.
+Start and Stop, a switch that's on and a part button whose sheet is open
+are their colour a step into the background on a dark theme, and a tint
+with deep ink on a light one; the notation's ink is a step softer than
+the text. On a light theme the part colours and the amber are deep
+enough to read as text on a button (the user, 2026-12-21).
 
 | Area | What's there |
 |---|---|
@@ -54,7 +56,7 @@ playing.
 (the user, 2026-12-21), all as wide as each other. Each part's button
 has its name in the middle and its level small under it, `70%` - a
 hint that it's set there. A tap opens the part's sheet, and the button
-fills in the part's colour while it's open. A slide up or down sets the
+fills softly in the part's colour while it's open. A slide up or down sets the
 part's level - about 150 px for all of it - and a fill rising in the
 button shows it too; the Crash has one as well (the user, 2026-12-21).
 A part with notes set by hand is marked, `Hi-hat *`; a part not heard -

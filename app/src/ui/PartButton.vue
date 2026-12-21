@@ -12,6 +12,9 @@ import { useLabels } from "../labels";
 const props = defineProps<{
   label: string;
   color: string;
+  /** Its fill and ink while its sheet is open: soft, not its colour. */
+  fill: string;
+  ink: string;
   /** 0 to 1; `null` for a part without a level. */
   level: number | null;
   /** Its sheet is open. */
@@ -39,7 +42,7 @@ const name = computed(() =>
   <button
     class="part"
     :class="{ selected, quiet }"
-    :style="{ '--part': color }"
+    :style="{ '--part': color, '--part-fill': fill, '--part-ink': ink }"
     :aria-label="name"
     :aria-expanded="selected"
     data-drag
@@ -86,12 +89,12 @@ const name = computed(() =>
   bottom: 7px;
 }
 
-/* Its sheet open: filled in its colour, the level a darker band, the
- * name in the theme's background colour - dark on a dark theme's light
- * parts, light on a light theme's deep ones. */
+/* Its sheet open: filled softly in its colour - a step into the
+ * background on a dark theme, a tint with deep ink on a light one - the
+ * level a darker band. */
 .selected {
-  background: var(--part);
-  color: var(--bg);
+  background: var(--part-fill);
+  color: var(--part-ink);
 }
 
 .quiet {

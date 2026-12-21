@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PARTS, color, fader, layers, soloMute } from "./parts";
+import { PARTS, color, fader, fill, layers, soloMute } from "./parts";
 
 describe("parts", () => {
   it("lists the kit, then the metronome", () => {
@@ -22,5 +22,11 @@ describe("parts", () => {
   it("colours the metronome in its amber", () => {
     expect(color("metronome")).toBe("var(--on)");
     expect(color("hiHat")).toBe("var(--hi-hat)");
+  });
+
+  it("fills an open part softly, the metronome as a switch that's on", () => {
+    expect(fill("hiHat")).toEqual({ fill: "var(--hi-hat-fill)", ink: "var(--hi-hat-ink)" });
+    expect(fill("crash")).toEqual({ fill: "var(--crash-fill)", ink: "var(--crash-ink)" });
+    expect(fill("metronome")).toEqual({ fill: "var(--on-fill)", ink: "var(--on-ink)" });
   });
 });
