@@ -57,7 +57,6 @@
   --kit-shell: rgb(46, 52, 70);
   --kit-head: rgb(70, 76, 94);
   --row: rgba(255, 255, 255, 0.03);
-  --line: rgba(255, 255, 255, 0.08);
   --line-soft: rgba(255, 255, 255, 0.06);
   --sunk-deep: rgba(0, 0, 0, 0.35);
   /* A sheet over the screen: solid, a shade off the theme's colour. */
@@ -106,7 +105,6 @@
   --kit-shell: rgb(203, 213, 225);
   --kit-head: rgb(241, 245, 249);
   --row: rgba(255, 255, 255, 0.25);
-  --line: rgba(0, 0, 0, 0.1);
   --line-soft: rgba(0, 0, 0, 0.07);
   --sunk-deep: rgba(255, 255, 255, 0.4);
   --sheet-bg: color-mix(in srgb, var(--bg) 55%, white);

@@ -57,7 +57,6 @@ function moves(notes: SwingNotes) {
       >
         {{ note }}
       </button>
-      <span class="divider"></span>
       <button
         v-for="mark in MARKS"
         :key="mark"
@@ -149,11 +148,9 @@ function moves(notes: SwingNotes) {
   font-weight: 700;
 }
 
-.divider {
-  align-self: stretch;
-  width: 1px;
-  margin: 4px 2px;
-  background: var(--line);
+/* The marks apart from the note values: a wider gap, no line. */
+.pulse button:not(.mark) + .mark {
+  margin-left: 12px;
 }
 
 .swing {
