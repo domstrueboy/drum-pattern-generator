@@ -61,7 +61,7 @@ fills softly in the part's colour while it's open. A slide up or down sets the
 part's level - about 150 px for all of it - and a fill rising in the
 button shows it too; the Crash has one as well (the user, 2026-12-21).
 A part with notes set by hand is marked, `Hi-hat *`; a part not heard -
-muted, the drums or the metronome off - dims.
+muted, the drums or the metronome off - dims, its level still readable.
 
 **Sheets:** a part's menu rises from the bottom over Pattern, as tall as
 it needs and no taller than the screen, the tab bar stepping aside. On

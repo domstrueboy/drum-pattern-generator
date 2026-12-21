@@ -114,7 +114,10 @@ const name = computed(() =>
   color: var(--part-ink);
 }
 
-.quiet {
+/* Not heard: the name and the level's fill dim; the level's number
+ * stays readable, so a muted part still says where it's set. */
+.quiet .name,
+.quiet .well {
   opacity: 0.45;
 }
 
