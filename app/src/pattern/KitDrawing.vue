@@ -14,8 +14,8 @@ const t = useLabels();
 
 // Where a tap picks each drum: generous, not overlapping, and around
 // what's drawn - the cymbals above y 42, the snare's whole head and shell
-// below it, the kick wherever it shows. Each is 42 units or more across,
-// about 50 px as the drawing is shown; the part buttons are the 40 px way in.
+// below it, the kick wherever it shows. Each is 42 units or more across:
+// 40 px or more, as KitPicture never draws it smaller than 168 px tall.
 const zones: { drum: Instrument; points: string }[] = [
   { drum: "hiHat", points: "0,0 66,0 66,42 0,42" },
   { drum: "crash", points: "66,0 160,0 160,42 66,42" },
