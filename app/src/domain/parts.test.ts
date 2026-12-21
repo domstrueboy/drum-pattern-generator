@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { PARTS, color, fader, fill, layers, soloMute } from "./parts";
+import type { Labels } from "../labels";
+import type { SessionState } from "./session";
+import { PARTS, color, fader, fill, layers, markedLabel, soloMute } from "./parts";
 
 describe("parts", () => {
   it("lists the kit, then the metronome", () => {
@@ -22,6 +24,14 @@ describe("parts", () => {
   it("colours the metronome in its amber", () => {
     expect(color("metronome")).toBe("var(--on)");
     expect(color("hiHat")).toBe("var(--hi-hat)");
+  });
+
+  it("marks a part with notes set by hand, the mark kept on its last word", () => {
+    const t = { instruments: { hiHat: "Хай-хет" }, crash: "Крэш" } as unknown as Labels;
+    const s = (edited: boolean) => ({ hiHat: { edited } }) as unknown as SessionState;
+    expect(markedLabel(t, s(true), "hiHat")).toBe("Хай-хет\u00a0*");
+    expect(markedLabel(t, s(false), "hiHat")).toBe("Хай-хет");
+    expect(markedLabel(t, s(true), "crash")).toBe("Крэш");
   });
 
   it("fills an open part softly, the metronome as a switch that's on", () => {

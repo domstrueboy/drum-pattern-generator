@@ -77,16 +77,33 @@ const name = computed(() =>
 }
 
 /* Round corners: a circle, like a drum seen from above, no wider than
- * its row is tall; its level a little up from the narrow bottom. */
+ * its row is tall. The name and the level under it are one block in the
+ * middle, so a name on two lines (Хай-/хет *) pushes the level down
+ * rather than running into it, and stays inside the circle. */
 :root[data-corners="circle"] .part {
   justify-self: center;
   width: min(100%, 60px);
   min-height: 0;
   aspect-ratio: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* No wider than the circle is near its top line: a longer name breaks
+ * at its hyphen rather than running past the edge; a word that can't
+ * break (Малый) keeps its whole width. */
+:root[data-corners="circle"] .name {
+  max-width: 78%;
+  min-width: min-content;
+  font-size: 12px;
+  line-height: 1.1;
 }
 
 :root[data-corners="circle"] .level {
-  bottom: 7px;
+  position: relative;
+  bottom: auto;
+  order: 1;
+  line-height: 1;
 }
 
 /* Its sheet open: filled softly in its colour - a step into the

@@ -50,11 +50,12 @@ export function label(t: Labels, part: Part): string {
 
 /**
  * The instrument's name, marked ` *` while it has notes set by hand
- * outside its counts, as an edited preset is.
+ * outside its counts, as an edited preset is. The space doesn't break: a
+ * name on two lines takes the mark with its last word (Хай-/хет *).
  */
 export function markedLabel(t: Labels, s: SessionState, instrument: Instrument): string {
   const edited = instrument !== "crash" && s[instrument].edited;
-  return edited ? `${label(t, instrument)} *` : label(t, instrument);
+  return edited ? `${label(t, instrument)}\u00a0*` : label(t, instrument);
 }
 
 /** The part's colour, one of styles/tokens.css's: the metronome's is amber. */
