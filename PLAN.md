@@ -104,6 +104,11 @@ are done: what they built is in README, how it works in
    - Q3 (done). The kit picture follows the theme: no dark box on a light one.
    - Q4. An app icon of our own: candidates for the user to pick, then
      every size, desktop and Android.
+   - Q5. Round buttons: a third Corners choice in Settings. The part
+     buttons, ✎, Drums and Metronome become circles, like real drums,
+     Start a pill, and every other button a pill too. Which rows, if
+     any, stay as they are (the Tap tempo row, the Bars row) is the
+     user's call once it's on the phone.
 5. **Nothing ordered is left** before steps 12, 13 and 16, which
    wait until the app is ready for normal use (the user, 2026-12-17).
    Next is the user's call: the author's feedback, or something from
@@ -162,6 +167,9 @@ To settle on the way:
 
 ## Later (unordered)
 
+- **Ride** (the user, 2026-12-21): a ride cymbal - in place of the
+  hi-hat, or a ride sound in the Hi-hat sheet. How is undecided; not
+  to be forgotten.
 - A sample's level and length: a waveform with start and end handles
   (the author, 2026-11-30) - silence at both ends is already cut on
   loading - and a level per file: the user's own samples play quieter
