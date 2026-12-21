@@ -348,7 +348,7 @@ function value(label: string) {
 }
 
 .count .beat {
-  color: var(--snare);
+  color: var(--count);
 }
 
 .values {
@@ -374,7 +374,7 @@ function value(label: string) {
 }
 
 .konnakol .ta {
-  color: var(--snare);
+  color: var(--count);
 }
 
 .playhead {

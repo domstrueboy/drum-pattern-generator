@@ -32,6 +32,9 @@
   --stop-ink: rgb(254, 242, 242);
   /* The notation's stems, beams, rests and snare: a step under the text. */
   --ink: rgb(185, 196, 211);
+  /* The notation's strong text: the count's beats, konnakol's т - bright,
+   * to read from a distance. */
+  --count: rgb(226, 232, 240);
   --hi-hat: rgb(34, 211, 238);
   --snare: rgb(226, 232, 240);
   --kick: rgb(251, 146, 60);
@@ -84,6 +87,7 @@
   --stop: color-mix(in srgb, rgb(220, 38, 38) 40%, white);
   --stop-ink: rgb(127, 29, 29);
   --ink: rgb(51, 65, 85);
+  --count: rgb(51, 65, 85);
   --hi-hat: rgb(14, 116, 144);
   --snare: rgb(51, 65, 85);
   --kick: rgb(194, 65, 12);
