@@ -51,6 +51,9 @@
   --kick-ink: var(--bg);
   --crash-fill: color-mix(in srgb, var(--crash) 88%, var(--bg));
   --crash-ink: var(--bg);
+  /* A part button's level over its fill while its sheet is open: a band
+   * a shade off the fill. */
+  --level-band: rgba(0, 0, 0, 0.18);
   /* The kit drawing: stands and lugs, the cymbals' brass, the shells
    * and the heads. */
   --kit-metal: rgb(210, 214, 224);
@@ -95,15 +98,19 @@
   --snare: rgb(51, 65, 85);
   --kick: rgb(194, 65, 12);
   --crash: rgb(146, 88, 6);
-  /* A tint of the part's colour, in its colour made deep. */
-  --hi-hat-fill: color-mix(in srgb, var(--hi-hat) 30%, white);
-  --hi-hat-ink: color-mix(in srgb, var(--hi-hat) 60%, black);
-  --snare-fill: color-mix(in srgb, var(--snare) 30%, white);
-  --snare-ink: color-mix(in srgb, var(--snare) 60%, black);
-  --kick-fill: color-mix(in srgb, var(--kick) 30%, white);
-  --kick-ink: color-mix(in srgb, var(--kick) 60%, black);
-  --crash-fill: color-mix(in srgb, var(--crash) 30%, white);
-  --crash-ink: color-mix(in srgb, var(--crash) 60%, black);
+  /* A tint of the part's colour, in its colour made deep: strong enough
+   * to stand out from the part buttons beside it (2.3:1 or more), the
+   * ink 5.5:1 on it. */
+  --hi-hat-fill: color-mix(in srgb, var(--hi-hat) 60%, white);
+  --hi-hat-ink: color-mix(in srgb, var(--hi-hat) 30%, black);
+  --snare-fill: color-mix(in srgb, var(--snare) 60%, white);
+  --snare-ink: color-mix(in srgb, var(--snare) 30%, black);
+  --kick-fill: color-mix(in srgb, var(--kick) 60%, white);
+  --kick-ink: color-mix(in srgb, var(--kick) 30%, black);
+  --crash-fill: color-mix(in srgb, var(--crash) 60%, white);
+  --crash-ink: color-mix(in srgb, var(--crash) 30%, black);
+  /* Lighter, not darker: the deep ink over it stays readable. */
+  --level-band: rgba(255, 255, 255, 0.35);
   --kit-metal: rgb(51, 65, 85);
   --kit-brass: rgb(161, 98, 7);
   --kit-shell: rgb(203, 213, 225);

@@ -108,7 +108,7 @@ const name = computed(() =>
 
 /* Its sheet open: filled softly in its colour - a step into the
  * background on a dark theme, a tint with deep ink on a light one - the
- * level a darker band. */
+ * level a band a shade off it (--level-band). */
 .selected {
   background: var(--part-fill);
   color: var(--part-ink);
@@ -139,8 +139,8 @@ const name = computed(() =>
 }
 
 .selected .fill {
-  background: black;
-  opacity: 0.18;
+  background: var(--level-band);
+  opacity: 1;
 }
 
 /* Under the name, out of its way: the name stays in the middle. */

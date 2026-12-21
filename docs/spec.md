@@ -556,6 +556,9 @@ while no sheet or other screen is. A tap on a drum opens its sheet, as
 its part button does; the drum whose sheet is open is picked out, the
 others dim. Its tap zones follow the drawing - the snare's whole head is
 the snare's - each about 50 px across on a phone (the user, 2026-12-19).
+It's never drawn so small that a zone falls under 40 px: where there's
+less room than that, it isn't shown, and the part buttons open the
+sheets.
 
 ## Open questions
 
