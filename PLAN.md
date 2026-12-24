@@ -96,7 +96,10 @@ are done: what they built is in README, how it works in
    Step 15's notes stay in `.claude/plans/ux-15a.md` to `ux-15c.md`,
    its mockups on the design canvas
    (https://claude.ai/artifact/GV1uo8Y6QFG2gTotAbXKiD, private).
-3. **Next** (the user, 2026-12-21), in this order:
+3. **First, the looper's 0.2.0** (the user, 2026-12-24), in its own
+   repo and plan. UI polish here waits until the user wants it. Then
+   *The family*, below.
+4. **Next here** (the user, 2026-12-21), in this order:
    - **UI polish, round 3:** the user's minor fixes and ideas, brought
      to the session. Each one is a step, planned first, as in rounds 1
      and 2. Among them is the one question left from round 2: whether
@@ -106,8 +109,8 @@ are done: what they built is in README, how it works in
      the ordered steps here and the spec's *Open questions*, as with
      0.1.0.
    - **Then the plan:** something from *Later* (the Ride first in
-     mind). Steps 12, 13 and 16 wait until the app is ready for normal
-     use (the user, 2026-12-17).
+     mind). Steps 13 and 16 wait until the app is ready for normal
+     use (the user, 2026-12-17); step 12 comes earlier, in *The family*.
 
 Still the user's to say: step 14's tap rules were the agent's choices,
 "for the user to check" - they are in docs/design.md (*Notes by hand*).
@@ -120,11 +123,27 @@ phone build is the Developer Mode workaround in README (copy the `.so`, then
 `gradlew --no-daemon assembleArm64Debug -x rustBuildArm64Debug`, then
 `adb install -r`).
 
+### The family: the drums and the looper from shared parts
+
+The user's ideas (2026-12-24): the apps as bricks, built from the same
+crates. In this order, each step deciding the next:
+
+| Step | What | To settle |
+|---|---|---|
+| 1 | **The looper's 0.2.0** | - |
+| 2 | **`drum-patterns` in the looper** (step 12): the first shared brick | The looper is open source, this repo private: a public build can't fetch a private crate |
+| 3 | **A common repo**, and **the looper on Tauri**: decided by what step 2 showed | One repo has one visibility, so the author's say comes first. Tauri is worth it for a shared UI, and costs the looper a web view |
+| 4 | **The drums as a VST plugin**: a small experiment in REAPER. The looper later, if at all: its recording would have to follow the DAW | Following the DAW's tempo and position; the Vue UI without Tauri's window; the Rust libraries' licences |
+
+**One app holding both** is where this leads: our own parts in one
+window, not a host for any plugin - that is a DAW. The looper with the
+drums inside (its step 14) is the first version of it.
+
 ### At the end: once the app is ready for normal use
 
-Moved here by the user (2026-12-17): the looper, iOS and distribution
-wait until the app is ready for everyday use. Their numbers stay, as
-other notes refer to them.
+Moved here by the user (2026-12-17): iOS and distribution wait until
+the app is ready for everyday use; step 12 moved up to *The family*
+(2026-12-24). The numbers stay, as other notes refer to them.
 
 #### 12. The looper uses `drum-patterns`
 
